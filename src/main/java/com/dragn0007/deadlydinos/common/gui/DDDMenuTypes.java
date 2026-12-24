@@ -21,7 +21,5 @@ public class DDDMenuTypes {
         return MENU_TYPES.register(name, () -> IForgeMenuType.create(factory));
     }
 
-    public static void register(IEventBus eventBus) {
-        MENU_TYPES.register(eventBus);
-    }
+    public static void register(IEventBus eventBus) {MENU_TYPES.register(eventBus);}
 }

@@ -24,7 +24,6 @@ public class GryposaurusCarpetLayer extends GeoRenderLayer<Gryposaurus> {
     @Override
     public void render(PoseStack poseStack, Gryposaurus animatable, BakedGeoModel bakedModel, RenderType renderType, MultiBufferSource bufferSource, VertexConsumer buffer, float partialTick, int packedLight, int packedOverlay) {
         ItemStack itemStack = animatable.getDecorItem();
-
         ResourceLocation resourceLocation = null;
 
         if (!itemStack.isEmpty()) {

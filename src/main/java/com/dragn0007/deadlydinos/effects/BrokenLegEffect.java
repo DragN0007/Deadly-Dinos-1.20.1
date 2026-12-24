@@ -7,9 +7,7 @@ import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.LivingEntity;
 
 public class BrokenLegEffect extends MobEffect {
-    public BrokenLegEffect(MobEffectCategory pCategory, int pColor) {
-        super(pCategory, pColor);
-    }
+    public BrokenLegEffect(MobEffectCategory pCategory, int pColor) {super(pCategory, pColor);}
 
     @Override
     public void applyEffectTick(LivingEntity entity, int amplifier) {
@@ -18,15 +16,11 @@ public class BrokenLegEffect extends MobEffect {
                 int amp = entity.getEffect(DDDEffects.BROKEN_LEG.get()).getAmplifier();
                 int duration = entity.getEffect(DDDEffects.BROKEN_LEG.get()).getDuration();
                 entity.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, duration, amp + 1, false, false));
-                if (amp >= 1) {
-                    entity.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, duration, amp, false, false));
-                }
+                if (amp >= 1) entity.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, duration, amp, false, false));
             }
         }
     }
 
     @Override
-    public boolean isDurationEffectTick(int duration, int amplifier) {
-       return true;
-    }
+    public boolean isDurationEffectTick(int duration, int amplifier) {return true;}
 }

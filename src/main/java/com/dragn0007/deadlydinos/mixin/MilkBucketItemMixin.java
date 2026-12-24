@@ -18,15 +18,9 @@ public abstract class MilkBucketItemMixin {
 
     @Inject(method = "finishUsingItem", at = @At("HEAD"), cancellable = true)
     private void disableMilkEffectCuration(ItemStack itemStack, Level level, LivingEntity entity, CallbackInfoReturnable<ItemStack> cir) {
-        if (DeadlyDinosCommonConfig.MILK_CURE.get()) {
-            return;
-        }
-        if (!level.isClientSide) {
-            entity.gameEvent(GameEvent.DRINK);
-        }
-        if (entity instanceof Player player) {
-            player.awardStat(Stats.ITEM_USED.get(itemStack.getItem()));
-        }
+        if (DeadlyDinosCommonConfig.MILK_CURE.get()) return;
+        if (!level.isClientSide) entity.gameEvent(GameEvent.DRINK);
+        if (entity instanceof Player player) player.awardStat(Stats.ITEM_USED.get(itemStack.getItem()));
         cir.setReturnValue(itemStack);
     }
 }

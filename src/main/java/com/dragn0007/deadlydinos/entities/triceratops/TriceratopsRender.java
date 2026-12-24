@@ -8,7 +8,6 @@ import software.bernie.geckolib.cache.object.BakedGeoModel;
 import software.bernie.geckolib.renderer.GeoEntityRenderer;
 
 public class TriceratopsRender extends GeoEntityRenderer<Triceratops> {
-
     public TriceratopsRender(EntityRendererProvider.Context renderManager) {
         super(renderManager, new TriceratopsModel());
         this.addRenderLayer(new TriceratopsTackLayer(this));
@@ -16,7 +15,6 @@ public class TriceratopsRender extends GeoEntityRenderer<Triceratops> {
 
     @Override
     public void preRender(PoseStack poseStack, Triceratops entity, BakedGeoModel model, MultiBufferSource bufferSource, VertexConsumer buffer, boolean isReRender, float partialTick, int packedLight, int packedOverlay, float red, float green, float blue, float alpha) {
-
         if(entity.isBaby()) {
             poseStack.scale(0.3F, 0.3F, 0.3F);
             model.getBone("horn_middle").ifPresent(b -> b.setHidden(true));
@@ -27,7 +25,6 @@ public class TriceratopsRender extends GeoEntityRenderer<Triceratops> {
         }
 
         if (!entity.isBaby()) {
-
             if (entity.isFemale()) {
                 model.getBone("horns").ifPresent(b -> b.setScaleY(1F));
                 model.getBone("horns").ifPresent(b -> b.setScaleX(1F));
@@ -40,11 +37,8 @@ public class TriceratopsRender extends GeoEntityRenderer<Triceratops> {
                 model.getBone("horn_end").ifPresent(b -> b.setHidden(false));
             }
 
-            if (entity.hasChest()) {
-                model.getBone("saddlebags").ifPresent(b -> b.setHidden(false));
-            } else {
-                model.getBone("saddlebags").ifPresent(b -> b.setHidden(true));
-            }
+            if (entity.hasChest()) model.getBone("saddlebags").ifPresent(b -> b.setHidden(false));
+            else model.getBone("saddlebags").ifPresent(b -> b.setHidden(true));
 
             if (entity.isSaddled()) {
                 model.getBone("saddle").ifPresent(b -> b.setHidden(false));
@@ -53,12 +47,9 @@ public class TriceratopsRender extends GeoEntityRenderer<Triceratops> {
                 model.getBone("saddle").ifPresent(b -> b.setHidden(true));
                 model.getBone("reins").ifPresent(b -> b.setHidden(true));
             }
-
         }
-
         super.preRender(poseStack, animatable, model, bufferSource, buffer, isReRender, partialTick, packedLight, packedOverlay, red, green, blue, alpha);
     }
-
 }
 
 

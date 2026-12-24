@@ -8,7 +8,6 @@ import software.bernie.geckolib.cache.object.BakedGeoModel;
 import software.bernie.geckolib.renderer.GeoEntityRenderer;
 
 public class CeratosaurusRender extends GeoEntityRenderer<Ceratosaurus> {
-
     public CeratosaurusRender(EntityRendererProvider.Context renderManager) {
         super(renderManager, new CeratosaurusModel());
         this.addRenderLayer(new CeratosaurusTackLayer(this));
@@ -16,20 +15,12 @@ public class CeratosaurusRender extends GeoEntityRenderer<Ceratosaurus> {
 
     @Override
     public void preRender(PoseStack poseStack, Ceratosaurus entity, BakedGeoModel model, MultiBufferSource bufferSource, VertexConsumer buffer, boolean isReRender, float partialTick, int packedLight, int packedOverlay, float red, float green, float blue, float alpha) {
-
-        if(entity.isBaby()) {
-            poseStack.scale(0.3F, 0.3F, 0.3F);
-        } else {
-            poseStack.scale(1.0F, 1.0F, 1.0F);
-        }
+        if(entity.isBaby()) poseStack.scale(0.3F, 0.3F, 0.3F);
+        else poseStack.scale(1.0F, 1.0F, 1.0F);
 
         if (!entity.isBaby()) {
-
-            if (entity.hasChest()) {
-                model.getBone("saddlebags").ifPresent(b -> b.setHidden(false));
-            } else {
-                model.getBone("saddlebags").ifPresent(b -> b.setHidden(true));
-            }
+            if (entity.hasChest()) model.getBone("saddlebags").ifPresent(b -> b.setHidden(false));
+            else model.getBone("saddlebags").ifPresent(b -> b.setHidden(true));
 
             if (entity.isSaddled()) {
                 model.getBone("saddle").ifPresent(b -> b.setHidden(false));
@@ -38,12 +29,9 @@ public class CeratosaurusRender extends GeoEntityRenderer<Ceratosaurus> {
                 model.getBone("saddle").ifPresent(b -> b.setHidden(true));
                 model.getBone("reins").ifPresent(b -> b.setHidden(true));
             }
-
         }
-
         super.preRender(poseStack, animatable, model, bufferSource, buffer, isReRender, partialTick, packedLight, packedOverlay, red, green, blue, alpha);
     }
-
 }
 
 

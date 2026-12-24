@@ -7,9 +7,7 @@ import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.LivingEntity;
 
 public class ConcussionEffect extends MobEffect {
-    public ConcussionEffect(MobEffectCategory pCategory, int pColor) {
-        super(pCategory, pColor);
-    }
+    public ConcussionEffect(MobEffectCategory pCategory, int pColor) {super(pCategory, pColor);}
 
     @Override
     public void applyEffectTick(LivingEntity entity, int amplifier) {
@@ -29,7 +27,5 @@ public class ConcussionEffect extends MobEffect {
     }
 
     @Override
-    public boolean isDurationEffectTick(int duration, int amplifier) {
-       return true;
-    }
+    public boolean isDurationEffectTick(int duration, int amplifier) {return true;}
 }

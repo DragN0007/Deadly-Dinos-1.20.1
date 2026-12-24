@@ -281,17 +281,17 @@ public class Acrocanthosaurus extends AbstractDino implements GeoEntity {
 
 		if (tAnimationState.isMoving()) {
 			if (hasSpeedEffect()) {
-				controller.setAnimation(RawAnimation.begin().then("sprint", Animation.LoopType.LOOP));
+				controller.setAnimation(DDDAnimations.SPRINT);
 				controller.setAnimationSpeed(1.6);
 			} else if (!hasSpeedEffect() && currentSpeed > speedThreshold) {
-				controller.setAnimation(RawAnimation.begin().then("sprint", Animation.LoopType.LOOP));
+				controller.setAnimation(DDDAnimations.SPRINT);
 				controller.setAnimationSpeed(1.4);
 			} else {
-				controller.setAnimation(RawAnimation.begin().then("walk", Animation.LoopType.LOOP));
+				controller.setAnimation(DDDAnimations.WALK);
 				controller.setAnimationSpeed(1.0);
 			}
 		} else {
-			controller.setAnimation(RawAnimation.begin().then("idle", Animation.LoopType.LOOP));
+			controller.setAnimation(DDDAnimations.IDLE);
 			controller.setAnimationSpeed(0.8);
 		}
 

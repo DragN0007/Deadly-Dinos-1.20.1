@@ -88,24 +88,16 @@ public class Olorotitan extends AbstractDinoMount implements GeoEntity {
 				.add(Attributes.FOLLOW_RANGE, 48D);
 	}
 
-	public float getRiddenSpeed(Player player) {
-		return (float)this.getAttributeValue(Attributes.MOVEMENT_SPEED) / 1.5F;
-	}
+	public float getRiddenSpeed(Player player) {return (float)this.getAttributeValue(Attributes.MOVEMENT_SPEED) / 1.5F;}
 
 	@Override
-	public boolean canJump() {
-		return false;
-	}
+	public boolean canJump() {return false;}
 
 	@Override
-	public int getInventorySize() {
-		return 27;
-	}
+	public int getInventorySize() {return 27;}
 
 	public static final Ingredient FOOD_ITEMS = Ingredient.of(DDDTags.Items.HERBIVORE_EATS);
-	public boolean isFood(ItemStack itemStack) {
-		return FOOD_ITEMS.test(itemStack);
-	}
+	public boolean isFood(ItemStack itemStack) {return FOOD_ITEMS.test(itemStack);}
 
 	public void registerGoals() {
 		this.goalSelector.addGoal(0, new GroundTieGoal(this));
@@ -167,33 +159,19 @@ public class Olorotitan extends AbstractDinoMount implements GeoEntity {
 	}
 
 	public int regenHealthCounter = 0;
-
 	public static final EntityDataAccessor<Integer> MODE = SynchedEntityData.defineId(Olorotitan.class, EntityDataSerializers.INT);
-
 	public Vec3 lastServerPos = Vec3.ZERO;
 
 	public enum Mode {
 		NO(new ResourceLocation(DeadlyDinos.MODID, "textures/gui/nomode.png")),
 		HARVEST(new ResourceLocation(DeadlyDinos.MODID, "textures/gui/harvestmode.png"));
-
 		public final ResourceLocation texture;
-
-		Mode(ResourceLocation texture) {
-			this.texture = texture;
-		}
-
-		public Mode next() {
-			return Mode.values()[(this.ordinal() + 1) % Mode.values().length];
-		}
+		Mode(ResourceLocation texture) {this.texture = texture;}
+		public Mode next() {return Mode.values()[(this.ordinal() + 1) % Mode.values().length];}
 	}
 
-	public int mode() {
-		return this.entityData.get(MODE);
-	}
-
-	public void cycleMode() {
-		this.entityData.set(MODE, (this.entityData.get(MODE) +1) % 2);
-	}
+	public int mode() {return this.entityData.get(MODE);}
+	public void cycleMode() {this.entityData.set(MODE, (this.entityData.get(MODE) +1) % 2);}
 
 	protected Vec3 calcOffset(double x, double y, double z) {
 		double rad = this.getYRot() * Math.PI / 180;
@@ -313,7 +291,6 @@ public class Olorotitan extends AbstractDinoMount implements GeoEntity {
 
 	public void tick() {
 		super.tick();
-
 		if(!this.level().isClientSide) {
 			this.lastServerPos = this.position();
 			if(this.isVehicle()) {
@@ -341,15 +318,10 @@ public class Olorotitan extends AbstractDinoMount implements GeoEntity {
 		}
 
 		if (this.isInWater()) {
-			if (!this.hasSpeedEffect()) {
-				this.applySpeedEffect();
-			}
+			if (!this.hasSpeedEffect()) this.applySpeedEffect();
 		} else {
-			if (this.hasSpeedEffect()) {
-				this.removeSpeedEffect();
-			}
+			if (this.hasSpeedEffect()) this.removeSpeedEffect();
 		}
-
 	}
 
 	public int eggTime = this.random.nextInt(DeadlyDinosCommonConfig.DINO_EGG_LAY_TIME.get()) + 6000;
@@ -357,7 +329,6 @@ public class Olorotitan extends AbstractDinoMount implements GeoEntity {
 	@Override
 	public void aiStep() {
 		super.aiStep();
-
 		if (DeadlyDinosCommonConfig.ALLOW_EGG_LAY.get()) {
 			if (!this.level().isClientSide && this.isAlive() && !this.isBaby() && --this.eggTime <= 0 && (!DeadlyDinosCommonConfig.GENDERS_AFFECT_BIPRODUCTS.get() || (DeadlyDinosCommonConfig.GENDERS_AFFECT_BIPRODUCTS.get() && this.isFemale()))) {
 				this.spawnAtLocation(DDDItems.OLOROTITAN_EGG.get());
@@ -377,7 +348,6 @@ public class Olorotitan extends AbstractDinoMount implements GeoEntity {
 				}
 			}
 		}
-
 	}
 
 	public void applySpeedEffect() {
@@ -385,27 +355,17 @@ public class Olorotitan extends AbstractDinoMount implements GeoEntity {
 		this.addEffect(effectInstance);
 	}
 
-	public boolean hasSpeedEffect() {
-		return this.hasEffect(MobEffects.MOVEMENT_SPEED);
-	}
-
-	public void removeSpeedEffect() {
-		this.removeEffect(MobEffects.MOVEMENT_SPEED);
-	}
+	public boolean hasSpeedEffect() {return this.hasEffect(MobEffects.MOVEMENT_SPEED);}
+	public void removeSpeedEffect() {this.removeEffect(MobEffects.MOVEMENT_SPEED);}
 
 	public boolean hurt(DamageSource source, float v) {
 		super.hurt(source, v);
 		Entity entity = source.getDirectEntity();
-		if (entity instanceof AbstractArrow) {
-			return false;
-		}
-		return true;
-	}
+        return !(entity instanceof AbstractArrow);
+    }
 
 	@Override
-	public float getStepHeight() {
-		return 1.0F;
-	}
+	public float getStepHeight() {return 1.0F;}
 
 	public final AnimatableInstanceCache geoCache = GeckoLibUtil.createInstanceCache(this);
 
@@ -420,23 +380,23 @@ public class Olorotitan extends AbstractDinoMount implements GeoEntity {
 
 		if (isMoving) {
 			if (hasSpeedEffect()) {
-				controller.setAnimation(RawAnimation.begin().then("sprint", Animation.LoopType.LOOP));
+				controller.setAnimation(DDDAnimations.SPRINT);
 				controller.setAnimationSpeed(1.6);
 			} else if ((!hasSpeedEffect() && currentSpeed > speedThreshold) || (this.isVehicle() && this.getAttribute(Attributes.MOVEMENT_SPEED).hasModifier(SPRINT_SPEED_MOD))) {
-				controller.setAnimation(RawAnimation.begin().then("sprint", Animation.LoopType.LOOP));
+				controller.setAnimation(DDDAnimations.SPRINT);
 				controller.setAnimationSpeed(1.9);
 			} else if (this.isVehicle() && this.getAttribute(Attributes.MOVEMENT_SPEED).hasModifier(WALK_SPEED_MOD)) {
-				controller.setAnimation(RawAnimation.begin().then("walk", Animation.LoopType.LOOP));
+				controller.setAnimation(DDDAnimations.WALK);
 				controller.setAnimationSpeed(2.1);
 			} else {
-				controller.setAnimation(RawAnimation.begin().then("walk", Animation.LoopType.LOOP));
+				controller.setAnimation(DDDAnimations.WALK);
 				controller.setAnimationSpeed(1.5);
 			}
 		} else {
 			if (this.isSaddled() && !this.isVehicle() && DeadlyDinosCommonConfig.GROUND_TIE.get()) {
 				controller.setAnimation(RawAnimation.begin().then("ground_tied_idle", Animation.LoopType.LOOP));
 			} else {
-				controller.setAnimation(RawAnimation.begin().then("idle", Animation.LoopType.LOOP));
+				controller.setAnimation(DDDAnimations.IDLE);
 			}
 			controller.setAnimationSpeed(0.7);
 		}
@@ -445,14 +405,11 @@ public class Olorotitan extends AbstractDinoMount implements GeoEntity {
 	}
 
 	public <T extends GeoAnimatable> PlayState eatingPredicate(software.bernie.geckolib.core.animation.AnimationState<T> tAnimationState) {
-
 		AnimationController<T> controller = tAnimationState.getController();
-
 		if (this.isEating()) {
 			controller.setAnimation(RawAnimation.begin().then("attack", Animation.LoopType.PLAY_ONCE));
 			controller.setAnimationSpeed(0.8);
 		}
-
 		return PlayState.CONTINUE;
 	}
 
@@ -464,9 +421,7 @@ public class Olorotitan extends AbstractDinoMount implements GeoEntity {
 	}
 
 	@Override
-	public AnimatableInstanceCache getAnimatableInstanceCache() {
-		return this.geoCache;
-	}
+	public AnimatableInstanceCache getAnimatableInstanceCache() {return this.geoCache;}
 
 	public SoundEvent getAmbientSound() {
 		super.getAmbientSound();
@@ -509,40 +464,18 @@ public class Olorotitan extends AbstractDinoMount implements GeoEntity {
 	}
 
 	// Generates the base texture
-	public ResourceLocation getFemaleTextureLocation() {
-		return OlorotitanModel.FemaleVariant.variantFromOrdinal(getVariant()).resourceLocation;
-	}
-
-	public ResourceLocation getMaleTextureLocation() {
-		return OlorotitanModel.MaleVariant.variantFromOrdinal(getVariant()).resourceLocation;
-	}
-
+	public ResourceLocation getFemaleTextureLocation() {return OlorotitanModel.FemaleVariant.variantFromOrdinal(getVariant()).resourceLocation;}
+	public ResourceLocation getMaleTextureLocation() {return OlorotitanModel.MaleVariant.variantFromOrdinal(getVariant()).resourceLocation;}
 	public static final EntityDataAccessor<Integer> VARIANT = SynchedEntityData.defineId(Olorotitan.class, EntityDataSerializers.INT);
-
-	public int getVariant() {
-		return this.entityData.get(VARIANT);
-	}
-
-	public void setVariant(int variant) {
-		this.entityData.set(VARIANT, variant);
-	}
+	public int getVariant() {return this.entityData.get(VARIANT);}
+	public void setVariant(int variant) {this.entityData.set(VARIANT, variant);}
 
 	@Override
 	public void readAdditionalSaveData(CompoundTag tag) {
 		super.readAdditionalSaveData(tag);
-
-		if (tag.contains("Variant")) {
-			setVariant(tag.getInt("Variant"));
-		}
-
-		if (tag.contains("Gender")) {
-			setGender(tag.getInt("Gender"));
-		}
-
-		if (tag.contains("EggLayTime")) {
-			this.eggTime = tag.getInt("EggLayTime");
-		}
-
+		if (tag.contains("Variant")) setVariant(tag.getInt("Variant"));
+		if (tag.contains("Gender")) setGender(tag.getInt("Gender"));
+		if (tag.contains("EggLayTime")) this.eggTime = tag.getInt("EggLayTime");
 		this.entityData.set(MODE, tag.getInt("Mode"));
 	}
 
@@ -558,9 +491,7 @@ public class Olorotitan extends AbstractDinoMount implements GeoEntity {
 	@Override
 	@Nullable
 	public SpawnGroupData finalizeSpawn(ServerLevelAccessor serverLevelAccessor, DifficultyInstance instance, MobSpawnType spawnType, @Nullable SpawnGroupData data, @Nullable CompoundTag tag) {
-		if (data == null) {
-			data = new AgeableMobGroupData(0.2F);
-		}
+		if (data == null) data = new AgeableMobGroupData(0.2F);
 		Random random = new Random();
 
 		setGender(random.nextInt(Gender.values().length));
@@ -574,9 +505,7 @@ public class Olorotitan extends AbstractDinoMount implements GeoEntity {
 		return super.finalizeSpawn(serverLevelAccessor, instance, spawnType, data, tag);
 	}
 
-	public boolean canParent() {
-		return !this.isVehicle() && !this.isBaby() && this.isInLove();
-	}
+	public boolean canParent() {return !this.isVehicle() && !this.isBaby() && this.isInLove();}
 
 	public boolean canMate(Animal animal) {
 		if (animal == this) {
@@ -615,9 +544,7 @@ public class Olorotitan extends AbstractDinoMount implements GeoEntity {
 	}
 
 	public void dropFertilizedEgg(ServerLevel serverLevel) {
-		if (!this.isFemale() || !DeadlyDinosCommonConfig.GENDERS_AFFECT_BREEDING.get()) {
-			return;
-		}
+		if (!this.isFemale() || !DeadlyDinosCommonConfig.GENDERS_AFFECT_BREEDING.get()) return;
 
 		if ((this.isFemale() && DeadlyDinosCommonConfig.GENDERS_AFFECT_BREEDING.get()) || !DeadlyDinosCommonConfig.GENDERS_AFFECT_BREEDING.get()) {
 			ItemStack fertilizedEgg = new ItemStack(DDDItems.FERTILIZED_OLOROTITAN_EGG.get());
@@ -651,5 +578,4 @@ public class Olorotitan extends AbstractDinoMount implements GeoEntity {
 			this.spawnAtLocation(DDDItems.OLOROTITAN_TROPHY.get());
 		}
 	}
-
 }

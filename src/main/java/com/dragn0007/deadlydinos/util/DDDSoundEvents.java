@@ -9,8 +9,7 @@ import net.minecraftforge.registries.ForgeRegistries;
 import net.minecraftforge.registries.RegistryObject;
 
 public class DDDSoundEvents {
-    public static final DeferredRegister<SoundEvent> SOUND_EVENTS =
-            DeferredRegister.create(ForgeRegistries.SOUND_EVENTS, DeadlyDinos.MODID);
+    public static final DeferredRegister<SoundEvent> SOUND_EVENTS = DeferredRegister.create(ForgeRegistries.SOUND_EVENTS, DeadlyDinos.MODID);
 
     public static final RegistryObject<SoundEvent> LARGE_CARNIVORE_AMBIENT = registerSoundEvents("large_carnivore_ambient");
     public static final RegistryObject<SoundEvent> MEDIUM_CARNIVORE_AMBIENT = registerSoundEvents("medium_carnivore_ambient");
@@ -23,7 +22,5 @@ public class DDDSoundEvents {
         return SOUND_EVENTS.register(name, () -> SoundEvent.createVariableRangeEvent(new ResourceLocation(DeadlyDinos.MODID, name)));
     }
 
-    public static void register(IEventBus eventBus) {
-        SOUND_EVENTS.register(eventBus);
-    }
+    public static void register(IEventBus eventBus) {SOUND_EVENTS.register(eventBus);}
 }

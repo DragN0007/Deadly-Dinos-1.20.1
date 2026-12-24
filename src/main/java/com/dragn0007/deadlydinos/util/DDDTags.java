@@ -11,9 +11,7 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.Block;
 
 public class DDDTags {
-
     public static class Items {
-
         public static final TagKey<Item> RAW_DINO_MEATS = tag("raw_dino_meats");
         public static final TagKey<Item> COOKED_DINO_MEATS = tag("cooked_dino_meats");
         public static final TagKey<Item> CARNIVORE_EATS = tag("carnivore_eats");
@@ -39,16 +37,11 @@ public class DDDTags {
         public static final TagKey<Item> BEDROLL_BEDS = forgeTag("bedroll_beds");
         public static final TagKey<Item> DINO_CARPETS = forgeTag("dino_carpets");
 
-        public static TagKey<Item> forgeTag (String name) {
-            return ItemTags.create(new ResourceLocation("forge", name));
-        }
-        public static TagKey<Item> tag (String name) {
-            return ItemTags.create(new ResourceLocation(DeadlyDinos.MODID, name));
-        }
+        public static TagKey<Item> forgeTag (String name) {return ItemTags.create(new ResourceLocation("forge", name));}
+        public static TagKey<Item> tag (String name) {return ItemTags.create(new ResourceLocation(DeadlyDinos.MODID, name));}
     }
 
     public static class Entity_Types {
-
         public static final TagKey<EntityType<?>> LARGE_PREDATOR_PREY = forgeTag("large_predator_prey");
         public static final TagKey<EntityType<?>> MEDIUM_PREDATOR_PREY = forgeTag("medium_predator_prey");
         public static final TagKey<EntityType<?>> SMALL_PREDATOR_PREY = forgeTag("small_predator_prey");
@@ -68,9 +61,7 @@ public class DDDTags {
         public static final TagKey<EntityType<?>> HERBIVORES = forgeTag("herbivores");
         public static final TagKey<EntityType<?>> INSECTS = forgeTag("insects");
 
-        public static TagKey<EntityType<?>> forgeTag(String name) {
-            return TagKey.create(Registries.ENTITY_TYPE, new ResourceLocation("forge", name));
-        }
+        public static TagKey<EntityType<?>> forgeTag(String name) {return TagKey.create(Registries.ENTITY_TYPE, new ResourceLocation("forge", name));}
     }
 
     public static class Blocks {
@@ -83,14 +74,8 @@ public class DDDTags {
 
         public static final TagKey<Block> NEEDS_BONE_TOOL = tag("needs_bone_tool");
 
-
-        public static TagKey<net.minecraft.world.level.block.Block> forgeTag (String name) {
-            return BlockTags.create(new ResourceLocation("forge", name));
-        }
-
-        public static TagKey<net.minecraft.world.level.block.Block> tag (String name) {
-            return BlockTags.create(new ResourceLocation(DeadlyDinos.MODID, name));
-        }
+        public static TagKey<net.minecraft.world.level.block.Block> forgeTag (String name) {return BlockTags.create(new ResourceLocation("forge", name));}
+        public static TagKey<net.minecraft.world.level.block.Block> tag (String name) {return BlockTags.create(new ResourceLocation(DeadlyDinos.MODID, name));}
     }
 
 }

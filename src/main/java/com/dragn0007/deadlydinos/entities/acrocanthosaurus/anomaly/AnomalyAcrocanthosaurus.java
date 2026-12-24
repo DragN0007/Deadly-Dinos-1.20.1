@@ -74,9 +74,7 @@ public class AnomalyAcrocanthosaurus extends AbstractDino implements GeoEntity {
 
 	public static final Ingredient FOOD_ITEMS = Ingredient.of(DDDTags.Items.CARNIVORE_EATS);
 
-	public boolean isFood(ItemStack itemStack) {
-		return FOOD_ITEMS.test(itemStack);
-	}
+	public boolean isFood(ItemStack itemStack) {return FOOD_ITEMS.test(itemStack);}
 
 	public void registerGoals() {
 		this.goalSelector.addGoal(0, new FloatGoal(this));
@@ -180,19 +178,11 @@ public class AnomalyAcrocanthosaurus extends AbstractDino implements GeoEntity {
 		}
 
 		if (this.getHealth() < this.getMaxHealth() / 3) {
-			if (!this.hasStrengthEffect()) {
-				this.applyStrengthEffect();
-			}
-			if (!this.hasSpeedEffect()) {
-				this.applySpeedEffect();
-			}
+			if (!this.hasStrengthEffect()) this.applyStrengthEffect();
+			if (!this.hasSpeedEffect()) this.applySpeedEffect();
 		} else {
-			if (this.hasStrengthEffect()) {
-				this.removeStrengthEffect();
-			}
-			if (this.hasSpeedEffect()) {
-				this.removeSpeedEffect();
-			}
+			if (this.hasStrengthEffect()) this.removeStrengthEffect();
+			if (this.hasSpeedEffect()) this.removeSpeedEffect();
 		}
 
 	}
@@ -200,7 +190,6 @@ public class AnomalyAcrocanthosaurus extends AbstractDino implements GeoEntity {
 	@Override
 	public void aiStep() {
 		super.aiStep();
-
 		if (this.getHealth() < this.getMaxHealth()) {
 			this.level().addParticle(ParticleTypes.SOUL, this.getRandomX(0.6D), this.getRandomY(), this.getRandomZ(0.6D), 0.0D, 0.0D, 0.0D);
 		}
@@ -224,56 +213,33 @@ public class AnomalyAcrocanthosaurus extends AbstractDino implements GeoEntity {
 		this.addEffect(effectInstance);
 	}
 
-	public boolean hasStrengthEffect() {
-		return this.hasEffect(MobEffects.DAMAGE_BOOST);
-	}
-
-	public void removeStrengthEffect() {
-		this.removeEffect(MobEffects.DAMAGE_BOOST);
-	}
-
+	public boolean hasStrengthEffect() {return this.hasEffect(MobEffects.DAMAGE_BOOST);}
+	public void removeStrengthEffect() {this.removeEffect(MobEffects.DAMAGE_BOOST);}
 	public void applySpeedEffect() {
 		MobEffectInstance effectInstance = new MobEffectInstance(MobEffects.MOVEMENT_SPEED, 200, 2, false, false);
 		this.addEffect(effectInstance);
 	}
 
-	public boolean hasSpeedEffect() {
-		return this.hasEffect(MobEffects.MOVEMENT_SPEED);
-	}
-
-	public void removeSpeedEffect() {
-		this.removeEffect(MobEffects.MOVEMENT_SPEED);
-	}
+	public boolean hasSpeedEffect() {return this.hasEffect(MobEffects.MOVEMENT_SPEED);}
+	public void removeSpeedEffect() {this.removeEffect(MobEffects.MOVEMENT_SPEED);}
 
 	public void applyAbsorptionEffect() {
 		MobEffectInstance effectInstance = new MobEffectInstance(MobEffects.ABSORPTION, 200, 2, false, false);
 		this.addEffect(effectInstance);
 	}
 
-	public boolean hasAbsorptionEffect() {
-		return this.hasEffect(MobEffects.ABSORPTION);
-	}
-
-	public void removeAbsorptionEffect() {
-		this.removeEffect(MobEffects.ABSORPTION);
-	}
+	public boolean hasAbsorptionEffect() {return this.hasEffect(MobEffects.ABSORPTION);}
+	public void removeAbsorptionEffect() {this.removeEffect(MobEffects.ABSORPTION);}
 
 	public boolean hurt(DamageSource source, float v) {
 		super.hurt(source, v);
 		Entity entity = source.getDirectEntity();
-		if (entity instanceof AbstractArrow) {
-			return false;
-		}
-		if (source.is(DamageTypes.ON_FIRE) || source.is(DamageTypes.IN_FIRE)) {
-			return false;
-		}
-		return true;
-	}
+		if (entity instanceof AbstractArrow) return false;
+        return !source.is(DamageTypes.ON_FIRE) && !source.is(DamageTypes.IN_FIRE);
+    }
 
 	@Override
-	public float getStepHeight() {
-		return 1.6F;
-	}
+	public float getStepHeight() {return 1.6F;}
 
 	public final AnimatableInstanceCache geoCache = GeckoLibUtil.createInstanceCache(this);
 
@@ -303,14 +269,11 @@ public class AnomalyAcrocanthosaurus extends AbstractDino implements GeoEntity {
 	}
 
 	public <T extends GeoAnimatable> PlayState eatingPredicate(software.bernie.geckolib.core.animation.AnimationState<T> tAnimationState) {
-
 		AnimationController<T> controller = tAnimationState.getController();
-
 		if (this.isEating()) {
 			controller.setAnimation(RawAnimation.begin().then("attack", Animation.LoopType.PLAY_ONCE));
 			controller.setAnimationSpeed(0.8);
 		}
-
 		return PlayState.CONTINUE;
 	}
 
@@ -322,9 +285,7 @@ public class AnomalyAcrocanthosaurus extends AbstractDino implements GeoEntity {
 	}
 
 	@Override
-	public AnimatableInstanceCache getAnimatableInstanceCache() {
-		return this.geoCache;
-	}
+	public AnimatableInstanceCache getAnimatableInstanceCache() {return this.geoCache;}
 
 	public SoundEvent getAmbientSound() {
 		super.getAmbientSound();
@@ -346,36 +307,17 @@ public class AnomalyAcrocanthosaurus extends AbstractDino implements GeoEntity {
 	}
 
 	// Generates the base texture
-	public ResourceLocation getFemaleTextureLocation() {
-		return AnomalyAcrocanthosaurusModel.FemaleVariant.variantFromOrdinal(getVariant()).resourceLocation;
-	}
-
-	public ResourceLocation getMaleTextureLocation() {
-		return AnomalyAcrocanthosaurusModel.MaleVariant.variantFromOrdinal(getVariant()).resourceLocation;
-	}
-
+	public ResourceLocation getFemaleTextureLocation() {return AnomalyAcrocanthosaurusModel.FemaleVariant.variantFromOrdinal(getVariant()).resourceLocation;}
+	public ResourceLocation getMaleTextureLocation() {return AnomalyAcrocanthosaurusModel.MaleVariant.variantFromOrdinal(getVariant()).resourceLocation;}
 	public static final EntityDataAccessor<Integer> VARIANT = SynchedEntityData.defineId(AnomalyAcrocanthosaurus.class, EntityDataSerializers.INT);
-
-	public int getVariant() {
-		return this.entityData.get(VARIANT);
-	}
-
-	public void setVariant(int variant) {
-		this.entityData.set(VARIANT, variant);
-	}
+	public int getVariant() {return this.entityData.get(VARIANT);}
+	public void setVariant(int variant) {this.entityData.set(VARIANT, variant);}
 
 	@Override
 	public void readAdditionalSaveData(CompoundTag tag) {
 		super.readAdditionalSaveData(tag);
-
-		if (tag.contains("Variant")) {
-			setVariant(tag.getInt("Variant"));
-		}
-
-		if (tag.contains("Gender")) {
-			setGender(tag.getInt("Gender"));
-		}
-	}
+		if (tag.contains("Variant")) setVariant(tag.getInt("Variant"));
+		if (tag.contains("Gender")) setGender(tag.getInt("Gender"));}
 
 	@Override
 	public void addAdditionalSaveData(CompoundTag tag) {
@@ -387,9 +329,7 @@ public class AnomalyAcrocanthosaurus extends AbstractDino implements GeoEntity {
 	@Override
 	@Nullable
 	public SpawnGroupData finalizeSpawn(ServerLevelAccessor serverLevelAccessor, DifficultyInstance instance, MobSpawnType spawnType, @Nullable SpawnGroupData data, @Nullable CompoundTag tag) {
-		if (data == null) {
-			data = new AgeableMobGroupData(0.2F);
-		}
+		if (data == null) data = new AgeableMobGroupData(0.2F);
 		Random random = new Random();
 
 		setGender(random.nextInt(Gender.values().length));
@@ -403,18 +343,11 @@ public class AnomalyAcrocanthosaurus extends AbstractDino implements GeoEntity {
 		return super.finalizeSpawn(serverLevelAccessor, instance, spawnType, data, tag);
 	}
 
-	public boolean canParent() {
-		return false;
-	}
-
-	public boolean canMate(Animal animal) {
-		return false;
-	}
+	public boolean canParent() {return false;}
+	public boolean canMate(Animal animal) {return false;}
 
 	@Override
-	public AgeableMob getBreedOffspring(ServerLevel serverLevel, AgeableMob ageableMob) {
-		return null;
-	}
+	public AgeableMob getBreedOffspring(ServerLevel serverLevel, AgeableMob ageableMob) {return null;}
 
 	@Override
 	public void defineSynchedData() {

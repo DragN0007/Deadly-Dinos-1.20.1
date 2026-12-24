@@ -20,13 +20,9 @@ public class DDDNetwork {
     public static class HandleSpeedRequest {
         public final int speedMod;
 
-        public HandleSpeedRequest(int speedMod) {
-            this.speedMod = speedMod;
-        }
+        public HandleSpeedRequest(int speedMod) {this.speedMod = speedMod;}
 
-        public static void encode(HandleSpeedRequest msg, FriendlyByteBuf buffer) {
-            buffer.writeInt(msg.speedMod);
-        }
+        public static void encode(HandleSpeedRequest msg, FriendlyByteBuf buffer) {buffer.writeInt(msg.speedMod);}
 
         public static HandleSpeedRequest decode(FriendlyByteBuf buffer) {
             return new HandleSpeedRequest(buffer.readInt());
@@ -49,13 +45,9 @@ public class DDDNetwork {
     public static class ToggleTillerPowerRequest {
         private final int id;
 
-        public ToggleTillerPowerRequest(int id) {
-            this.id = id;
-        }
+        public ToggleTillerPowerRequest(int id) {this.id = id;}
 
-        public static void encode(ToggleTillerPowerRequest msg, FriendlyByteBuf buffer) {
-            buffer.writeInt(msg.id);
-        }
+        public static void encode(ToggleTillerPowerRequest msg, FriendlyByteBuf buffer) {buffer.writeInt(msg.id);}
 
         public static ToggleTillerPowerRequest decode(FriendlyByteBuf buffer) {
             return new ToggleTillerPowerRequest(buffer.readInt());
@@ -74,13 +66,9 @@ public class DDDNetwork {
     public static class ToggleBattlePowerRequest {
         private final int id;
 
-        public ToggleBattlePowerRequest(int id) {
-            this.id = id;
-        }
+        public ToggleBattlePowerRequest(int id) {this.id = id;}
 
-        public static void encode(ToggleBattlePowerRequest msg, FriendlyByteBuf buffer) {
-            buffer.writeInt(msg.id);
-        }
+        public static void encode(ToggleBattlePowerRequest msg, FriendlyByteBuf buffer) {buffer.writeInt(msg.id);}
 
         public static ToggleBattlePowerRequest decode(FriendlyByteBuf buffer) {
             return new ToggleBattlePowerRequest(buffer.readInt());

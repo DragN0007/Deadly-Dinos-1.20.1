@@ -10,14 +10,10 @@ import software.bernie.geckolib.model.DefaultedEntityGeoModel;
 import software.bernie.geckolib.model.data.EntityModelData;
 
 public class SpinosaurusModel extends DefaultedEntityGeoModel<Spinosaurus> {
-
-    public SpinosaurusModel() {
-        super(new ResourceLocation(DeadlyDinos.MODID, "spinosaurus"), true);
-    }
+    public SpinosaurusModel() {super(new ResourceLocation(DeadlyDinos.MODID, "spinosaurus"), true);}
 
     @Override
     public void setCustomAnimations(Spinosaurus animatable, long instanceId, AnimationState<Spinosaurus> animationState) {
-
         double x = animatable.getX() - animatable.xo;
         double z = animatable.getZ() - animatable.zo;
         boolean isMoving = (x * x + z * z) > 0.0001;
@@ -36,33 +32,24 @@ public class SpinosaurusModel extends DefaultedEntityGeoModel<Spinosaurus> {
         }
 
         if (tail != null) {
-            if (isMoving) {
-                float maxYaw = Mth.clamp(entityData.netHeadYaw(), -25.0f, 25.0f);
-                tail.setRotY(tail.getRotY() - (maxYaw * Mth.DEG_TO_RAD));
-            } else {
-                float maxYaw = Mth.clamp(entityData.netHeadYaw(), -10.0f, 10.0f);
-                tail.setRotY(tail.getRotY() - (maxYaw * Mth.DEG_TO_RAD));
-            }
+            float maxYaw;
+            if (isMoving) maxYaw = Mth.clamp(entityData.netHeadYaw(), -25.0f, 25.0f);
+            else maxYaw = Mth.clamp(entityData.netHeadYaw(), -10.0f, 10.0f);
+            tail.setRotY(tail.getRotY() - (maxYaw * Mth.DEG_TO_RAD));
         }
 
         if (tail2 != null) {
-            if (isMoving) {
-                float maxYaw = Mth.clamp(entityData.netHeadYaw(), -25.0f, 25.0f);
-                tail2.setRotY(tail2.getRotY() - (maxYaw * Mth.DEG_TO_RAD));
-            } else {
-                float maxYaw = Mth.clamp(entityData.netHeadYaw(), -10.0f, 10.0f);
-                tail2.setRotY(tail2.getRotY() - (maxYaw * Mth.DEG_TO_RAD));
-            }
+            float maxYaw;
+            if (isMoving) maxYaw = Mth.clamp(entityData.netHeadYaw(), -25.0f, 25.0f);
+            else maxYaw = Mth.clamp(entityData.netHeadYaw(), -10.0f, 10.0f);
+            tail2.setRotY(tail2.getRotY() - (maxYaw * Mth.DEG_TO_RAD));
         }
 
         if (tail3 != null) {
-            if (isMoving) {
-                float maxYaw = Mth.clamp(entityData.netHeadYaw(), -25.0f, 25.0f);
-                tail3.setRotY(tail3.getRotY() - (maxYaw * Mth.DEG_TO_RAD));
-            } else {
-                float maxYaw = Mth.clamp(entityData.netHeadYaw(), -10.0f, 10.0f);
-                tail3.setRotY(tail3.getRotY() - (maxYaw * Mth.DEG_TO_RAD));
-            }
+            float maxYaw;
+            if (isMoving) maxYaw = Mth.clamp(entityData.netHeadYaw(), -25.0f, 25.0f);
+            else maxYaw = Mth.clamp(entityData.netHeadYaw(), -10.0f, 10.0f);
+            tail3.setRotY(tail3.getRotY() - (maxYaw * Mth.DEG_TO_RAD));
         }
     }
 
@@ -70,52 +57,34 @@ public class SpinosaurusModel extends DefaultedEntityGeoModel<Spinosaurus> {
         BLUE(new ResourceLocation(DeadlyDinos.MODID, "textures/entity/spinosaurus/female_blue.png")),
         CINNAMON(new ResourceLocation(DeadlyDinos.MODID, "textures/entity/spinosaurus/female_cinnamon.png")),
         SILVER(new ResourceLocation(DeadlyDinos.MODID, "textures/entity/spinosaurus/female_silver.png"));
-
         public final ResourceLocation resourceLocation;
-        FemaleVariant(ResourceLocation resourceLocation) {
-            this.resourceLocation = resourceLocation;
-        }
-
-        public static FemaleVariant variantFromOrdinal(int variant) { return FemaleVariant.values()[variant % FemaleVariant.values().length];
-        }
+        FemaleVariant(ResourceLocation resourceLocation) {this.resourceLocation = resourceLocation;}
+        public static FemaleVariant variantFromOrdinal(int variant) { return FemaleVariant.values()[variant % FemaleVariant.values().length];}
     }
 
     public enum MaleVariant {
         BLUE(new ResourceLocation(DeadlyDinos.MODID, "textures/entity/spinosaurus/male_blue.png")),
         CINNAMON(new ResourceLocation(DeadlyDinos.MODID, "textures/entity/spinosaurus/male_cinnamon.png")),
         SILVER(new ResourceLocation(DeadlyDinos.MODID, "textures/entity/spinosaurus/male_silver.png"));
-
         public final ResourceLocation resourceLocation;
-        MaleVariant(ResourceLocation resourceLocation) {
-            this.resourceLocation = resourceLocation;
-        }
-
-        public static MaleVariant variantFromOrdinal(int variant) { return MaleVariant.values()[variant % MaleVariant.values().length];
-        }
+        MaleVariant(ResourceLocation resourceLocation) {this.resourceLocation = resourceLocation;}
+        public static MaleVariant variantFromOrdinal(int variant) { return MaleVariant.values()[variant % MaleVariant.values().length];}
     }
 
     public static final ResourceLocation MODEL = new ResourceLocation(DeadlyDinos.MODID, "geo/spinosaurus.geo.json");
     public static final ResourceLocation ANIMATION = new ResourceLocation(DeadlyDinos.MODID, "animations/spinosaurus.animation.json");
 
     @Override
-    public ResourceLocation getModelResource(Spinosaurus object) {
-        return MODEL;
-    }
+    public ResourceLocation getModelResource(Spinosaurus object) {return MODEL;}
 
     @Override
     public ResourceLocation getTextureResource(Spinosaurus object) {
-        if (object.isFemale()) {
-            return object.getFemaleTextureLocation();
-        } else if (object.isMale()) {
-            return object.getMaleTextureLocation();
-        } else {
-            return object.getFemaleTextureLocation();
-        }
+        if (object.isFemale()) return object.getFemaleTextureLocation();
+        else if (object.isMale()) return object.getMaleTextureLocation();
+        else return object.getFemaleTextureLocation();
     }
 
     @Override
-    public ResourceLocation getAnimationResource(Spinosaurus animatable) {
-        return ANIMATION;
-    }
+    public ResourceLocation getAnimationResource(Spinosaurus animatable) {return ANIMATION;}
 }
 

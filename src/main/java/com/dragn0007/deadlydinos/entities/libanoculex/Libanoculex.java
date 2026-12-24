@@ -2,6 +2,7 @@ package com.dragn0007.deadlydinos.entities.libanoculex;
 
 import com.dragn0007.deadlydinos.effects.DDDEffects;
 import com.dragn0007.deadlydinos.entities.AbstractDino;
+import com.dragn0007.deadlydinos.entities.DDDAnimations;
 import com.dragn0007.deadlydinos.entities.ai.DinoNearestAttackableTargetGoal;
 import com.dragn0007.deadlydinos.items.DDDItems;
 import com.dragn0007.deadlydinos.util.DDDTags;
@@ -52,7 +53,6 @@ import javax.annotation.Nullable;
 import java.util.Random;
 
 public class Libanoculex extends AbstractDino implements GeoEntity, FlyingAnimal {
-
 	public Libanoculex(EntityType<? extends Libanoculex> type, Level level) {
 		super(type, level);
 		noCulling = false;
@@ -69,10 +69,7 @@ public class Libanoculex extends AbstractDino implements GeoEntity, FlyingAnimal
 	}
 
 	public static final Ingredient FOOD_ITEMS = Ingredient.of(DDDTags.Items.MEATS);
-
-	public boolean isFood(ItemStack itemStack) {
-		return FOOD_ITEMS.test(itemStack);
-	}
+	public boolean isFood(ItemStack itemStack) {return FOOD_ITEMS.test(itemStack);}
 
 	public void registerGoals() {
 		this.goalSelector.addGoal(0, new FloatGoal(this));
@@ -129,33 +126,24 @@ public class Libanoculex extends AbstractDino implements GeoEntity, FlyingAnimal
 		return flyingpathnavigation;
 	}
 
-	public boolean isFlying() {
-		return !this.onGround();
-	}
+	public boolean isFlying() {return !this.onGround();}
 
 	@Override
-	public int calculateFallDamage(float v, float v1) {
-		return super.calculateFallDamage(v, v1) - 10;
-	}
+	public int calculateFallDamage(float v, float v1) {return super.calculateFallDamage(v, v1) - 10;}
 
 	@Override
 	public void aiStep() {
 		super.aiStep();
-
 		Vec3 vec3 = this.getDeltaMovement();
 		if (!this.onGround() && vec3.y < 0.0D) {
 			this.setDeltaMovement(vec3.multiply(1.0D, 0.8D, 1.0D));
 		}
 	}
 
-	protected void checkFallDamage(double p_29370_, boolean p_29371_, BlockState p_29372_, BlockPos p_29373_) {
-	}
-
+	protected void checkFallDamage(double p_29370_, boolean p_29371_, BlockState p_29372_, BlockPos p_29373_) {}
 
 	@Override
-	public float getStepHeight() {
-		return 1.0F;
-	}
+	public float getStepHeight() {return 1.0F;}
 
 	public final AnimatableInstanceCache geoCache = GeckoLibUtil.createInstanceCache(this);
 
@@ -172,7 +160,7 @@ public class Libanoculex extends AbstractDino implements GeoEntity, FlyingAnimal
 			controller.setAnimation(RawAnimation.begin().then("flap", Animation.LoopType.LOOP));
 			controller.setAnimationSpeed(2.5);
 		} else {
-			controller.setAnimation(RawAnimation.begin().then("idle", Animation.LoopType.LOOP));
+			controller.setAnimation(DDDAnimations.IDLE);
 			controller.setAnimationSpeed(1.0);
 		}
 
@@ -185,26 +173,15 @@ public class Libanoculex extends AbstractDino implements GeoEntity, FlyingAnimal
 	}
 
 	@Override
-	public AnimatableInstanceCache getAnimatableInstanceCache() {
-		return this.geoCache;
-	}
+	public AnimatableInstanceCache getAnimatableInstanceCache() {return this.geoCache;}
 
-	public float getVoicePitch() {
-		return getPitch(this.random);
-	}
-
-	public static float getPitch(RandomSource source) {
-		return (source.nextFloat() - source.nextFloat()) * 0.2F + 1.6F;
-	}
+	public float getVoicePitch() {return getPitch(this.random);}
+	public static float getPitch(RandomSource source) {return (source.nextFloat() - source.nextFloat()) * 0.2F + 1.6F;}
 
 	@Nullable
-	public SoundEvent getAmbientSound() {
-		return getAmbient(this.level(), this.level().random);
-	}
+	public SoundEvent getAmbientSound() {return getAmbient(this.level(), this.level().random);}
 
-	public static SoundEvent getAmbient(Level level, RandomSource source) {
-		return SoundEvents.BEE_LOOP;
-	}
+	public static SoundEvent getAmbient(Level level, RandomSource source) {return SoundEvents.BEE_LOOP;}
 
 	public SoundEvent getDeathSound() {
 		super.getDeathSound();
@@ -221,36 +198,17 @@ public class Libanoculex extends AbstractDino implements GeoEntity, FlyingAnimal
 	}
 
 	// Generates the base texture
-	public ResourceLocation getFemaleTextureLocation() {
-		return LibanoculexModel.FemaleVariant.variantFromOrdinal(getVariant()).resourceLocation;
-	}
-
-	public ResourceLocation getMaleTextureLocation() {
-		return LibanoculexModel.MaleVariant.variantFromOrdinal(getVariant()).resourceLocation;
-	}
-
+	public ResourceLocation getFemaleTextureLocation() {return LibanoculexModel.FemaleVariant.variantFromOrdinal(getVariant()).resourceLocation;}
+	public ResourceLocation getMaleTextureLocation() {return LibanoculexModel.MaleVariant.variantFromOrdinal(getVariant()).resourceLocation;}
 	public static final EntityDataAccessor<Integer> VARIANT = SynchedEntityData.defineId(Libanoculex.class, EntityDataSerializers.INT);
-
-	public int getVariant() {
-		return this.entityData.get(VARIANT);
-	}
-
-	public void setVariant(int variant) {
-		this.entityData.set(VARIANT, variant);
-	}
+	public int getVariant() {return this.entityData.get(VARIANT);}
+	public void setVariant(int variant) {this.entityData.set(VARIANT, variant);}
 
 	@Override
 	public void readAdditionalSaveData(CompoundTag tag) {
 		super.readAdditionalSaveData(tag);
-
-		if (tag.contains("Variant")) {
-			setVariant(tag.getInt("Variant"));
-		}
-
-		if (tag.contains("Gender")) {
-			setGender(tag.getInt("Gender"));
-		}
-	}
+		if (tag.contains("Variant")) setVariant(tag.getInt("Variant"));
+		if (tag.contains("Gender")) setGender(tag.getInt("Gender"));}
 
 	@Override
 	public void addAdditionalSaveData(CompoundTag tag) {
@@ -262,11 +220,8 @@ public class Libanoculex extends AbstractDino implements GeoEntity, FlyingAnimal
 	@Override
 	@Nullable
 	public SpawnGroupData finalizeSpawn(ServerLevelAccessor serverLevelAccessor, DifficultyInstance instance, MobSpawnType spawnType, @Nullable SpawnGroupData data, @Nullable CompoundTag tag) {
-		if (data == null) {
-			data = new AgeableMobGroupData(0.2F);
-		}
+		if (data == null) data = new AgeableMobGroupData(0.2F);
 		Random random = new Random();
-
 		setGender(random.nextInt(Gender.values().length));
 
 		if (this.isFemale()) {
@@ -278,9 +233,7 @@ public class Libanoculex extends AbstractDino implements GeoEntity, FlyingAnimal
 		return super.finalizeSpawn(serverLevelAccessor, instance, spawnType, data, tag);
 	}
 
-	public boolean canParent() {
-		return !this.isBaby() && this.isInLove();
-	}
+	public boolean canParent() {return !this.isBaby() && this.isInLove();}
 
 	public boolean canMate(Animal animal) {
 		if (animal == this) {
@@ -319,9 +272,7 @@ public class Libanoculex extends AbstractDino implements GeoEntity, FlyingAnimal
 	}
 
 	public void dropFertilizedEgg(ServerLevel serverLevel) {
-		if (!this.isFemale() || !DeadlyDinosCommonConfig.GENDERS_AFFECT_BREEDING.get()) {
-			return;
-		}
+		if (!this.isFemale() || !DeadlyDinosCommonConfig.GENDERS_AFFECT_BREEDING.get()) return;
 
 		if ((this.isFemale() && DeadlyDinosCommonConfig.GENDERS_AFFECT_BREEDING.get()) || !DeadlyDinosCommonConfig.GENDERS_AFFECT_BREEDING.get()) {
 			ItemStack fertilizedEgg = new ItemStack(DDDItems.FERTILIZED_LIBANOCULEX_EGG.get());
@@ -352,5 +303,4 @@ public class Libanoculex extends AbstractDino implements GeoEntity, FlyingAnimal
 			this.spawnAtLocation(DDDItems.FERTILIZED_LIBANOCULEX_EGG.get());
 		}
 	}
-
 }

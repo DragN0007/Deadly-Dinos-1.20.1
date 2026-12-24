@@ -10,14 +10,10 @@ import software.bernie.geckolib.model.DefaultedEntityGeoModel;
 import software.bernie.geckolib.model.data.EntityModelData;
 
 public class TriceratopsModel extends DefaultedEntityGeoModel<Triceratops> {
-
-    public TriceratopsModel() {
-        super(new ResourceLocation(DeadlyDinos.MODID, "triceratops"), true);
-    }
+    public TriceratopsModel() {super(new ResourceLocation(DeadlyDinos.MODID, "triceratops"), true);}
 
     @Override
     public void setCustomAnimations(Triceratops animatable, long instanceId, AnimationState<Triceratops> animationState) {
-
         double x = animatable.getX() - animatable.xo;
         double z = animatable.getZ() - animatable.zo;
         boolean isMoving = (x * x + z * z) > 0.0001;
@@ -36,33 +32,24 @@ public class TriceratopsModel extends DefaultedEntityGeoModel<Triceratops> {
         }
 
         if (tail != null) {
-            if (isMoving) {
-                float maxYaw = Mth.clamp(entityData.netHeadYaw(), -25.0f, 25.0f);
-                tail.setRotY(tail.getRotY() - (maxYaw * Mth.DEG_TO_RAD));
-            } else {
-                float maxYaw = Mth.clamp(entityData.netHeadYaw(), -10.0f, 10.0f);
-                tail.setRotY(tail.getRotY() - (maxYaw * Mth.DEG_TO_RAD));
-            }
+            float maxYaw;
+            if (isMoving) maxYaw = Mth.clamp(entityData.netHeadYaw(), -25.0f, 25.0f);
+            else maxYaw = Mth.clamp(entityData.netHeadYaw(), -10.0f, 10.0f);
+            tail.setRotY(tail.getRotY() - (maxYaw * Mth.DEG_TO_RAD));
         }
 
         if (tail2 != null) {
-            if (isMoving) {
-                float maxYaw = Mth.clamp(entityData.netHeadYaw(), -25.0f, 25.0f);
-                tail2.setRotY(tail2.getRotY() - (maxYaw * Mth.DEG_TO_RAD));
-            } else {
-                float maxYaw = Mth.clamp(entityData.netHeadYaw(), -10.0f, 10.0f);
-                tail2.setRotY(tail2.getRotY() - (maxYaw * Mth.DEG_TO_RAD));
-            }
+            float maxYaw;
+            if (isMoving) maxYaw = Mth.clamp(entityData.netHeadYaw(), -25.0f, 25.0f);
+            else maxYaw = Mth.clamp(entityData.netHeadYaw(), -10.0f, 10.0f);
+            tail2.setRotY(tail2.getRotY() - (maxYaw * Mth.DEG_TO_RAD));
         }
 
         if (tail3 != null) {
-            if (isMoving) {
-                float maxYaw = Mth.clamp(entityData.netHeadYaw(), -25.0f, 25.0f);
-                tail3.setRotY(tail3.getRotY() - (maxYaw * Mth.DEG_TO_RAD));
-            } else {
-                float maxYaw = Mth.clamp(entityData.netHeadYaw(), -10.0f, 10.0f);
-                tail3.setRotY(tail3.getRotY() - (maxYaw * Mth.DEG_TO_RAD));
-            }
+            float maxYaw;
+            if (isMoving) maxYaw = Mth.clamp(entityData.netHeadYaw(), -25.0f, 25.0f);
+            else maxYaw = Mth.clamp(entityData.netHeadYaw(), -10.0f, 10.0f);
+            tail3.setRotY(tail3.getRotY() - (maxYaw * Mth.DEG_TO_RAD));
         }
     }
 
@@ -72,14 +59,9 @@ public class TriceratopsModel extends DefaultedEntityGeoModel<Triceratops> {
         MAHOGANY(new ResourceLocation(DeadlyDinos.MODID, "textures/entity/triceratops/female_mahogany.png")),
         RED(new ResourceLocation(DeadlyDinos.MODID, "textures/entity/triceratops/female_red.png")),
         RUST(new ResourceLocation(DeadlyDinos.MODID, "textures/entity/triceratops/female_rust.png"));
-
         public final ResourceLocation resourceLocation;
-        FemaleVariant(ResourceLocation resourceLocation) {
-            this.resourceLocation = resourceLocation;
-        }
-
-        public static FemaleVariant variantFromOrdinal(int variant) { return FemaleVariant.values()[variant % FemaleVariant.values().length];
-        }
+        FemaleVariant(ResourceLocation resourceLocation) {this.resourceLocation = resourceLocation;}
+        public static FemaleVariant variantFromOrdinal(int variant) { return FemaleVariant.values()[variant % FemaleVariant.values().length];}
     }
 
     public enum MaleVariant {
@@ -87,38 +69,24 @@ public class TriceratopsModel extends DefaultedEntityGeoModel<Triceratops> {
         MAHOGANY(new ResourceLocation(DeadlyDinos.MODID, "textures/entity/triceratops/male_mahogany.png")),
         RED(new ResourceLocation(DeadlyDinos.MODID, "textures/entity/triceratops/male_red.png")),
         RUST(new ResourceLocation(DeadlyDinos.MODID, "textures/entity/triceratops/male_rust.png"));
-
         public final ResourceLocation resourceLocation;
-        MaleVariant(ResourceLocation resourceLocation) {
-            this.resourceLocation = resourceLocation;
-        }
-
-        public static MaleVariant variantFromOrdinal(int variant) { return MaleVariant.values()[variant % MaleVariant.values().length];
-        }
-    }
+        MaleVariant(ResourceLocation resourceLocation) {this.resourceLocation = resourceLocation;}
+        public static MaleVariant variantFromOrdinal(int variant) { return MaleVariant.values()[variant % MaleVariant.values().length];}}
 
     public static final ResourceLocation MODEL = new ResourceLocation(DeadlyDinos.MODID, "geo/triceratops.geo.json");
     public static final ResourceLocation ANIMATION = new ResourceLocation(DeadlyDinos.MODID, "animations/triceratops.animation.json");
 
     @Override
-    public ResourceLocation getModelResource(Triceratops object) {
-        return MODEL;
-    }
+    public ResourceLocation getModelResource(Triceratops object) {return MODEL;}
 
     @Override
     public ResourceLocation getTextureResource(Triceratops object) {
-        if (object.isFemale()) {
-            return object.getFemaleTextureLocation();
-        } else if (object.isMale()) {
-            return object.getMaleTextureLocation();
-        } else {
-            return object.getFemaleTextureLocation();
-        }
+        if (object.isFemale()) return object.getFemaleTextureLocation();
+        else if (object.isMale()) return object.getMaleTextureLocation();
+        else return object.getFemaleTextureLocation();
     }
 
     @Override
-    public ResourceLocation getAnimationResource(Triceratops animatable) {
-        return ANIMATION;
-    }
+    public ResourceLocation getAnimationResource(Triceratops animatable) {return ANIMATION;}
 }
 

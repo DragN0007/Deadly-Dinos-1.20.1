@@ -58,7 +58,6 @@ import javax.annotation.Nullable;
 import java.util.Random;
 
 public class Tarbosaurus extends AbstractTamableDino implements GeoEntity {
-
 	public Tarbosaurus(EntityType<? extends Tarbosaurus> type, Level level) {
 		super(type, level);
 		noCulling = true;
@@ -76,10 +75,8 @@ public class Tarbosaurus extends AbstractTamableDino implements GeoEntity {
 	}
 
 	public static final Ingredient FOOD_ITEMS = Ingredient.of(DDDTags.Items.CARNIVORE_EATS);
-	public boolean isFood(ItemStack itemStack) {
-		return FOOD_ITEMS.test(itemStack);
-	}
-
+	public boolean isFood(ItemStack itemStack) {return FOOD_ITEMS.test(itemStack);}
+	
 	public void registerGoals() {
 		this.goalSelector.addGoal(0, new FloatGoal(this));
 		this.goalSelector.addGoal(4, new FollowParentGoal(this, 1.1D));
@@ -169,7 +166,6 @@ public class Tarbosaurus extends AbstractTamableDino implements GeoEntity {
 
 	public void tick() {
 		super.tick();
-
 		if (eggsLaid >= DeadlyDinosCommonConfig.DINO_EGG_LAY_AMOUNT.get() && eggLayCooldown >= 100) {
 			eggsLaid = 0;
 			eggLayCooldown = 0;
@@ -189,8 +185,7 @@ public class Tarbosaurus extends AbstractTamableDino implements GeoEntity {
 	@Override
 	public void aiStep() {
 		super.aiStep();
-
-
+		
 		if (DeadlyDinosCommonConfig.ALLOW_EGG_LAY.get()) {
 			if (!this.level().isClientSide && this.isAlive() && !this.isBaby() && --this.eggTime <= 0 && (!DeadlyDinosCommonConfig.GENDERS_AFFECT_BIPRODUCTS.get() || (DeadlyDinosCommonConfig.GENDERS_AFFECT_BIPRODUCTS.get() && this.isFemale()))) {
 				this.spawnAtLocation(DDDItems.TARBOSAURUS_EGG.get());
@@ -216,16 +211,12 @@ public class Tarbosaurus extends AbstractTamableDino implements GeoEntity {
 	public boolean hurt(DamageSource source, float v) {
 		super.hurt(source, v);
 		Entity entity = source.getDirectEntity();
-		if (entity instanceof AbstractArrow || source.is(DamageTypes.CACTUS)) {
-			return false;
-		}
+		if (entity instanceof AbstractArrow || source.is(DamageTypes.CACTUS)) return false;
 		return true;
 	}
 
 	@Override
-	public float getStepHeight() {
-		return 1.6F;
-	}
+	public float getStepHeight() {return 1.6F;}
 
 	public final AnimatableInstanceCache geoCache = GeckoLibUtil.createInstanceCache(this);
 
@@ -240,14 +231,14 @@ public class Tarbosaurus extends AbstractTamableDino implements GeoEntity {
 
 		if (isMoving) {
 			if ((currentSpeed > speedThreshold)) {
-				controller.setAnimation(RawAnimation.begin().then("sprint", Animation.LoopType.LOOP));
+				controller.setAnimation(DDDAnimations.SPRINT);
 				controller.setAnimationSpeed(1.2);
 			} else {
-				controller.setAnimation(RawAnimation.begin().then("walk", Animation.LoopType.LOOP));
+				controller.setAnimation(DDDAnimations.WALK);
 				controller.setAnimationSpeed(1.1);
 			}
 		} else {
-			controller.setAnimation(RawAnimation.begin().then("idle", Animation.LoopType.LOOP));
+			controller.setAnimation(DDDAnimations.IDLE);
 			controller.setAnimationSpeed(0.8);
 		}
 
@@ -255,7 +246,6 @@ public class Tarbosaurus extends AbstractTamableDino implements GeoEntity {
 	}
 
 	public <T extends GeoAnimatable> PlayState eatingPredicate(software.bernie.geckolib.core.animation.AnimationState<T> tAnimationState) {
-
 		AnimationController<T> controller = tAnimationState.getController();
 
 		if (this.isEating()) {
@@ -274,9 +264,7 @@ public class Tarbosaurus extends AbstractTamableDino implements GeoEntity {
 	}
 
 	@Override
-	public AnimatableInstanceCache getAnimatableInstanceCache() {
-		return this.geoCache;
-	}
+	public AnimatableInstanceCache getAnimatableInstanceCache() {return this.geoCache;}
 
 	public SoundEvent getAmbientSound() {
 		super.getAmbientSound();
@@ -298,40 +286,18 @@ public class Tarbosaurus extends AbstractTamableDino implements GeoEntity {
 	}
 
 	// Generates the base texture
-	public ResourceLocation getFemaleTextureLocation() {
-		return TarbosaurusModel.FemaleVariant.variantFromOrdinal(getVariant()).resourceLocation;
-	}
-
-	public ResourceLocation getMaleTextureLocation() {
-		return TarbosaurusModel.MaleVariant.variantFromOrdinal(getVariant()).resourceLocation;
-	}
-
+	public ResourceLocation getFemaleTextureLocation() {return TarbosaurusModel.FemaleVariant.variantFromOrdinal(getVariant()).resourceLocation;}
+	public ResourceLocation getMaleTextureLocation() {return TarbosaurusModel.MaleVariant.variantFromOrdinal(getVariant()).resourceLocation;}
 	public static final EntityDataAccessor<Integer> VARIANT = SynchedEntityData.defineId(Tarbosaurus.class, EntityDataSerializers.INT);
-
-	public int getVariant() {
-		return this.entityData.get(VARIANT);
-	}
-
-	public void setVariant(int variant) {
-		this.entityData.set(VARIANT, variant);
-	}
+	public int getVariant() {return this.entityData.get(VARIANT);}
+	public void setVariant(int variant) {this.entityData.set(VARIANT, variant);}
 
 	@Override
 	public void readAdditionalSaveData(CompoundTag tag) {
 		super.readAdditionalSaveData(tag);
-
-		if (tag.contains("Variant")) {
-			setVariant(tag.getInt("Variant"));
-		}
-
-		if (tag.contains("Gender")) {
-			setGender(tag.getInt("Gender"));
-		}
-
-		if (tag.contains("EggLayTime")) {
-			this.eggTime = tag.getInt("EggLayTime");
-		}
-	}
+		if (tag.contains("Variant")) setVariant(tag.getInt("Variant"));
+		if (tag.contains("Gender")) setGender(tag.getInt("Gender"));
+		if (tag.contains("EggLayTime")) this.eggTime = tag.getInt("EggLayTime");}
 
 	@Override
 	public void addAdditionalSaveData(CompoundTag tag) {
@@ -344,11 +310,8 @@ public class Tarbosaurus extends AbstractTamableDino implements GeoEntity {
 	@Override
 	@Nullable
 	public SpawnGroupData finalizeSpawn(ServerLevelAccessor serverLevelAccessor, DifficultyInstance instance, MobSpawnType spawnType, @Nullable SpawnGroupData data, @Nullable CompoundTag tag) {
-		if (data == null) {
-			data = new AgeableMobGroupData(0.2F);
-		}
+		if (data == null) data = new AgeableMobGroupData(0.2F);
 		Random random = new Random();
-
 		setGender(random.nextInt(Gender.values().length));
 
 		if (this.isFemale()) {
@@ -360,9 +323,7 @@ public class Tarbosaurus extends AbstractTamableDino implements GeoEntity {
 		return super.finalizeSpawn(serverLevelAccessor, instance, spawnType, data, tag);
 	}
 
-	public boolean canParent() {
-		return !this.isVehicle() && !this.isBaby() && this.isInLove();
-	}
+	public boolean canParent() {return !this.isVehicle() && !this.isBaby() && this.isInLove();}
 
 	public boolean canMate(Animal animal) {
 		if (animal == this) {
@@ -387,7 +348,6 @@ public class Tarbosaurus extends AbstractTamableDino implements GeoEntity {
 
 	@Override
 	public AgeableMob getBreedOffspring(ServerLevel serverLevel, AgeableMob ageableMob) {
-
 		if ((this.isMale() && DeadlyDinosCommonConfig.GENDERS_AFFECT_BREEDING.get())
 				|| !this.isInLove()
 				|| !this.isAlive()
@@ -401,9 +361,7 @@ public class Tarbosaurus extends AbstractTamableDino implements GeoEntity {
 	}
 
 	public void dropFertilizedEgg(ServerLevel serverLevel) {
-		if (!this.isFemale() || !DeadlyDinosCommonConfig.GENDERS_AFFECT_BREEDING.get()) {
-			return;
-		}
+		if (!this.isFemale() || !DeadlyDinosCommonConfig.GENDERS_AFFECT_BREEDING.get()) return;
 
 		if ((this.isFemale() && DeadlyDinosCommonConfig.GENDERS_AFFECT_BREEDING.get()) || !DeadlyDinosCommonConfig.GENDERS_AFFECT_BREEDING.get()) {
 			ItemStack fertilizedEgg = new ItemStack(DDDItems.FERTILIZED_TARBOSAURUS_EGG.get());
@@ -436,5 +394,4 @@ public class Tarbosaurus extends AbstractTamableDino implements GeoEntity {
 			this.spawnAtLocation(DDDItems.TARBOSAURUS_TROPHY.get());
 		}
 	}
-
 }

@@ -32,9 +32,7 @@ public class FertilizedMeiLongEggItem extends Item {
       }
 
       player.awardStat(Stats.ITEM_USED.get(this));
-      if (!player.getAbilities().instabuild) {
-         itemstack.shrink(1);
-      }
+      if (!player.getAbilities().instabuild) itemstack.shrink(1);
 
       return InteractionResultHolder.sidedSuccess(itemstack, level.isClientSide());
    }

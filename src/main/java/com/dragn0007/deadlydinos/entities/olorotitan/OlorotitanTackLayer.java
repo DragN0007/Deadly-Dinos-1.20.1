@@ -31,16 +31,11 @@ public class OlorotitanTackLayer extends GeoRenderLayer<Olorotitan> {
         }
 
         RenderType renderType1 = RenderType.entityCutout(resourceLocation);
-        poseStack.pushPose();
-        poseStack.scale(1.0f, 1.0f, 1.0f);
-        poseStack.translate(0.0d, 0.0d, 0.0d);
-        poseStack.popPose();
-        getRenderer().reRender(getDefaultBakedModel(animatable),
-                poseStack,
-                bufferSource,
-                animatable,
-                renderType1,
-                bufferSource.getBuffer(renderType1), partialTick, packedLight, OverlayTexture.NO_OVERLAY,
-                1, 1, 1, 1);
+        getRenderer().reRender(
+                getDefaultBakedModel(animatable), poseStack, bufferSource,
+                animatable, renderType1, bufferSource.getBuffer(renderType1),
+                partialTick, packedLight, OverlayTexture.NO_OVERLAY,
+                1.0F, 1.0F, 1.0F, 1.0F
+        );
     }
 }

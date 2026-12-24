@@ -8,17 +8,13 @@ import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.LivingEntity;
 
 public class AeromonasEffect extends MobEffect {
-    public AeromonasEffect(MobEffectCategory pCategory, int pColor) {
-        super(pCategory, pColor);
-    }
+    public AeromonasEffect(MobEffectCategory pCategory, int pColor) {super(pCategory, pColor);}
 
     public int turnIntoSepsisTick = 300;
 
     @Override
     public void applyEffectTick(LivingEntity entity, int amplifier) {
-        if (DeadlyDinosCommonConfig.SEPSIS.get()) {
-            turnIntoSepsisTick++;
-        }
+        if (DeadlyDinosCommonConfig.SEPSIS.get()) turnIntoSepsisTick++;
 
         if (!entity.level().isClientSide) {
             if (entity.hasEffect(DDDEffects.AEROMONAS.get())) {
@@ -42,7 +38,5 @@ public class AeromonasEffect extends MobEffect {
     }
 
     @Override
-    public boolean isDurationEffectTick(int duration, int amplifier) {
-        return true;
-    }
+    public boolean isDurationEffectTick(int duration, int amplifier) {return true;}
 }

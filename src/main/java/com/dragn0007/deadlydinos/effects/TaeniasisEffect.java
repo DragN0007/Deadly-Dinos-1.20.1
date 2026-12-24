@@ -7,13 +7,10 @@ import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.LivingEntity;
 
 public class TaeniasisEffect extends MobEffect {
-    public TaeniasisEffect(MobEffectCategory pCategory, int pColor) {
-        super(pCategory, pColor);
-    }
+    public TaeniasisEffect(MobEffectCategory pCategory, int pColor) {super(pCategory, pColor);}
 
     @Override
     public void applyEffectTick(LivingEntity entity, int amplifier) {
-
         if (!entity.level().isClientSide) {
             if (entity.hasEffect(DDDEffects.TAENIASIS.get())) {
                 int amp = entity.getEffect(DDDEffects.TAENIASIS.get()).getAmplifier();
@@ -26,7 +23,5 @@ public class TaeniasisEffect extends MobEffect {
     }
 
     @Override
-    public boolean isDurationEffectTick(int duration, int amplifier) {
-        return true;
-    }
+    public boolean isDurationEffectTick(int duration, int amplifier) {return true;}
 }

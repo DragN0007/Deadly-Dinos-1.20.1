@@ -34,18 +34,11 @@ import java.util.UUID;
 import java.util.function.Predicate;
 
 public abstract class AbstractTamableDino extends TamableAnimal {
-
-    public AbstractTamableDino(EntityType<? extends TamableAnimal> p_27557_, Level p_27558_) {
-        super(p_27557_, p_27558_);
-    }
+    public AbstractTamableDino(EntityType<? extends TamableAnimal> p_27557_, Level p_27558_) {super(p_27557_, p_27558_);}
 
     public boolean doneStalking = false;
-    public boolean isDoneStalking() {
-        return this.doneStalking;
-    }
-    public void setDoneStalking(boolean doneStalking) {
-        this.doneStalking = doneStalking;
-    }
+    public boolean isDoneStalking() {return this.doneStalking;}
+    public void setDoneStalking(boolean doneStalking) {this.doneStalking = doneStalking;}
 
     public boolean isOnSand() {
         BlockState blockState = this.level().getBlockState(this.blockPosition().below());
@@ -57,42 +50,22 @@ public abstract class AbstractTamableDino extends TamableAnimal {
         return blockState.is(Blocks.SNOW) || blockState.is(Blocks.SNOW_BLOCK) || blockState.is(Blocks.POWDER_SNOW);
     }
 
-    public enum Gender {
-        FEMALE,
-        MALE
-    }
-
-    public boolean isFemale() {
-        return this.getGender() == 0;
-    }
-    public boolean isMale() {
-        return this.getGender() == 1;
-    }
+    public enum Gender {FEMALE, MALE}
+    public boolean isFemale() {return this.getGender() == 0;}
+    public boolean isMale() {return this.getGender() == 1;}
     public static final EntityDataAccessor<Integer> GENDER = SynchedEntityData.defineId(AbstractTamableDino.class, EntityDataSerializers.INT);
-    public int getGender() {
-        return this.entityData.get(GENDER);
-    }
-    public void setGender(int gender) {
-        this.entityData.set(GENDER, gender);
-    }
+    public int getGender() {return this.entityData.get(GENDER);}
+    public void setGender(int gender) {this.entityData.set(GENDER, gender);}
 
     public boolean eat = false;
-    public boolean isEating() {
-        return this.eat;
-    }
-    public void setEating(boolean eating) {
-        this.eat = eating;
-    }
+    public boolean isEating() {return this.eat;}
+    public void setEating(boolean eating) {this.eat = eating;}
 
     private int rideCooldownCounter;
 
     public boolean ridingShoulder = false;
-    public boolean isRidingShoulder() {
-        return this.ridingShoulder;
-    }
-    public void setRidingShoulder(boolean ridingShoulder) {
-        this.ridingShoulder = ridingShoulder;
-    }
+    public boolean isRidingShoulder() {return this.ridingShoulder;}
+    public void setRidingShoulder(boolean ridingShoulder) {this.ridingShoulder = ridingShoulder;}
 
     public boolean setEntityOnShoulder(ServerPlayer player) {
         CompoundTag compoundtag = new CompoundTag();
@@ -101,14 +74,10 @@ public abstract class AbstractTamableDino extends TamableAnimal {
         if (player.setEntityOnShoulder(compoundtag)) {
             this.discard();
             return true;
-        } else {
-            return false;
-        }
+        } else return false;
     }
 
-    public boolean canSitOnShoulder() {
-        return this.rideCooldownCounter > 100;
-    }
+    public boolean canSitOnShoulder() {return this.rideCooldownCounter > 100;}
 
     int eatingTick = 0;
 
@@ -178,40 +147,25 @@ public abstract class AbstractTamableDino extends TamableAnimal {
                 }
             }
         }
-
         return InteractionResult.sidedSuccess(this.level().isClientSide);
     }
 
     private boolean orderedToSit;
-    public boolean isOrderedToSit() {
-        return this.orderedToSit;
-    }
-    public void setOrderedToSit(boolean p_21840_) {
-        this.orderedToSit = p_21840_;
-    }
+    public boolean isOrderedToSit() {return this.orderedToSit;}
+    public void setOrderedToSit(boolean p_21840_) {this.orderedToSit = p_21840_;}
 
     public void addAdditionalSaveData(CompoundTag tag) {
         super.addAdditionalSaveData(tag);
         tag.putBoolean("Wandering", this.getToldToWander());
         tag.putBoolean("Panicking", this.getPanicking());
         tag.putBoolean("Sitting", this.orderedToSit);
-
-        if (this.getOwnerUUID() != null) {
-            tag.putUUID("Owner", this.getOwnerUUID());
-        }
+        if (this.getOwnerUUID() != null) tag.putUUID("Owner", this.getOwnerUUID());
     }
 
     public void readAdditionalSaveData(CompoundTag tag) {
         super.readAdditionalSaveData(tag);
-
-        if (tag.contains("Wandering")) {
-            this.setToldToWander(tag.getBoolean("Wandering"));
-        }
-
-        if (tag.contains("Panicking")) {
-            this.setPanicking(tag.getBoolean("Panicking"));
-        }
-
+        if (tag.contains("Wandering")) this.setToldToWander(tag.getBoolean("Wandering"));
+        if (tag.contains("Panicking")) this.setPanicking(tag.getBoolean("Panicking"));
         this.orderedToSit = tag.getBoolean("Sitting");
         this.setInSittingPose(this.orderedToSit);
 
@@ -234,20 +188,12 @@ public abstract class AbstractTamableDino extends TamableAnimal {
     }
 
     public boolean isPanicking = false;
-    public boolean isPanicking() {
-        return this.getHealth() < this.getMaxHealth() / 3 && this.isAlive();
-    }
-    public boolean getPanicking() {
-        return this.isPanicking;
-    }
-    public void setPanicking(boolean panicking) {
-        this.isPanicking = panicking;
-    }
+    public boolean isPanicking() {return this.getHealth() < this.getMaxHealth() / 3 && this.isAlive();}
+    public boolean getPanicking() {return this.isPanicking;}
+    public void setPanicking(boolean panicking) {this.isPanicking = panicking;}
 
     protected class DinoPanicGoal extends PanicGoal {
-        public DinoPanicGoal(double v) {
-            super(AbstractTamableDino.this, v);
-        }
+        public DinoPanicGoal(double v) {super(AbstractTamableDino.this, v);}
 
         public boolean shouldPanic() {
             return this.mob.isFreezing() || this.mob.isOnFire() || this.mob.getHealth() < this.mob.getMaxHealth() / 3 && this.mob.isAlive();
@@ -255,15 +201,9 @@ public abstract class AbstractTamableDino extends TamableAnimal {
     }
 
     public boolean toldToWander = false;
-    public boolean wasToldToWander() {
-        return this.toldToWander;
-    }
-    public boolean getToldToWander() {
-        return this.toldToWander;
-    }
-    public void setToldToWander(boolean toldToWander) {
-        this.toldToWander = toldToWander;
-    }
+    public boolean wasToldToWander() {return this.toldToWander;}
+    public boolean getToldToWander() {return this.toldToWander;}
+    public void setToldToWander(boolean toldToWander) {this.toldToWander = toldToWander;}
 
     int moreCropsTicks;
 
@@ -281,20 +221,14 @@ public abstract class AbstractTamableDino extends TamableAnimal {
         if (this.dino.isTame()) {
             return false;
             } else if (this.nextStartTick <= 0) {
-                if (!net.minecraftforge.event.ForgeEventFactory.getMobGriefingEvent(this.dino.level(), this.dino)) {
-                    return false;
-                }
-
+                if (!net.minecraftforge.event.ForgeEventFactory.getMobGriefingEvent(this.dino.level(), this.dino)) return false;
                 this.canPick = false;
                 this.wantsToPick = true;
             }
-
             return super.canUse();
         }
 
-        public boolean canContinueToUse() {
-            return this.canPick && super.canContinueToUse();
-        }
+        public boolean canContinueToUse() {return this.canPick && super.canContinueToUse();}
 
         public void tick() {
             super.tick();
@@ -344,15 +278,10 @@ public abstract class AbstractTamableDino extends TamableAnimal {
         }
     }
 
-    static final Predicate<ItemEntity> DESIRABLE_CARNIVORE_LOOT = (itemEntity) -> {
-        return !itemEntity.hasPickUpDelay() && itemEntity.isAlive() && itemEntity.getItem().is(DDDTags.Items.CARNIVORE_DESIRES);
-    };
+    static final Predicate<ItemEntity> DESIRABLE_CARNIVORE_LOOT = (itemEntity) -> !itemEntity.hasPickUpDelay() && itemEntity.isAlive() && itemEntity.getItem().is(DDDTags.Items.CARNIVORE_DESIRES);
 
     public class SearchForCarnivoreFoodGoal extends Goal {
-
-        public SearchForCarnivoreFoodGoal() {
-            this.setFlags(EnumSet.of(Flag.MOVE));
-        }
+        public SearchForCarnivoreFoodGoal() {this.setFlags(EnumSet.of(Flag.MOVE));}
 
         public boolean canUse() {
             if (isTame()) {
@@ -380,10 +309,7 @@ public abstract class AbstractTamableDino extends TamableAnimal {
             if (!itemEntities.isEmpty()) {
                 ItemEntity itemEntity = itemEntities.get(0);
                 getNavigation().moveTo(itemEntity, 1.0D);
-
-                if (distanceToSqr(itemEntity) < 10.0D && itemEntity.getItem().is(DDDTags.Items.CARNIVORE_DESIRES)) {
-                    pickUpItem(itemEntity);
-                }
+                if (distanceToSqr(itemEntity) < 10.0D && itemEntity.getItem().is(DDDTags.Items.CARNIVORE_DESIRES)) pickUpItem(itemEntity);
             }
         }
 
@@ -399,28 +325,18 @@ public abstract class AbstractTamableDino extends TamableAnimal {
             if (itemEntity.getItem().is(DDDTags.Items.CARNIVORE_DESIRES) && this.canUse()) {
                 ItemStack itemStack = itemEntity.getItem();
                 itemStack.shrink(1);
-
-                if (itemStack.isEmpty()) {
-                    itemEntity.discard();
-                }
+                if (itemStack.isEmpty()) itemEntity.discard();
             }
         }
     }
 
-    static final Predicate<ItemEntity> DESIRABLE_HERBIVORE_LOOT = (itemEntity) -> {
-        return !itemEntity.hasPickUpDelay() && itemEntity.isAlive() && itemEntity.getItem().is(DDDTags.Items.HERBIVORE_EATS);
-    };
+    static final Predicate<ItemEntity> DESIRABLE_HERBIVORE_LOOT = (itemEntity) -> !itemEntity.hasPickUpDelay() && itemEntity.isAlive() && itemEntity.getItem().is(DDDTags.Items.HERBIVORE_EATS);
 
     public class SearchForHerbivoreFoodGoal extends Goal {
-
-        public SearchForHerbivoreFoodGoal() {
-            this.setFlags(EnumSet.of(Flag.MOVE));
-        }
+        public SearchForHerbivoreFoodGoal() {this.setFlags(EnumSet.of(Flag.MOVE));}
 
         public boolean canUse() {
-            if (isTame()) {
-                return false;
-            }
+            if (isTame()) return false;
             List<ItemEntity> list = AbstractTamableDino.this.level().getEntitiesOfClass(ItemEntity.class, AbstractTamableDino.this.getBoundingBox().inflate(8.0D, 8.0D, 8.0D), AbstractDino.DESIRABLE_HERBIVORE_LOOT);
             return !list.isEmpty();
         }
@@ -432,33 +348,22 @@ public abstract class AbstractTamableDino extends TamableAnimal {
             if (!itemEntities.isEmpty()) {
                 ItemEntity itemEntity = itemEntities.get(0);
                 getNavigation().moveTo(itemEntity, 1.0D);
-
-                if (distanceToSqr(itemEntity) < 20.0D && itemEntity.getItem().is(DDDTags.Items.HERBIVORE_EATS)) {
-                    pickUpItem(itemEntity);
-                }
+                if (distanceToSqr(itemEntity) < 20.0D && itemEntity.getItem().is(DDDTags.Items.HERBIVORE_EATS)) pickUpItem(itemEntity);
             }
         }
 
         @Override
         public void start() {
             List<ItemEntity> itemEntities = level().getEntitiesOfClass(ItemEntity.class, getBoundingBox().inflate(8.0D, 8.0D, 8.0D), AbstractDino.DESIRABLE_HERBIVORE_LOOT);
-            if (!itemEntities.isEmpty()) {
-                getNavigation().moveTo(itemEntities.get(0), 1.0D);
-            }
+            if (!itemEntities.isEmpty()) getNavigation().moveTo(itemEntities.get(0), 1.0D);
         }
 
         public void pickUpItem(ItemEntity itemEntity) {
             if (itemEntity.getItem().is(DDDTags.Items.HERBIVORE_EATS) && this.canUse()) {
                 ItemStack itemStack = itemEntity.getItem();
                 itemStack.shrink(1);
-
-                if (itemStack.isEmpty()) {
-                    itemEntity.discard();
-                }
+                if (itemStack.isEmpty()) itemEntity.discard();
             }
         }
     }
-
-
-
 }

@@ -72,29 +72,19 @@ public class Gryposaurus extends AbstractDinoMount implements GeoEntity {
 				.add(Attributes.FOLLOW_RANGE, 48D);
 	}
 
-	public float getRiddenSpeed(Player player) {
-		return (float)this.getAttributeValue(Attributes.MOVEMENT_SPEED) / 1.8F;
-	}
+	public float getRiddenSpeed(Player player) {return (float)this.getAttributeValue(Attributes.MOVEMENT_SPEED) / 1.8F;}
 
 	@Override
-	public boolean canJump() {
-		return false;
-	}
+	public boolean canJump() {return false;}
 
 	@Override
-	public boolean canWearCarpet() {
-		return true;
-	}
+	public boolean canWearCarpet() {return true;}
 
 	@Override
-	public int getInventorySize() {
-		return 27;
-	}
+	public int getInventorySize() {return 27;}
 
 	public static final Ingredient FOOD_ITEMS = Ingredient.of(DDDTags.Items.HERBIVORE_EATS);
-	public boolean isFood(ItemStack itemStack) {
-		return FOOD_ITEMS.test(itemStack);
-	}
+	public boolean isFood(ItemStack itemStack) {return FOOD_ITEMS.test(itemStack);}
 
 	public void registerGoals() {
 		this.goalSelector.addGoal(0, new GroundTieGoal(this));
@@ -140,7 +130,6 @@ public class Gryposaurus extends AbstractDinoMount implements GeoEntity {
 					}
 				}
 			}
-
 			return true;
 		} else {
 			return false;
@@ -151,7 +140,6 @@ public class Gryposaurus extends AbstractDinoMount implements GeoEntity {
 
 	public void tick() {
 		super.tick();
-
 		if (eggsLaid >= DeadlyDinosCommonConfig.DINO_EGG_LAY_AMOUNT.get() && eggLayCooldown >= 100) {
 			eggsLaid = 0;
 			eggLayCooldown = 0;
@@ -166,15 +154,10 @@ public class Gryposaurus extends AbstractDinoMount implements GeoEntity {
 		}
 
 		if (this.isInWater()) {
-			if (!this.hasSpeedEffect()) {
-				this.applySpeedEffect();
-			}
+			if (!this.hasSpeedEffect()) this.applySpeedEffect();
 		} else {
-			if (this.hasSpeedEffect()) {
-				this.removeSpeedEffect();
-			}
+			if (this.hasSpeedEffect()) this.removeSpeedEffect();
 		}
-
 	}
 
 	public int eggTime = this.random.nextInt(DeadlyDinosCommonConfig.DINO_EGG_LAY_TIME.get()) + 6000;
@@ -182,7 +165,6 @@ public class Gryposaurus extends AbstractDinoMount implements GeoEntity {
 	@Override
 	public void aiStep() {
 		super.aiStep();
-
 		if (DeadlyDinosCommonConfig.ALLOW_EGG_LAY.get()) {
 			if (!this.level().isClientSide && this.isAlive() && !this.isBaby() && --this.eggTime <= 0 && (!DeadlyDinosCommonConfig.GENDERS_AFFECT_BIPRODUCTS.get() || (DeadlyDinosCommonConfig.GENDERS_AFFECT_BIPRODUCTS.get() && this.isFemale()))) {
 				this.spawnAtLocation(DDDItems.GRYPOSAURUS_EGG.get());
@@ -202,7 +184,6 @@ public class Gryposaurus extends AbstractDinoMount implements GeoEntity {
 				}
 			}
 		}
-
 	}
 
 	public void applySpeedEffect() {
@@ -210,18 +191,10 @@ public class Gryposaurus extends AbstractDinoMount implements GeoEntity {
 		this.addEffect(effectInstance);
 	}
 
-	public boolean hasSpeedEffect() {
-		return this.hasEffect(MobEffects.MOVEMENT_SPEED);
-	}
-
-	public void removeSpeedEffect() {
-		this.removeEffect(MobEffects.MOVEMENT_SPEED);
-	}
-
+	public boolean hasSpeedEffect() {return this.hasEffect(MobEffects.MOVEMENT_SPEED);}
+	public void removeSpeedEffect() {this.removeEffect(MobEffects.MOVEMENT_SPEED);}
 	@Override
-	public float getStepHeight() {
-		return 1F;
-	}
+	public float getStepHeight() {return 1F;}
 
 	public final AnimatableInstanceCache geoCache = GeckoLibUtil.createInstanceCache(this);
 
@@ -236,23 +209,23 @@ public class Gryposaurus extends AbstractDinoMount implements GeoEntity {
 
 		if (isMoving) {
 			if (hasSpeedEffect()) {
-				controller.setAnimation(RawAnimation.begin().then("sprint", Animation.LoopType.LOOP));
+				controller.setAnimation(DDDAnimations.SPRINT);
 				controller.setAnimationSpeed(1.6);
 			} else if ((!hasSpeedEffect() && currentSpeed > speedThreshold) || (this.isVehicle() && this.getAttribute(Attributes.MOVEMENT_SPEED).hasModifier(SPRINT_SPEED_MOD))) {
-				controller.setAnimation(RawAnimation.begin().then("sprint", Animation.LoopType.LOOP));
+				controller.setAnimation(DDDAnimations.SPRINT);
 				controller.setAnimationSpeed(1.2);
 			} else if (this.isVehicle() && this.getAttribute(Attributes.MOVEMENT_SPEED).hasModifier(WALK_SPEED_MOD)) {
-				controller.setAnimation(RawAnimation.begin().then("walk", Animation.LoopType.LOOP));
+				controller.setAnimation(DDDAnimations.WALK);
 				controller.setAnimationSpeed(1.5);
 			} else {
-				controller.setAnimation(RawAnimation.begin().then("walk", Animation.LoopType.LOOP));
+				controller.setAnimation(DDDAnimations.WALK);
 				controller.setAnimationSpeed(1.5);
 			}
 		} else {
 			if (this.isSaddled() && !this.isVehicle() && DeadlyDinosCommonConfig.GROUND_TIE.get()) {
 				controller.setAnimation(RawAnimation.begin().then("ground_tied_idle", Animation.LoopType.LOOP));
 			} else {
-				controller.setAnimation(RawAnimation.begin().then("idle", Animation.LoopType.LOOP));
+				controller.setAnimation(DDDAnimations.IDLE);
 			}
 			controller.setAnimationSpeed(0.7);
 		}
@@ -261,14 +234,11 @@ public class Gryposaurus extends AbstractDinoMount implements GeoEntity {
 	}
 
 	public <T extends GeoAnimatable> PlayState eatingPredicate(software.bernie.geckolib.core.animation.AnimationState<T> tAnimationState) {
-
 		AnimationController<T> controller = tAnimationState.getController();
-
 		if (this.isEating()) {
 			controller.setAnimation(RawAnimation.begin().then("attack", Animation.LoopType.PLAY_ONCE));
 			controller.setAnimationSpeed(0.8);
 		}
-
 		return PlayState.CONTINUE;
 	}
 
@@ -280,9 +250,7 @@ public class Gryposaurus extends AbstractDinoMount implements GeoEntity {
 	}
 
 	@Override
-	public AnimatableInstanceCache getAnimatableInstanceCache() {
-		return this.geoCache;
-	}
+	public AnimatableInstanceCache getAnimatableInstanceCache() {return this.geoCache;}
 
 	public SoundEvent getAmbientSound() {
 		super.getAmbientSound();
@@ -309,56 +277,30 @@ public class Gryposaurus extends AbstractDinoMount implements GeoEntity {
 			double offsetX = 0.0;
 			double offsetY = 2.2;
 			double offsetZ = -0.1;
-
 			double radYaw = Math.toRadians(this.getYRot());
-
 			double offsetXRotated = offsetX * Math.cos(radYaw) - offsetZ * Math.sin(radYaw);
 			double offsetYRotated = offsetY;
 			double offsetZRotated = offsetX * Math.sin(radYaw) + offsetZ * Math.cos(radYaw);
-
 			double rotX = this.getX() + offsetXRotated;
 			double rotY = this.getY() + offsetYRotated;
 			double rotZ = this.getZ() + offsetZRotated;
-
 			entity.setPos(rotX, rotY, rotZ);
 		}
 	}
 
 	// Generates the base texture
-	public ResourceLocation getFemaleTextureLocation() {
-		return GryposaurusModel.FemaleVariant.variantFromOrdinal(getVariant()).resourceLocation;
-	}
-
-	public ResourceLocation getMaleTextureLocation() {
-		return GryposaurusModel.MaleVariant.variantFromOrdinal(getVariant()).resourceLocation;
-	}
-
+	public ResourceLocation getFemaleTextureLocation() {return GryposaurusModel.FemaleVariant.variantFromOrdinal(getVariant()).resourceLocation;}
+	public ResourceLocation getMaleTextureLocation() {return GryposaurusModel.MaleVariant.variantFromOrdinal(getVariant()).resourceLocation;}
 	public static final EntityDataAccessor<Integer> VARIANT = SynchedEntityData.defineId(Gryposaurus.class, EntityDataSerializers.INT);
-
-	public int getVariant() {
-		return this.entityData.get(VARIANT);
-	}
-
-	public void setVariant(int variant) {
-		this.entityData.set(VARIANT, variant);
-	}
+	public int getVariant() {return this.entityData.get(VARIANT);}
+	public void setVariant(int variant) {this.entityData.set(VARIANT, variant);}
 
 	@Override
 	public void readAdditionalSaveData(CompoundTag tag) {
 		super.readAdditionalSaveData(tag);
-
-		if (tag.contains("Variant")) {
-			setVariant(tag.getInt("Variant"));
-		}
-
-		if (tag.contains("Gender")) {
-			setGender(tag.getInt("Gender"));
-		}
-
-		if (tag.contains("EggLayTime")) {
-			this.eggTime = tag.getInt("EggLayTime");
-		}
-	}
+		if (tag.contains("Variant")) setVariant(tag.getInt("Variant"));
+		if (tag.contains("Gender")) setGender(tag.getInt("Gender"));
+		if (tag.contains("EggLayTime")) this.eggTime = tag.getInt("EggLayTime");}
 
 	@Override
 	public void addAdditionalSaveData(CompoundTag tag) {
@@ -371,9 +313,7 @@ public class Gryposaurus extends AbstractDinoMount implements GeoEntity {
 	@Override
 	@Nullable
 	public SpawnGroupData finalizeSpawn(ServerLevelAccessor serverLevelAccessor, DifficultyInstance instance, MobSpawnType spawnType, @Nullable SpawnGroupData data, @Nullable CompoundTag tag) {
-		if (data == null) {
-			data = new AgeableMobGroupData(0.2F);
-		}
+		if (data == null) data = new AgeableMobGroupData(0.2F);
 		Random random = new Random();
 
 		setGender(random.nextInt(Gender.values().length));
@@ -387,9 +327,7 @@ public class Gryposaurus extends AbstractDinoMount implements GeoEntity {
 		return super.finalizeSpawn(serverLevelAccessor, instance, spawnType, data, tag);
 	}
 
-	public boolean canParent() {
-		return !this.isVehicle() && !this.isBaby() && this.isInLove();
-	}
+	public boolean canParent() {return !this.isVehicle() && !this.isBaby() && this.isInLove();}
 
 	public boolean canMate(Animal animal) {
 		if (animal == this) {
@@ -414,7 +352,6 @@ public class Gryposaurus extends AbstractDinoMount implements GeoEntity {
 
 	@Override
 	public AgeableMob getBreedOffspring(ServerLevel serverLevel, AgeableMob ageableMob) {
-
 		if ((this.isMale() && DeadlyDinosCommonConfig.GENDERS_AFFECT_BREEDING.get())
 				|| !this.isInLove()
 				|| !this.isAlive()
@@ -428,9 +365,7 @@ public class Gryposaurus extends AbstractDinoMount implements GeoEntity {
 	}
 
 	public void dropFertilizedEgg(ServerLevel serverLevel) {
-		if (!this.isFemale() || !DeadlyDinosCommonConfig.GENDERS_AFFECT_BREEDING.get()) {
-			return;
-		}
+		if (!this.isFemale() || !DeadlyDinosCommonConfig.GENDERS_AFFECT_BREEDING.get()) return;
 
 		if ((this.isFemale() && DeadlyDinosCommonConfig.GENDERS_AFFECT_BREEDING.get()) || !DeadlyDinosCommonConfig.GENDERS_AFFECT_BREEDING.get()) {
 			ItemStack fertilizedEgg = new ItemStack(DDDItems.FERTILIZED_GRYPOSAURUS_EGG.get());
@@ -463,5 +398,4 @@ public class Gryposaurus extends AbstractDinoMount implements GeoEntity {
 			this.spawnAtLocation(DDDItems.GRYPOSAURUS_TROPHY.get());
 		}
 	}
-
 }

@@ -60,7 +60,6 @@ import java.util.Random;
 import java.util.stream.Stream;
 
 public class Megaraptor extends AbstractDino implements GeoEntity {
-
 	public Megaraptor(EntityType<? extends Megaraptor> type, Level level) {
 		super(type, level);
 		noCulling = false;
@@ -78,9 +77,7 @@ public class Megaraptor extends AbstractDino implements GeoEntity {
 	}
 
 	public static final Ingredient FOOD_ITEMS = Ingredient.of(DDDTags.Items.CARNIVORE_EATS);
-	public boolean isFood(ItemStack itemStack) {
-		return FOOD_ITEMS.test(itemStack);
-	}
+	public boolean isFood(ItemStack itemStack) {return FOOD_ITEMS.test(itemStack);}
 
 	public void registerGoals() {
 		this.goalSelector.addGoal(0, new FloatGoal(this));
@@ -167,43 +164,22 @@ public class Megaraptor extends AbstractDino implements GeoEntity {
 	}
 
 	@Override
-	public int calculateFallDamage(float v, float v1) {
-		return super.calculateFallDamage(v, v1) - 10;
-	}
+	public int calculateFallDamage(float v, float v1) {return super.calculateFallDamage(v, v1) - 10;}
 
 	public Megaraptor leader;
 	public int packSize = 1;
-
-	public int getMaxHerdSize() {
-		return DeadlyDinosCommonConfig.MEGARAPTOR_MAX_PACK_COUNT.get();
-	}
-
-	public boolean hasFollowers() {
-		return this.packSize > 1;
-	}
-
-	public boolean inRangeOfLeader() {
-		return this.distanceToSqr(this.leader) <= 121.0D;
-	}
-
+	public int getMaxHerdSize() {return DeadlyDinosCommonConfig.MEGARAPTOR_MAX_PACK_COUNT.get();}
+	public boolean hasFollowers() {return this.packSize > 1;}
+	public boolean inRangeOfLeader() {return this.distanceToSqr(this.leader) <= 121.0D;}
 	public void pathToLeader() {
-		if (this.isFollower()) {
-			this.getNavigation().moveTo(this.leader, 1.0D);
-		}
-
+		if (this.isFollower()) this.getNavigation().moveTo(this.leader, 1.0D);
 	}
 
 	public void addFollowers(Stream<? extends Megaraptor> p_27534_) {
-		p_27534_.limit((long)(this.getMaxHerdSize() - this.packSize)).filter((mob) -> {
-			return mob != this;
-		}).forEach((mob) -> {
-			mob.startFollowing(this);
-		});
+		p_27534_.limit(this.getMaxHerdSize() - this.packSize).filter((mob) -> mob != this).forEach((mob) -> mob.startFollowing(this));
 	}
 
-	public boolean isFollower() {
-		return this.leader != null && this.leader.isAlive();
-	}
+	public boolean isFollower() {return this.leader != null && this.leader.isAlive();}
 
 	public Megaraptor startFollowing(Megaraptor mob) {
 		this.leader = mob;
@@ -216,18 +192,9 @@ public class Megaraptor extends AbstractDino implements GeoEntity {
 		this.leader = null;
 	}
 
-	public void addFollower() {
-		++this.packSize;
-	}
-
-	public void removeFollower() {
-		--this.packSize;
-	}
-
-	public boolean canBeFollowed() {
-		return this.hasFollowers() && this.packSize < this.getMaxHerdSize();
-	}
-
+	public void addFollower() {++this.packSize;}
+	public void removeFollower() {--this.packSize;}
+	public boolean canBeFollowed() {return this.hasFollowers() && this.packSize < this.getMaxHerdSize();}
 	public int regenHealthCounter = 0;
 
 
@@ -255,21 +222,12 @@ public class Megaraptor extends AbstractDino implements GeoEntity {
 		}
 
 		if (this.isDoneStalking()) {
-			if (!this.hasStrengthEffect()) {
-				this.applyStrengthEffect();
-			}
-			if (!this.hasSpeedEffect()) {
-				this.applySpeedEffect();
-			}
+			if (!this.hasStrengthEffect()) this.applyStrengthEffect();
+			if (!this.hasSpeedEffect()) this.applySpeedEffect();
 		} else {
-			if (this.hasStrengthEffect()) {
-				this.removeStrengthEffect();
-			}
-			if (this.hasSpeedEffect()) {
-				this.removeSpeedEffect();
-			}
+			if (this.hasStrengthEffect()) this.removeStrengthEffect();
+			if (this.hasSpeedEffect()) this.removeSpeedEffect();
 		}
-
 	}
 
 	public void applyStrengthEffect() {
@@ -277,33 +235,20 @@ public class Megaraptor extends AbstractDino implements GeoEntity {
 		this.addEffect(effectInstance);
 	}
 
-	public boolean hasStrengthEffect() {
-		return this.hasEffect(MobEffects.DAMAGE_BOOST);
-	}
-
-	public void removeStrengthEffect() {
-		this.removeEffect(MobEffects.DAMAGE_BOOST);
-	}
-
+	public boolean hasStrengthEffect() {return this.hasEffect(MobEffects.DAMAGE_BOOST);}
+	public void removeStrengthEffect() {this.removeEffect(MobEffects.DAMAGE_BOOST);}
 	public void applySpeedEffect() {
 		MobEffectInstance effectInstance = new MobEffectInstance(MobEffects.MOVEMENT_SPEED, 200, 0, false, false);
 		this.addEffect(effectInstance);
 	}
 
-	public boolean hasSpeedEffect() {
-		return this.hasEffect(MobEffects.MOVEMENT_SPEED);
-	}
-
-	public void removeSpeedEffect() {
-		this.removeEffect(MobEffects.MOVEMENT_SPEED);
-	}
-
+	public boolean hasSpeedEffect() {return this.hasEffect(MobEffects.MOVEMENT_SPEED);}
+	public void removeSpeedEffect() {this.removeEffect(MobEffects.MOVEMENT_SPEED);}
 	public int eggTime = this.random.nextInt(DeadlyDinosCommonConfig.DINO_EGG_LAY_TIME.get()) + 6000;
 
 	@Override
 	public void aiStep() {
 		super.aiStep();
-
 		if (DeadlyDinosCommonConfig.ALLOW_EGG_LAY.get()) {
 			if (!this.level().isClientSide && this.isAlive() && !this.isBaby() && --this.eggTime <= 0 && (!DeadlyDinosCommonConfig.GENDERS_AFFECT_BIPRODUCTS.get() || (DeadlyDinosCommonConfig.GENDERS_AFFECT_BIPRODUCTS.get() && this.isFemale()))) {
 				this.spawnAtLocation(DDDItems.MEGARAPTOR_EGG.get());
@@ -327,9 +272,7 @@ public class Megaraptor extends AbstractDino implements GeoEntity {
 	}
 
 	@Override
-	public float getStepHeight() {
-		return 1.6F;
-	}
+	public float getStepHeight() {return 1.6F;}
 
 	public final AnimatableInstanceCache geoCache = GeckoLibUtil.createInstanceCache(this);
 
@@ -348,17 +291,17 @@ public class Megaraptor extends AbstractDino implements GeoEntity {
 			controller.setAnimationSpeed(1.5);
 		} else if (isMoving) {
 			if (currentSpeed > speedThreshold && this.onGround()) {
-				controller.setAnimation(RawAnimation.begin().then("sprint", Animation.LoopType.LOOP));
+				controller.setAnimation(DDDAnimations.SPRINT);
 				controller.setAnimationSpeed(2.2);
 			} else if (currentSpeed < stalkSpeedThreshold) {
 				controller.setAnimation(RawAnimation.begin().then("stalk", Animation.LoopType.LOOP));
 				controller.setAnimationSpeed(1.0);
 			} else {
-				controller.setAnimation(RawAnimation.begin().then("walk", Animation.LoopType.LOOP));
+				controller.setAnimation(DDDAnimations.WALK);
 				controller.setAnimationSpeed(2.0);
 			}
 		} else {
-			controller.setAnimation(RawAnimation.begin().then("idle", Animation.LoopType.LOOP));
+			controller.setAnimation(DDDAnimations.IDLE);
 			controller.setAnimationSpeed(0.9);
 		}
 
@@ -366,14 +309,11 @@ public class Megaraptor extends AbstractDino implements GeoEntity {
 	}
 
 	public <T extends GeoAnimatable> PlayState eatingPredicate(software.bernie.geckolib.core.animation.AnimationState<T> tAnimationState) {
-
 		AnimationController<T> controller = tAnimationState.getController();
-
 		if (this.isEating()) {
 			controller.setAnimation(RawAnimation.begin().then("attack", Animation.LoopType.PLAY_ONCE));
 			controller.setAnimationSpeed(0.8);
 		}
-
 		return PlayState.CONTINUE;
 	}
 
@@ -385,9 +325,7 @@ public class Megaraptor extends AbstractDino implements GeoEntity {
 	}
 
 	@Override
-	public AnimatableInstanceCache getAnimatableInstanceCache() {
-		return this.geoCache;
-	}
+	public AnimatableInstanceCache getAnimatableInstanceCache() {return this.geoCache;}
 
 	public SoundEvent getAmbientSound() {
 		super.getAmbientSound();
@@ -409,39 +347,18 @@ public class Megaraptor extends AbstractDino implements GeoEntity {
 	}
 
 	// Generates the base texture
-	public ResourceLocation getFemaleTextureLocation() {
-		return MegaraptorModel.FemaleVariant.variantFromOrdinal(getVariant()).resourceLocation;
-	}
-
-	public ResourceLocation getMaleTextureLocation() {
-		return MegaraptorModel.MaleVariant.variantFromOrdinal(getVariant()).resourceLocation;
-	}
-
+	public ResourceLocation getFemaleTextureLocation() {return MegaraptorModel.FemaleVariant.variantFromOrdinal(getVariant()).resourceLocation;}
+	public ResourceLocation getMaleTextureLocation() {return MegaraptorModel.MaleVariant.variantFromOrdinal(getVariant()).resourceLocation;}
 	public static final EntityDataAccessor<Integer> VARIANT = SynchedEntityData.defineId(Megaraptor.class, EntityDataSerializers.INT);
-
-	public int getVariant() {
-		return this.entityData.get(VARIANT);
-	}
-
-	public void setVariant(int variant) {
-		this.entityData.set(VARIANT, variant);
-	}
+	public int getVariant() {return this.entityData.get(VARIANT);}
+	public void setVariant(int variant) {this.entityData.set(VARIANT, variant);}
 
 	@Override
 	public void readAdditionalSaveData(CompoundTag tag) {
 		super.readAdditionalSaveData(tag);
-
-		if (tag.contains("Variant")) {
-			setVariant(tag.getInt("Variant"));
-		}
-
-		if (tag.contains("Gender")) {
-			setGender(tag.getInt("Gender"));
-		}
-
-		if (tag.contains("EggLayTime")) {
-			this.eggTime = tag.getInt("EggLayTime");
-		}
+		if (tag.contains("Variant")) setVariant(tag.getInt("Variant"));
+		if (tag.contains("Gender")) setGender(tag.getInt("Gender"));
+		if (tag.contains("EggLayTime")) this.eggTime = tag.getInt("EggLayTime");
 	}
 
 	@Override
@@ -455,9 +372,7 @@ public class Megaraptor extends AbstractDino implements GeoEntity {
 	@Override
 	@Nullable
 	public SpawnGroupData finalizeSpawn(ServerLevelAccessor serverLevelAccessor, DifficultyInstance instance, MobSpawnType spawnType, @Nullable SpawnGroupData data, @Nullable CompoundTag tag) {
-		if (data == null) {
-			data = new AgeableMobGroupData(0.2F);
-		}
+		if (data == null) data = new AgeableMobGroupData(0.2F);
 		Random random = new Random();
 		setGender(random.nextInt(Gender.values().length));
 
@@ -476,29 +391,17 @@ public class Megaraptor extends AbstractDino implements GeoEntity {
 
 	public void setSkinByBiome() {
 		if (this.level().getBiome(this.blockPosition()).is(Biomes.BIRCH_FOREST) || this.level().getBiome(this.blockPosition()).is(Biomes.OLD_GROWTH_BIRCH_FOREST)) {
-			if (this.isFemale()) {
-				setVariant(MegaraptorModel.FemaleVariant.BIRCH.ordinal());
-			} else {
-				setVariant(MegaraptorModel.MaleVariant.BIRCH.ordinal());
-			}
+			if (this.isFemale()) setVariant(MegaraptorModel.FemaleVariant.BIRCH.ordinal());
+			else setVariant(MegaraptorModel.MaleVariant.BIRCH.ordinal());
 		} else if (this.level().getBiome(this.blockPosition()).is(Biomes.DARK_FOREST)) {
-			if (this.isFemale()) {
-				setVariant(MegaraptorModel.FemaleVariant.DARK_OAK.ordinal());
-			} else {
-				setVariant(MegaraptorModel.MaleVariant.DARK_OAK.ordinal());
-			}
+			if (this.isFemale()) setVariant(MegaraptorModel.FemaleVariant.DARK_OAK.ordinal());
+			else setVariant(MegaraptorModel.MaleVariant.DARK_OAK.ordinal());
 		} else if (this.level().getBiome(this.blockPosition()).is(Biomes.MANGROVE_SWAMP)) {
-			if (this.isFemale()) {
-				setVariant(MegaraptorModel.FemaleVariant.MANGROVE.ordinal());
-			} else {
-				setVariant(MegaraptorModel.MaleVariant.MANGROVE.ordinal());
-			}
+			if (this.isFemale()) setVariant(MegaraptorModel.FemaleVariant.MANGROVE.ordinal());
+			else setVariant(MegaraptorModel.MaleVariant.MANGROVE.ordinal());
 		} else {
-			if (this.isFemale()) {
-				setVariant(random.nextInt(MegaraptorModel.FemaleVariant.values().length));
-			} else {
-				setVariant(random.nextInt(MegaraptorModel.MaleVariant.values().length));
-			}
+			if (this.isFemale()) setVariant(random.nextInt(MegaraptorModel.FemaleVariant.values().length));
+			else setVariant(random.nextInt(MegaraptorModel.MaleVariant.values().length));
 		}
 	}
 
@@ -529,7 +432,6 @@ public class Megaraptor extends AbstractDino implements GeoEntity {
 
 	@Override
 	public AgeableMob getBreedOffspring(ServerLevel serverLevel, AgeableMob ageableMob) {
-
 		if ((this.isMale() && DeadlyDinosCommonConfig.GENDERS_AFFECT_BREEDING.get())
 				|| !this.isInLove()
 				|| !this.isAlive()
@@ -543,16 +445,12 @@ public class Megaraptor extends AbstractDino implements GeoEntity {
 	}
 
 	public void dropFertilizedEgg(ServerLevel serverLevel) {
-		if (!this.isFemale() || !DeadlyDinosCommonConfig.GENDERS_AFFECT_BREEDING.get()) {
-			return;
-		}
-
+		if (!this.isFemale() || !DeadlyDinosCommonConfig.GENDERS_AFFECT_BREEDING.get()) return;
 		if ((this.isFemale() && DeadlyDinosCommonConfig.GENDERS_AFFECT_BREEDING.get()) || !DeadlyDinosCommonConfig.GENDERS_AFFECT_BREEDING.get()) {
 			ItemStack fertilizedEgg = new ItemStack(DDDItems.FERTILIZED_MEGARAPTOR_EGG.get());
 			ItemEntity eggEntity = new ItemEntity(serverLevel, this.getX(), this.getY(), this.getZ(), fertilizedEgg);
 			serverLevel.addFreshEntity(eggEntity);
 		}
-
 		serverLevel.playSound(null, this.getX(), this.getY(), this.getZ(), SoundEvents.CHICKEN_EGG, SoundSource.NEUTRAL, 1.0F, 1.0F);
 	}
 
@@ -578,5 +476,4 @@ public class Megaraptor extends AbstractDino implements GeoEntity {
 			this.spawnAtLocation(DDDItems.MEGARAPTOR_TROPHY.get());
 		}
 	}
-
 }

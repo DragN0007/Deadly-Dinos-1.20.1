@@ -15,14 +15,9 @@ public class EuphoberiaModel extends DefaultedEntityGeoModel<Euphoberia> {
         MAHOGANY(new ResourceLocation(DeadlyDinos.MODID, "textures/entity/euphoberia/mahogany.png")),
         BROWN(new ResourceLocation(DeadlyDinos.MODID, "textures/entity/euphoberia/brown.png")),
         RED(new ResourceLocation(DeadlyDinos.MODID, "textures/entity/euphoberia/red.png"));
-
         public final ResourceLocation resourceLocation;
-        FemaleVariant(ResourceLocation resourceLocation) {
-            this.resourceLocation = resourceLocation;
-        }
-
-        public static FemaleVariant variantFromOrdinal(int variant) { return FemaleVariant.values()[variant % FemaleVariant.values().length];
-        }
+        FemaleVariant(ResourceLocation resourceLocation) {this.resourceLocation = resourceLocation;}
+        public static FemaleVariant variantFromOrdinal(int variant) { return FemaleVariant.values()[variant % FemaleVariant.values().length];}
     }
 
     public enum MaleVariant {
@@ -30,38 +25,25 @@ public class EuphoberiaModel extends DefaultedEntityGeoModel<Euphoberia> {
         MAHOGANY(new ResourceLocation(DeadlyDinos.MODID, "textures/entity/euphoberia/mahogany.png")),
         BROWN(new ResourceLocation(DeadlyDinos.MODID, "textures/entity/euphoberia/brown.png")),
         RED(new ResourceLocation(DeadlyDinos.MODID, "textures/entity/euphoberia/red.png"));
-
         public final ResourceLocation resourceLocation;
-        MaleVariant(ResourceLocation resourceLocation) {
-            this.resourceLocation = resourceLocation;
-        }
-
-        public static MaleVariant variantFromOrdinal(int variant) { return MaleVariant.values()[variant % MaleVariant.values().length];
-        }
+        MaleVariant(ResourceLocation resourceLocation) {this.resourceLocation = resourceLocation;}
+        public static MaleVariant variantFromOrdinal(int variant) { return MaleVariant.values()[variant % MaleVariant.values().length];}
     }
 
     public static final ResourceLocation MODEL = new ResourceLocation(DeadlyDinos.MODID, "geo/euphoberia.geo.json");
     public static final ResourceLocation ANIMATION = new ResourceLocation(DeadlyDinos.MODID, "animations/euphoberia.animation.json");
 
     @Override
-    public ResourceLocation getModelResource(Euphoberia object) {
-        return MODEL;
-    }
+    public ResourceLocation getModelResource(Euphoberia object) {return MODEL;}
 
     @Override
     public ResourceLocation getTextureResource(Euphoberia object) {
-        if (object.isFemale()) {
-            return object.getFemaleTextureLocation();
-        } else if (object.isMale()) {
-            return object.getMaleTextureLocation();
-        } else {
-            return object.getFemaleTextureLocation();
-        }
+        if (object.isFemale()) return object.getFemaleTextureLocation();
+        else if (object.isMale()) return object.getMaleTextureLocation();
+        else return object.getFemaleTextureLocation();
     }
 
     @Override
-    public ResourceLocation getAnimationResource(Euphoberia animatable) {
-        return ANIMATION;
-    }
+    public ResourceLocation getAnimationResource(Euphoberia animatable) {return ANIMATION;}
 }
 

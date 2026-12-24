@@ -8,7 +8,6 @@ import software.bernie.geckolib.cache.object.BakedGeoModel;
 import software.bernie.geckolib.renderer.GeoEntityRenderer;
 
 public class DiplodocusRender extends GeoEntityRenderer<Diplodocus> {
-
     public DiplodocusRender(EntityRendererProvider.Context renderManager) {
         super(renderManager, new DiplodocusModel());
         this.addRenderLayer(new DiplodocusTackLayer(this));
@@ -16,18 +15,11 @@ public class DiplodocusRender extends GeoEntityRenderer<Diplodocus> {
 
     @Override
     public void preRender(PoseStack poseStack, Diplodocus entity, BakedGeoModel model, MultiBufferSource bufferSource, VertexConsumer buffer, boolean isReRender, float partialTick, int packedLight, int packedOverlay, float red, float green, float blue, float alpha) {
-
-        if(entity.isBaby()) {
-            poseStack.scale(0.3F, 0.3F, 0.3F);
-        }
+        if(entity.isBaby()) poseStack.scale(0.3F, 0.3F, 0.3F);
 
         if (!entity.isBaby()) {
-
-            if (entity.hasChest()) {
-                model.getBone("saddlebags").ifPresent(b -> b.setHidden(false));
-            } else {
-                model.getBone("saddlebags").ifPresent(b -> b.setHidden(true));
-            }
+            if (entity.hasChest()) model.getBone("saddlebags").ifPresent(b -> b.setHidden(false));
+            else model.getBone("saddlebags").ifPresent(b -> b.setHidden(true));
 
             if (entity.isSaddled()) {
                 model.getBone("saddle").ifPresent(b -> b.setHidden(false));
@@ -38,10 +30,8 @@ public class DiplodocusRender extends GeoEntityRenderer<Diplodocus> {
             }
 
         }
-
         super.preRender(poseStack, animatable, model, bufferSource, buffer, isReRender, partialTick, packedLight, packedOverlay, red, green, blue, alpha);
     }
-
 }
 
 

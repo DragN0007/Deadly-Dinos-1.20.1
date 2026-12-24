@@ -2,6 +2,7 @@ package com.dragn0007.deadlydinos.entities.eocarcharia;
 
 import com.dragn0007.deadlydinos.DeadlyDinos;
 import com.dragn0007.deadlydinos.items.DDDItems;
+import com.dragn0007.deadlydinos.util.DeadlyDinosClientConfig;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.minecraft.client.renderer.MultiBufferSource;
@@ -18,24 +19,33 @@ import software.bernie.geckolib.renderer.layer.GeoRenderLayer;
 import java.util.List;
 
 @OnlyIn(Dist.CLIENT)
-public class EocarchariaTackLayer extends GeoRenderLayer<Eocarcharia> {
-    public EocarchariaTackLayer(GeoRenderer<Eocarcharia> entityRendererIn) {
-        super(entityRendererIn);
-    }
+public class EocarchariaRenderLayer extends GeoRenderLayer<Eocarcharia> {
+    public EocarchariaRenderLayer(GeoRenderer<Eocarcharia> entityRendererIn) {super(entityRendererIn);}
 
     @Override
     public void render(PoseStack poseStack, Eocarcharia animatable, BakedGeoModel bakedModel, RenderType renderType, MultiBufferSource bufferSource, VertexConsumer buffer, float partialTick, int packedLight, int packedOverlay) {
+        ResourceLocation resourceLocation;
 
-        ResourceLocation resourceLocation = null;
+        if (DeadlyDinosClientConfig.PRED_EYE_EMISSION.get()) {
+            resourceLocation = new ResourceLocation(DeadlyDinos.MODID, "textures/entity/glowmask/eocarcharia_eyes_glowmask.png");
+            RenderType type = RenderType.eyes(resourceLocation);
+            getRenderer().reRender(
+                    getDefaultBakedModel(animatable),
+                    poseStack,
+                    bufferSource,
+                    animatable,
+                    type,
+                    bufferSource.getBuffer(type),
+                    partialTick,
+                    15728880,
+                    OverlayTexture.NO_OVERLAY,
+                    1.0F, 1.0F, 1.0F, 1.0F
+            );
+        }
 
         if (animatable.isSaddled()) {
             resourceLocation = new ResourceLocation(DeadlyDinos.MODID, "textures/entity/eocarcharia/tack/saddle.png");
-
             RenderType renderType1 = RenderType.entityCutout(resourceLocation);
-            poseStack.pushPose();
-            poseStack.scale(1.0f, 1.0f, 1.0f);
-            poseStack.translate(0.0d, 0.0d, 0.0d);
-            poseStack.popPose();
             getRenderer().reRender(getDefaultBakedModel(animatable),
                     poseStack,
                     bufferSource,
@@ -50,12 +60,7 @@ public class EocarchariaTackLayer extends GeoRenderLayer<Eocarcharia> {
 
         if(animatable.isWearingArmor() && armorItemStack.is(DDDItems.EOCARCHARIA_ARMOR.get())) {
             resourceLocation = new ResourceLocation(DeadlyDinos.MODID, "textures/entity/eocarcharia/tack/armor.png");
-
             RenderType renderType1 = RenderType.entityCutout(resourceLocation);
-            poseStack.pushPose();
-            poseStack.scale(1.0f, 1.0f, 1.0f);
-            poseStack.translate(0.0d, 0.0d, 0.0d);
-            poseStack.popPose();
             getRenderer().reRender(getDefaultBakedModel(animatable),
                     poseStack,
                     bufferSource,

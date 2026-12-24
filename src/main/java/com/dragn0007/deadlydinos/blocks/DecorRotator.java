@@ -19,12 +19,7 @@ public class DecorRotator extends HorizontalDirectionalBlock {
 
     public DecorRotator(VoxelShape north, VoxelShape east, VoxelShape south, VoxelShape west, Properties properties) {
         super (properties);
-
-        NORTH = north;
-        EAST = east;
-        SOUTH = south;
-        WEST = west;
-
+        NORTH = north;EAST = east;SOUTH = south;WEST = west;
         this.registerDefaultState(this.stateDefinition.any().setValue(FACING, Direction.NORTH));
     }
 
@@ -37,19 +32,12 @@ public class DecorRotator extends HorizontalDirectionalBlock {
     }
 
     public VoxelShape getShape(BlockState state, BlockGetter blockReader, BlockPos pos, CollisionContext context) {
-        switch(state.getValue(FACING)) {
-            case NORTH:
-                return NORTH;
-            case EAST:
-                return EAST;
-            case SOUTH:
-                return SOUTH;
-            case WEST:
-                return WEST;
-            default:
-                return NORTH;
-        }
-
+        return switch (state.getValue(FACING)) {
+            case EAST -> EAST;
+            case SOUTH -> SOUTH;
+            case WEST -> WEST;
+            default -> NORTH;
+        };
     }
 
     @Override

@@ -8,7 +8,6 @@ import software.bernie.geckolib.cache.object.BakedGeoModel;
 import software.bernie.geckolib.renderer.GeoEntityRenderer;
 
 public class AmargasaurusRender extends GeoEntityRenderer<Amargasaurus> {
-
     public AmargasaurusRender(EntityRendererProvider.Context renderManager) {
         super(renderManager, new AmargasaurusModel());
         this.addRenderLayer(new AmargasaurusTackLayer(this));
@@ -16,7 +15,6 @@ public class AmargasaurusRender extends GeoEntityRenderer<Amargasaurus> {
 
     @Override
     public void preRender(PoseStack poseStack, Amargasaurus entity, BakedGeoModel model, MultiBufferSource bufferSource, VertexConsumer buffer, boolean isReRender, float partialTick, int packedLight, int packedOverlay, float red, float green, float blue, float alpha) {
-
         if(entity.isBaby()) {
             poseStack.scale(0.3F, 0.3F, 0.3F);
             model.getBone("neck_spines").ifPresent(b -> b.setHidden(true));
@@ -25,11 +23,8 @@ public class AmargasaurusRender extends GeoEntityRenderer<Amargasaurus> {
         if (!entity.isBaby()) {
             model.getBone("neck_spines").ifPresent(b -> b.setHidden(false));
 
-            if (entity.hasChest()) {
-                model.getBone("saddlebags").ifPresent(b -> b.setHidden(false));
-            } else {
-                model.getBone("saddlebags").ifPresent(b -> b.setHidden(true));
-            }
+            if (entity.hasChest()) model.getBone("saddlebags").ifPresent(b -> b.setHidden(false));
+            else model.getBone("saddlebags").ifPresent(b -> b.setHidden(true));
 
             if (entity.isSaddled()) {
                 model.getBone("saddle").ifPresent(b -> b.setHidden(false));
@@ -40,10 +35,8 @@ public class AmargasaurusRender extends GeoEntityRenderer<Amargasaurus> {
             }
 
         }
-
         super.preRender(poseStack, animatable, model, bufferSource, buffer, isReRender, partialTick, packedLight, packedOverlay, red, green, blue, alpha);
     }
-
 }
 
 

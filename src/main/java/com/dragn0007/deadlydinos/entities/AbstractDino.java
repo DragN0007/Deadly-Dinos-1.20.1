@@ -27,22 +27,15 @@ import java.util.List;
 import java.util.function.Predicate;
 
 public abstract class AbstractDino extends Animal {
-
-    public AbstractDino(EntityType<? extends Animal> p_27557_, Level p_27558_) {
-        super(p_27557_, p_27558_);
-    }
+    public AbstractDino(EntityType<? extends Animal> p_27557_, Level p_27558_) {super(p_27557_, p_27558_);}
 
     double x = this.getX() - this.xo;
     double z = this.getZ() - this.zo;
     public boolean isMoving = (x * x + z * z) > 0.0001;
 
     public boolean doneStalking = false;
-    public boolean isDoneStalking() {
-        return this.doneStalking;
-    }
-    public void setDoneStalking(boolean doneStalking) {
-        this.doneStalking = doneStalking;
-    }
+    public boolean isDoneStalking() {return this.doneStalking;}
+    public void setDoneStalking(boolean doneStalking) {this.doneStalking = doneStalking;}
 
     public boolean isOnSand() {
         BlockState blockState = this.level().getBlockState(this.blockPosition().below());
@@ -54,32 +47,16 @@ public abstract class AbstractDino extends Animal {
         return blockState.is(Blocks.SNOW) || blockState.is(Blocks.SNOW_BLOCK) || blockState.is(Blocks.POWDER_SNOW);
     }
 
-    public enum Gender {
-        FEMALE,
-        MALE
-    }
-
-    public boolean isFemale() {
-        return this.getGender() == 0;
-    }
-    public boolean isMale() {
-        return this.getGender() == 1;
-    }
+    public enum Gender {FEMALE, MALE}
+    public boolean isFemale() {return this.getGender() == 0;}
+    public boolean isMale() {return this.getGender() == 1;}
     public static final EntityDataAccessor<Integer> GENDER = SynchedEntityData.defineId(AbstractDino.class, EntityDataSerializers.INT);
-    public int getGender() {
-        return this.entityData.get(GENDER);
-    }
-    public void setGender(int gender) {
-        this.entityData.set(GENDER, gender);
-    }
+    public int getGender() {return this.entityData.get(GENDER);}
+    public void setGender(int gender) {this.entityData.set(GENDER, gender);}
 
     public boolean eat = false;
-    public boolean isEating() {
-        return this.eat;
-    }
-    public void setEating(boolean eating) {
-        this.eat = eating;
-    }
+    public boolean isEating() {return this.eat;}
+    public void setEating(boolean eating) {this.eat = eating;}
 
     int eatingTick = 0;
     int doneStalkingTick = 0;
@@ -98,14 +75,8 @@ public abstract class AbstractDino extends Animal {
             setEating(false);
         }
 
-        if (this.isDoneStalking()) {
-            doneStalkingTick++;
-        }
-
-        if (doneStalkingTick >= 60) {
-            setDoneStalking(false);
-        }
-
+        if (this.isDoneStalking()) doneStalkingTick++;
+        if (doneStalkingTick >= 60) setDoneStalking(false);
     }
 
     public void addAdditionalSaveData(CompoundTag tag) {
@@ -115,30 +86,16 @@ public abstract class AbstractDino extends Animal {
 
     public void readAdditionalSaveData(CompoundTag tag) {
         super.readAdditionalSaveData(tag);
-
-        if (tag.contains("Panicking")) {
-            this.setPanicking(tag.getBoolean("Panicking"));
-        }
-    }
+        if (tag.contains("Panicking")) this.setPanicking(tag.getBoolean("Panicking"));}
 
     public boolean isPanicking = false;
 
-    public boolean isPanicking() {
-        return this.getHealth() < this.getMaxHealth() / 3 && this.isAlive();
-    }
-
-    public boolean getPanicking() {
-        return this.isPanicking;
-    }
-
-    public void setPanicking(boolean panicking) {
-        this.isPanicking = panicking;
-    }
+    public boolean isPanicking() {return this.getHealth() < this.getMaxHealth() / 3 && this.isAlive();}
+    public boolean getPanicking() {return this.isPanicking;}
+    public void setPanicking(boolean panicking) {this.isPanicking = panicking;}
 
     public class DinoPanicGoal extends PanicGoal {
-        public DinoPanicGoal(double speedMod) {
-            super(AbstractDino.this, speedMod);
-        }
+        public DinoPanicGoal(double speedMod) {super(AbstractDino.this, speedMod);}
 
         public boolean shouldPanic() {
             return this.mob.isFreezing() || this.mob.isOnFire() || this.mob.getHealth() < this.mob.getMaxHealth() / 3 && this.mob.isAlive();
@@ -159,10 +116,7 @@ public abstract class AbstractDino extends Animal {
 
         public boolean canUse() {
             if (this.nextStartTick <= 0) {
-                if (!net.minecraftforge.event.ForgeEventFactory.getMobGriefingEvent(this.dino.level(), this.dino)) {
-                    return false;
-                }
-
+                if (!net.minecraftforge.event.ForgeEventFactory.getMobGriefingEvent(this.dino.level(), this.dino)) return false;
                 this.canPick = false;
                 this.wantsToPick = true;
             }
@@ -170,9 +124,7 @@ public abstract class AbstractDino extends Animal {
             return super.canUse();
         }
 
-        public boolean canContinueToUse() {
-            return this.canPick && super.canContinueToUse();
-        }
+        public boolean canContinueToUse() {return this.canPick && super.canContinueToUse();}
 
         public void tick() {
             super.tick();
@@ -217,20 +169,14 @@ public abstract class AbstractDino extends Animal {
                     return true;
                 }
             }
-
             return false;
         }
     }
 
-    static final Predicate<ItemEntity> DESIRABLE_CARNIVORE_LOOT = (itemEntity) -> {
-        return !itemEntity.hasPickUpDelay() && itemEntity.isAlive() && itemEntity.getItem().is(DDDTags.Items.CARNIVORE_DESIRES);
-    };
+    static final Predicate<ItemEntity> DESIRABLE_CARNIVORE_LOOT = (itemEntity) -> !itemEntity.hasPickUpDelay() && itemEntity.isAlive() && itemEntity.getItem().is(DDDTags.Items.CARNIVORE_DESIRES);
 
     public class SearchForCarnivoreFoodGoal extends Goal {
-
-        public SearchForCarnivoreFoodGoal() {
-            this.setFlags(EnumSet.of(Flag.MOVE));
-        }
+        public SearchForCarnivoreFoodGoal() {this.setFlags(EnumSet.of(Flag.MOVE));}
 
         public boolean canUse() {
             List<ItemEntity> list = AbstractDino.this.level().getEntitiesOfClass(ItemEntity.class, AbstractDino.this.getBoundingBox().inflate(8.0D, 8.0D, 8.0D), AbstractDino.DESIRABLE_CARNIVORE_LOOT);
@@ -240,47 +186,33 @@ public abstract class AbstractDino extends Animal {
         @Override
         public void tick() {
             List<ItemEntity> itemEntities = level().getEntitiesOfClass(ItemEntity.class, getBoundingBox().inflate(8.0D, 8.0D, 8.0D), AbstractDino.DESIRABLE_CARNIVORE_LOOT);
-
             if (!itemEntities.isEmpty()) {
                 ItemEntity itemEntity = itemEntities.get(0);
                 getNavigation().moveTo(itemEntity, 1.0D);
-
-                if (distanceToSqr(itemEntity) < 20.0D && itemEntity.getItem().is(DDDTags.Items.CARNIVORE_DESIRES)) {
-                    pickUpItem(itemEntity);
-                }
+                if (distanceToSqr(itemEntity) < 20.0D && itemEntity.getItem().is(DDDTags.Items.CARNIVORE_DESIRES)) {pickUpItem(itemEntity);}
             }
         }
 
         @Override
         public void start() {
             List<ItemEntity> itemEntities = level().getEntitiesOfClass(ItemEntity.class, getBoundingBox().inflate(8.0D, 8.0D, 8.0D), AbstractDino.DESIRABLE_CARNIVORE_LOOT);
-            if (!itemEntities.isEmpty()) {
-                getNavigation().moveTo(itemEntities.get(0), 1.0D);
-            }
+            if (!itemEntities.isEmpty()) {getNavigation().moveTo(itemEntities.get(0), 1.0D);}
         }
 
         public void pickUpItem(ItemEntity itemEntity) {
             if (itemEntity.getItem().is(DDDTags.Items.CARNIVORE_DESIRES) && this.canUse()) {
                 ItemStack itemStack = itemEntity.getItem();
                 itemStack.shrink(1);
-
-                if (itemStack.isEmpty()) {
-                    itemEntity.discard();
-                }
+                if (itemStack.isEmpty()) {itemEntity.discard();}
             }
         }
     }
 
 
-    static final Predicate<ItemEntity> DESIRABLE_HERBIVORE_LOOT = (itemEntity) -> {
-        return !itemEntity.hasPickUpDelay() && itemEntity.isAlive() && itemEntity.getItem().is(DDDTags.Items.HERBIVORE_EATS);
-    };
+    static final Predicate<ItemEntity> DESIRABLE_HERBIVORE_LOOT = (itemEntity) -> !itemEntity.hasPickUpDelay() && itemEntity.isAlive() && itemEntity.getItem().is(DDDTags.Items.HERBIVORE_EATS);
 
     public class SearchForHerbivoreFoodGoal extends Goal {
-
-        public SearchForHerbivoreFoodGoal() {
-            this.setFlags(EnumSet.of(Flag.MOVE));
-        }
+        public SearchForHerbivoreFoodGoal() {this.setFlags(EnumSet.of(Flag.MOVE));}
 
         public boolean canUse() {
             List<ItemEntity> list = AbstractDino.this.level().getEntitiesOfClass(ItemEntity.class, AbstractDino.this.getBoundingBox().inflate(8.0D, 8.0D, 8.0D), AbstractDino.DESIRABLE_HERBIVORE_LOOT);
@@ -294,10 +226,7 @@ public abstract class AbstractDino extends Animal {
             if (!itemEntities.isEmpty()) {
                 ItemEntity itemEntity = itemEntities.get(0);
                 getNavigation().moveTo(itemEntity, 1.0D);
-
-                if (distanceToSqr(itemEntity) < 20.0D && itemEntity.getItem().is(DDDTags.Items.HERBIVORE_EATS)) {
-                    pickUpItem(itemEntity);
-                }
+                if (distanceToSqr(itemEntity) < 20.0D && itemEntity.getItem().is(DDDTags.Items.HERBIVORE_EATS)) {pickUpItem(itemEntity);}
             }
         }
 
@@ -313,10 +242,7 @@ public abstract class AbstractDino extends Animal {
             if (itemEntity.getItem().is(DDDTags.Items.HERBIVORE_EATS) && this.canUse()) {
                 ItemStack itemStack = itemEntity.getItem();
                 itemStack.shrink(1);
-
-                if (itemStack.isEmpty()) {
-                    itemEntity.discard();
-                }
+                if (itemStack.isEmpty()) itemEntity.discard();
             }
         }
     }
@@ -330,14 +256,9 @@ public abstract class AbstractDino extends Animal {
         }
 
         @Override
-        public boolean canUse() {
-            return this.entity.isInWater() && super.canUse();
-        }
+        public boolean canUse() {return this.entity.isInWater() && super.canUse();}
 
         @Override
-        public boolean canContinueToUse() {
-            return this.entity.isInWater() && super.canContinueToUse();
-        }
+        public boolean canContinueToUse() {return this.entity.isInWater() && super.canContinueToUse();}
     }
-
 }

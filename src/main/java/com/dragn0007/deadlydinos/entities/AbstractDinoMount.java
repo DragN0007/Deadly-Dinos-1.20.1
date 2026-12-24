@@ -681,10 +681,6 @@ public abstract class AbstractDinoMount extends AbstractChestedAnimal {
             return super.canUse();
         }
 
-        public boolean canContinueToUse() {
-            return super.canContinueToUse();
-        }
-
         public void tick() {
             super.tick();
             this.entity.getLookControl().setLookAt((double)this.blockPos.getX() + 0.5D, (double)(this.blockPos.getY() + 1), (double)this.blockPos.getZ() + 0.5D, 10.0F, (float)this.entity.getMaxHeadXRot());

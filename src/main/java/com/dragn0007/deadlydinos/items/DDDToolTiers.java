@@ -12,7 +12,6 @@ import net.minecraftforge.common.TierSortingRegistry;
 import java.util.List;
 
 public class DDDToolTiers {
-
     public static final Tier BONE = TierSortingRegistry.registerTier(
             new ForgeTier(2, 600, 7.0F, 4.5F, 10,
                     DDDTags.Blocks.NEEDS_BONE_TOOL, () -> Ingredient.of(DDDTags.Items.BONES)),
@@ -22,5 +21,4 @@ public class DDDToolTiers {
             new ForgeTier(2, 1200, 9.0F, 8.5F, 15,
                     DDDTags.Blocks.NEEDS_BONE_TOOL, () -> Ingredient.of(DDDTags.Items.ANOMALY_BONES)),
             new ResourceLocation(DeadlyDinos.MODID, "anomaly_bone"), List.of(Tiers.IRON), List.of());
-
 }

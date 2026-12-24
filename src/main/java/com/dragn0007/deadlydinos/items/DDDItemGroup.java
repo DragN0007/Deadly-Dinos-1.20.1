@@ -11,14 +11,12 @@ import net.minecraftforge.registries.DeferredRegister;
 import net.minecraftforge.registries.RegistryObject;
 
 public class DDDItemGroup {
-
     public static final DeferredRegister<CreativeModeTab> CREATIVE_MODE_TABS =
             DeferredRegister.create(Registries.CREATIVE_MODE_TAB, DeadlyDinos.MODID);
 
     public static final RegistryObject<CreativeModeTab> DDD_ENTITIES = CREATIVE_MODE_TABS.register("ddd_entities",
             () -> CreativeModeTab.builder().icon(() -> new ItemStack(DDDItems.DDD_ENTITIES.get())).title(Component.translatable("itemGroup.ddd_entities"))
                     .displayItems((displayParameters, output) -> {
-
                         output.accept(DDDItems.ACROCANTHOSAURUS_SPAWN_EGG.get());
                         output.accept(DDDItems.ACROCANTHOSAURUS_EGG.get());
                         output.accept(DDDItems.FERTILIZED_ACROCANTHOSAURUS_EGG.get());
@@ -90,13 +88,11 @@ public class DDDItemGroup {
                         output.accept(DDDItems.FERTILIZED_ANUROGNATHUS_EGG.get());
 
                         output.accept(DDDItems.ANOMALY_ACROCANTHOSAURUS_SPAWN_EGG.get());
-
                     }).build());
 
     public static final RegistryObject<CreativeModeTab> DDD_ITEMS = CREATIVE_MODE_TABS.register("ddd_items",
             () -> CreativeModeTab.builder().icon(() -> new ItemStack(DDDItems.DDD_ITEMS.get())).title(Component.translatable("itemGroup.ddd_items"))
                     .displayItems((displayParameters, output) -> {
-
                         output.accept(DDDItems.ACROCANTHOSAURUS_TROPHY.get());
                         output.accept(DDDItems.EOCARCHARIA_TROPHY.get());
                         output.accept(DDDItems.MEGARAPTOR_TROPHY.get());
@@ -205,13 +201,11 @@ public class DDDItemGroup {
                         output.accept(DDDItems.LARGE_HERBIVORE_SPINE.get());
                         output.accept(DDDItems.LARGE_HERBIVORE_TAIL.get());
                         output.accept(DDDItems.LARGE_HERBIVORE_TOOTH.get());
-
                     }).build());
 
     public static final RegistryObject<CreativeModeTab> DDD_FOOD = CREATIVE_MODE_TABS.register("ddd_food",
             () -> CreativeModeTab.builder().icon(() -> new ItemStack(DDDItems.DDD_FOOD.get())).title(Component.translatable("itemGroup.ddd_food"))
                     .displayItems((displayParameters, output) -> {
-
                         output.accept(DDDItems.GAUZE_WRAP.get());
                         output.accept(DDDItems.BUG_BITE_CREAM.get());
                         output.accept(DDDItems.BIRD_FLU_SHOT.get());
@@ -248,7 +242,4 @@ public class DDDItemGroup {
                         output.accept(DDDItems.DOUGH.get());
                     }).build());
 
-    public static void register(IEventBus eventBus) {
-        CREATIVE_MODE_TABS.register(eventBus);
-    }
-}
+    public static void register(IEventBus eventBus) {CREATIVE_MODE_TABS.register(eventBus);}}

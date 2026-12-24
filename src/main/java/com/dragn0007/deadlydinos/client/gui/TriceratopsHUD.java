@@ -24,15 +24,11 @@ public class TriceratopsHUD {
             if(!minecraft.options.hideGui && player instanceof LocalPlayer && player.getVehicle() instanceof Triceratops dinoMount) {
                 Triceratops.Mode mode = Triceratops.Mode.values()[dinoMount.mode()];
                 ResourceLocation texture = mode.texture;
-
                 int x = (screenWidth / 2) + 92;
                 int y = screenHeight - 32;
-
                 gui.setupOverlayRenderState(true, false);
                 guiGraphics.blit(texture, x, y, 0, 0, 32, 32);
-
             }
         });
-
     }
 }

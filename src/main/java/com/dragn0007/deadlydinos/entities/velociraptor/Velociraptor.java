@@ -81,7 +81,6 @@ import java.util.function.Predicate;
 import java.util.stream.Stream;
 
 public class Velociraptor extends AbstractTamableDino implements InventoryCarrier, GeoEntity, ContainerListener {
-
 	public Velociraptor(EntityType<? extends Velociraptor> type, Level level) {
 		super(type, level);
 		this.updateInventory();
@@ -99,10 +98,7 @@ public class Velociraptor extends AbstractTamableDino implements InventoryCarrie
 	}
 
 	public static final Ingredient FOOD_ITEMS = Ingredient.of(DDDTags.Items.CARNIVORE_EATS);
-
-	public boolean isFood(ItemStack itemStack) {
-		return FOOD_ITEMS.test(itemStack);
-	}
+	public boolean isFood(ItemStack itemStack) {return FOOD_ITEMS.test(itemStack);}
 
 	public void registerGoals() {
 		this.goalSelector.addGoal(0, new SitWhenOrderedToGoal(this));
@@ -159,7 +155,6 @@ public class Velociraptor extends AbstractTamableDino implements InventoryCarrie
 					i = 1200;
 				}
 
-
 				if (DeadlyDinosCommonConfig.ILLNESS_EFFECTS.get()) {
 					if (i > 0 && chance <= 75) {
 						((LivingEntity) entity).addEffect(new MobEffectInstance(DDDEffects.BIRD_FLU.get(), i * 20, 0, true, false, true), this);
@@ -170,7 +165,6 @@ public class Velociraptor extends AbstractTamableDino implements InventoryCarrie
 					}
 				}
 			}
-
 			return true;
 		} else {
 			return false;
@@ -237,34 +231,19 @@ public class Velociraptor extends AbstractTamableDino implements InventoryCarrie
 
 	public Velociraptor leader;
 	public int packSize = 1;
-
-	public int getMaxHerdSize() {
-		return DeadlyDinosCommonConfig.VELOCIRAPTOR_MAX_PACK_COUNT.get();
-	}
-
-	public boolean hasFollowers() {
-		return this.packSize > 1;
-	}
-
-	public boolean inRangeOfLeader() {
-		return this.distanceToSqr(this.leader) <= 121.0D;
-	}
+	public int getMaxHerdSize() {return DeadlyDinosCommonConfig.VELOCIRAPTOR_MAX_PACK_COUNT.get();}
+	public boolean hasFollowers() {return this.packSize > 1;}
+	public boolean inRangeOfLeader() {return this.distanceToSqr(this.leader) <= 121.0D;}
 
 	public void pathToLeader() {
-		if (this.isFollower()) {
-			this.getNavigation().moveTo(this.leader, 1.0D);
-		}
+		if (this.isFollower()) {this.getNavigation().moveTo(this.leader, 1.0D);}
 	}
 
 	public void addFollowers(Stream<? extends Velociraptor> p_27534_) {
-		p_27534_.limit((long)(this.getMaxHerdSize() - this.packSize)).filter((mob) -> mob != this).forEach((mob) -> {
-			mob.startFollowing(this);
-		});
+		p_27534_.limit(this.getMaxHerdSize() - this.packSize).filter((mob) -> mob != this).forEach((mob) -> mob.startFollowing(this));
 	}
 
-	public boolean isFollower() {
-		return this.leader != null && this.leader.isAlive();
-	}
+	public boolean isFollower() {return this.leader != null && this.leader.isAlive();}
 
 	public Velociraptor startFollowing(Velociraptor mob) {
 		this.leader = mob;
@@ -277,29 +256,17 @@ public class Velociraptor extends AbstractTamableDino implements InventoryCarrie
 		this.leader = null;
 	}
 
-	public void addFollower() {
-		++this.packSize;
-	}
-
-	public void removeFollower() {
-		--this.packSize;
-	}
-
-	public boolean canBeFollowed() {
-		return this.hasFollowers() && this.packSize < this.getMaxHerdSize();
-	}
+	public void addFollower() {++this.packSize;}
+	public void removeFollower() {--this.packSize;}
+	public boolean canBeFollowed() {return this.hasFollowers() && this.packSize < this.getMaxHerdSize();}
 
 	public int regenHealthCounter = 0;
 
-	protected PathNavigation createNavigation(Level level) {
-		return new WallClimberNavigation(this, level);
-	}
+	protected PathNavigation createNavigation(Level level) {return new WallClimberNavigation(this, level);}
 
 	private static final EntityDataAccessor<Byte> DATA_FLAGS_ID = SynchedEntityData.defineId(Velociraptor.class, EntityDataSerializers.BYTE);
 
-	public boolean isClimbing() {
-		return (this.entityData.get(DATA_FLAGS_ID) & 1) != 0;
-	}
+	public boolean isClimbing() {return (this.entityData.get(DATA_FLAGS_ID) & 1) != 0;}
 
 	public void setClimbing(boolean p_33820_) {
 		byte b0 = this.entityData.get(DATA_FLAGS_ID);
@@ -311,22 +278,15 @@ public class Velociraptor extends AbstractTamableDino implements InventoryCarrie
 		this.entityData.set(DATA_FLAGS_ID, b0);
 	}
 
-	public boolean onClimbable() {
-		return this.isClimbing();
-	}
+	public boolean onClimbable() {return this.isClimbing();}
 
 	public void tick() {
 		super.tick();
-
-		if (!this.level().isClientSide && this.isAggressive()) {
-			this.setClimbing(this.horizontalCollision);
-		}
+		if (!this.level().isClientSide && this.isAggressive()) {this.setClimbing(this.horizontalCollision);}
 
 		if (this.hasFollowers() && this.level().random.nextInt(200) == 1) {
 			List<? extends Velociraptor> list = this.level().getEntitiesOfClass(this.getClass(), this.getBoundingBox().inflate(20.0D, 20.0D, 20.0D));
-			if (list.size() <= 1) {
-				this.packSize = 1;
-			}
+			if (list.size() <= 1) {this.packSize = 1;}
 		}
 
 		if (eggsLaid >= DeadlyDinosCommonConfig.DINO_EGG_LAY_AMOUNT.get() && eggLayCooldown >= 100) {
@@ -343,19 +303,11 @@ public class Velociraptor extends AbstractTamableDino implements InventoryCarrie
 		}
 
 		if (this.isDoneStalking()) {
-			if (!this.hasStrengthEffect()) {
-				this.applyStrengthEffect();
-			}
-			if (!this.hasSpeedEffect()) {
-				this.applySpeedEffect();
-			}
+			if (!this.hasStrengthEffect()) this.applyStrengthEffect();
+			if (!this.hasSpeedEffect()) this.applySpeedEffect();
 		} else {
-			if (this.hasStrengthEffect()) {
-				this.removeStrengthEffect();
-			}
-			if (this.hasSpeedEffect()) {
-				this.removeSpeedEffect();
-			}
+			if (this.hasStrengthEffect()) this.removeStrengthEffect();
+			if (this.hasSpeedEffect()) this.removeSpeedEffect();
 		}
 
 	}
@@ -365,36 +317,23 @@ public class Velociraptor extends AbstractTamableDino implements InventoryCarrie
 		this.addEffect(effectInstance);
 	}
 
-	public boolean hasStrengthEffect() {
-		return this.hasEffect(MobEffects.DAMAGE_BOOST);
-	}
-
-	public void removeStrengthEffect() {
-		this.removeEffect(MobEffects.DAMAGE_BOOST);
-	}
+	public boolean hasStrengthEffect() {return this.hasEffect(MobEffects.DAMAGE_BOOST);}
+	public void removeStrengthEffect() {this.removeEffect(MobEffects.DAMAGE_BOOST);}
 
 	public void applySpeedEffect() {
 		MobEffectInstance effectInstance = new MobEffectInstance(MobEffects.MOVEMENT_SPEED, 200, 0, false, false);
 		this.addEffect(effectInstance);
 	}
 
-	public boolean hasSpeedEffect() {
-		return this.hasEffect(MobEffects.MOVEMENT_SPEED);
-	}
-
-	public void removeSpeedEffect() {
-		this.removeEffect(MobEffects.MOVEMENT_SPEED);
-	}
+	public boolean hasSpeedEffect() {return this.hasEffect(MobEffects.MOVEMENT_SPEED);}
+	public void removeSpeedEffect() {this.removeEffect(MobEffects.MOVEMENT_SPEED);}
 
 	public int eggTime = this.random.nextInt(DeadlyDinosCommonConfig.DINO_EGG_LAY_TIME.get()) + 6000;
 
 	@Override
 	public void aiStep() {
 		super.aiStep();
-
-		if (this.level().random.nextInt(400) == 0) {
-			imitateNearbyMobs(this.level(), this);
-		}
+		if (this.level().random.nextInt(400) == 0) {imitateNearbyMobs(this.level(), this);}
 
 		if (DeadlyDinosCommonConfig.ALLOW_EGG_LAY.get()) {
 			if (!this.level().isClientSide && this.isAlive() && !this.isBaby() && --this.eggTime <= 0 && (!DeadlyDinosCommonConfig.GENDERS_AFFECT_BIPRODUCTS.get() || (DeadlyDinosCommonConfig.GENDERS_AFFECT_BIPRODUCTS.get() && this.isFemale()))) {
@@ -415,13 +354,10 @@ public class Velociraptor extends AbstractTamableDino implements InventoryCarrie
 				}
 			}
 		}
-
 	}
 
 	@Override
-	public float getStepHeight() {
-		return 1.6F;
-	}
+	public float getStepHeight() {return 1.6F;}
 
 	public final AnimatableInstanceCache geoCache = GeckoLibUtil.createInstanceCache(this);
 
@@ -440,7 +376,7 @@ public class Velociraptor extends AbstractTamableDino implements InventoryCarrie
 			controller.setAnimationSpeed(1.5);
 		} else if (isMoving) {
 			if (currentSpeed > speedThreshold && this.onGround()) {
-				controller.setAnimation(RawAnimation.begin().then("sprint", Animation.LoopType.LOOP));
+				controller.setAnimation(DDDAnimations.SPRINT);
 				controller.setAnimationSpeed(3.5);
 			} else if (currentSpeed < stalkSpeedThreshold) {
 				controller.setAnimation(RawAnimation.begin().then("stalk", Animation.LoopType.LOOP));
@@ -449,7 +385,7 @@ public class Velociraptor extends AbstractTamableDino implements InventoryCarrie
 				controller.setAnimation(RawAnimation.begin().then("climb", Animation.LoopType.LOOP));
 				controller.setAnimationSpeed(1.5);
 			} else {
-				controller.setAnimation(RawAnimation.begin().then("walk", Animation.LoopType.LOOP));
+				controller.setAnimation(DDDAnimations.WALK);
 				controller.setAnimationSpeed(3.5);
 			}
 		} else {
@@ -460,7 +396,7 @@ public class Velociraptor extends AbstractTamableDino implements InventoryCarrie
 				controller.setAnimation(RawAnimation.begin().then("shoulder_sit", Animation.LoopType.LOOP));
 				controller.setAnimationSpeed(1.0);
 			} else {
-				controller.setAnimation(RawAnimation.begin().then("idle", Animation.LoopType.LOOP));
+				controller.setAnimation(DDDAnimations.IDLE);
 				controller.setAnimationSpeed(0.9);
 			}
 		}
@@ -469,14 +405,11 @@ public class Velociraptor extends AbstractTamableDino implements InventoryCarrie
 	}
 
 	public <T extends GeoAnimatable> PlayState eatingPredicate(software.bernie.geckolib.core.animation.AnimationState<T> tAnimationState) {
-
 		AnimationController<T> controller = tAnimationState.getController();
-
 		if (this.isEating()) {
 			controller.setAnimation(RawAnimation.begin().then("attack", Animation.LoopType.PLAY_ONCE));
 			controller.setAnimationSpeed(0.8);
 		}
-
 		return PlayState.CONTINUE;
 	}
 
@@ -488,9 +421,7 @@ public class Velociraptor extends AbstractTamableDino implements InventoryCarrie
 	}
 
 	@Override
-	public AnimatableInstanceCache getAnimatableInstanceCache() {
-		return this.geoCache;
-	}
+	public AnimatableInstanceCache getAnimatableInstanceCache() {return this.geoCache;}
 
 	public static final Predicate<Mob> NOT_RAPTOR_PREDICATE = mob -> mob != null && Velociraptor.MOB_SOUND_MAP.containsKey(mob.getType());
 
@@ -557,20 +488,12 @@ public class Velociraptor extends AbstractTamableDino implements InventoryCarrie
 					return true;
 				}
 			}
+        }
+        return false;
+    }
 
-			return false;
-		} else {
-			return false;
-		}
-	}
-
-	public float getVoicePitch() {
-		return getPitch(this.random);
-	}
-
-	public static float getPitch(RandomSource source) {
-		return (source.nextFloat() - source.nextFloat()) * 0.2F + 1.8F;
-	}
+	public float getVoicePitch() {return getPitch(this.random);}
+	public static float getPitch(RandomSource source) {return (source.nextFloat() - source.nextFloat()) * 0.2F + 1.8F;}
 
 	@Nullable
 	public SoundEvent getAmbientSound() {
@@ -605,45 +528,23 @@ public class Velociraptor extends AbstractTamableDino implements InventoryCarrie
 	}
 
 	// Generates the base texture
-	public ResourceLocation getFemaleTextureLocation() {
-		return VelociraptorModel.FemaleVariant.variantFromOrdinal(getVariant()).resourceLocation;
-	}
-
-	public ResourceLocation getMaleTextureLocation() {
-		return VelociraptorModel.MaleVariant.variantFromOrdinal(getVariant()).resourceLocation;
-	}
-
+	public ResourceLocation getFemaleTextureLocation() {return VelociraptorModel.FemaleVariant.variantFromOrdinal(getVariant()).resourceLocation;}
+	public ResourceLocation getMaleTextureLocation() {return VelociraptorModel.MaleVariant.variantFromOrdinal(getVariant()).resourceLocation;}
 	public static final EntityDataAccessor<Integer> VARIANT = SynchedEntityData.defineId(Velociraptor.class, EntityDataSerializers.INT);
-
-	public int getVariant() {
-		return this.entityData.get(VARIANT);
-	}
-
-	public void setVariant(int variant) {
-		this.entityData.set(VARIANT, variant);
-	}
+	public int getVariant() {return this.entityData.get(VARIANT);}
+	public void setVariant(int variant) {this.entityData.set(VARIANT, variant);}
 
 	@Override
 	public void readAdditionalSaveData(CompoundTag tag) {
 		super.readAdditionalSaveData(tag);
-
-		if (tag.contains("Variant")) {
-			setVariant(tag.getInt("Variant"));
-		}
-
-		if (tag.contains("Gender")) {
-			setGender(tag.getInt("Gender"));
-		}
-
-		if (tag.contains("EggLayTime")) {
-			this.eggTime = tag.getInt("EggLayTime");
-		}
+		if (tag.contains("Variant")) {setVariant(tag.getInt("Variant"));}
+		if (tag.contains("Gender")) {setGender(tag.getInt("Gender"));}
+		if (tag.contains("EggLayTime")) {this.eggTime = tag.getInt("EggLayTime");}
 
 		this.updateInventory();
 
 		if(this.isTame()) {
 			ListTag listTag = tag.getList("Items", 10);
-
 			for(int i = 0; i < listTag.size(); i++) {
 				CompoundTag compoundTag = listTag.getCompound(i);
 				int j = compoundTag.getByte("Slot") & 255;
@@ -682,9 +583,7 @@ public class Velociraptor extends AbstractTamableDino implements InventoryCarrie
 	@Override
 	@Nullable
 	public SpawnGroupData finalizeSpawn(ServerLevelAccessor serverLevelAccessor, DifficultyInstance instance, MobSpawnType spawnType, @Nullable SpawnGroupData data, @Nullable CompoundTag tag) {
-		if (data == null) {
-			data = new AgeableMobGroupData(0.2F);
-		}
+		if (data == null) {data = new AgeableMobGroupData(0.2F);}
 		Random random = new Random();
 
 		setGender(random.nextInt(Gender.values().length));
@@ -698,9 +597,7 @@ public class Velociraptor extends AbstractTamableDino implements InventoryCarrie
 		return super.finalizeSpawn(serverLevelAccessor, instance, spawnType, data, tag);
 	}
 
-	public boolean canParent() {
-		return !this.isBaby() && this.isInLove();
-	}
+	public boolean canParent() {return !this.isBaby() && this.isInLove();}
 
 	public boolean canMate(Animal animal) {
 		if (animal == this) {
@@ -777,7 +674,6 @@ public class Velociraptor extends AbstractTamableDino implements InventoryCarrie
 	}
 
 	public SimpleContainer inventory;
-
 	public LazyOptional<?> itemHandler = null;
 
 	public void updateInventory() {
@@ -817,19 +713,13 @@ public class Velociraptor extends AbstractTamableDino implements InventoryCarrie
 		}
 	}
 
-	public int getInventorySize() {
-		return 5;
-	}
-
-	public SimpleContainer getInventory() {
-		return this.inventory;
-	}
+	public int getInventorySize() {return 5;}
+	public SimpleContainer getInventory() {return this.inventory;}
 
 	public void openInventory(Player player) {
 		if(player instanceof ServerPlayer serverPlayer && this.isTame()) {
-			NetworkHooks.openScreen(serverPlayer, new SimpleMenuProvider((containerId, inventory, p) -> {
-				return new TinyInvMenu(containerId, inventory, this.inventory, this);
-			}, this.getDisplayName()), (data) -> {
+			NetworkHooks.openScreen(serverPlayer, new SimpleMenuProvider((containerId, inventory, p) ->
+					new TinyInvMenu(containerId, inventory, this.inventory, this), this.getDisplayName()), (data) -> {
 				data.writeInt(this.getInventorySize());
 				data.writeInt(this.getId());
 			});
@@ -837,9 +727,7 @@ public class Velociraptor extends AbstractTamableDino implements InventoryCarrie
 	}
 
 	@Override
-	public void containerChanged(Container p_18983_) {
-		return;
-	}
+	public void containerChanged(Container p_18983_) {return;}
 
 	public boolean isInventoryFull() {
 		for (int i = 0; i < inventory.getContainerSize(); i++) {
@@ -931,5 +819,4 @@ public class Velociraptor extends AbstractTamableDino implements InventoryCarrie
 			}
 		}
 	}
-
 }

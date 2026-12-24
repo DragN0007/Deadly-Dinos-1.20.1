@@ -15,9 +15,7 @@ import net.minecraftforge.registries.ForgeRegistries;
 import net.minecraftforge.registries.RegistryObject;
 
 public class DDDItems {
-
-    public static final DeferredRegister<Item> ITEMS =
-            DeferredRegister.create(ForgeRegistries.ITEMS, DeadlyDinos.MODID);
+    public static final DeferredRegister<Item> ITEMS = DeferredRegister.create(ForgeRegistries.ITEMS, DeadlyDinos.MODID);
 
     public static final RegistryObject<Item> ACROCANTHOSAURUS_SPAWN_EGG = ITEMS.register("acrocanthosaurus_spawn_egg",
             () -> new ForgeSpawnEggItem(EntityTypes.ACROCANTHOSAURUS, 0x00FFFFFF, 0x00FFFFFF, new Item.Properties().stacksTo(64)));
@@ -599,10 +597,10 @@ public static final RegistryObject<Item> DIPLODOCUS_TROPHY = ITEMS.register("dip
                     new MobEffectInstance(MobEffects.HEAL, 2880, 3, true, false)
             ));
 public static final RegistryObject<Item> OLOROTITAN_TROPHY = ITEMS.register("olorotitan_trophy",
-        () -> new TrophyItem(
+            () -> new TrophyItem(
                 new MobEffectInstance(MobEffects.SATURATION, 2880, 2,true, false),
                 new MobEffectInstance(MobEffects.LUCK, 2880, 3, true, false)
-        ));
+            ));
 //    public static final RegistryObject<Item> PACHYRTROPHY = ITEMS.register("pachyrtrophy",
 //            () -> new TrophyItem(
 //                    new MobEffectInstance(MobEffects.HEAL, 2880, 2,true, false),
@@ -703,19 +701,14 @@ public static final RegistryObject<Item> OLOROTITAN_TROPHY = ITEMS.register("olo
     //MEDICAL
     public static final RegistryObject<Item> GAUZE_WRAP = ITEMS.register("gauze_wrap",
             () -> new GauzeItem(new Item.Properties().stacksTo(16)));
-
     public static final RegistryObject<Item> BUG_BITE_CREAM = ITEMS.register("bug_bite_cream",
             () -> new BugBiteCreamItem(new Item.Properties().stacksTo(16)));
-
     public static final RegistryObject<Item> BIRD_FLU_SHOT = ITEMS.register("bird_flu_shot",
             () -> new BirdFluShotItem(new Item.Properties().stacksTo(16)));
-
     public static final RegistryObject<Item> PARASITIC_ANTIBIOTIC = ITEMS.register("parasitic_antibiotic",
             () -> new ParasiticAntibioticItem(new Item.Properties().stacksTo(16)));
-
     public static final RegistryObject<Item> BACTERIAL_ANTIBIOTIC = ITEMS.register("bacterial_antibiotic",
             () -> new BacterialAntibioticItem(new Item.Properties().stacksTo(16)));
-
 
     //EQUIPMENT
     public static final RegistryObject<Item> BONE_SWORD = ITEMS.register("bone_sword",
@@ -840,7 +833,6 @@ public static final RegistryObject<Item> OLOROTITAN_TROPHY = ITEMS.register("olo
 //            () -> new DunkleoArmorItem(DDDArmorMaterial.DUNKLEOSTEUS, EquipmentSlot.FEET,
 //                    new Item.Properties()));
 
-
     //MOD ITEM TABS (UNOBTAINABLE)
     public static final RegistryObject<Item> DDD_ITEMS = ITEMS.register("ddd_items",
             () -> new Item(new Item.Properties()));
@@ -855,10 +847,5 @@ public static final RegistryObject<Item> OLOROTITAN_TROPHY = ITEMS.register("olo
     public static final RegistryObject<Item> BLEEDING = ITEMS.register("bleeding",
             () -> new Item(new Item.Properties()));
 
-
-
-
-    public static void register(IEventBus eventBus) {
-        ITEMS.register(eventBus);
-    }
+    public static void register(IEventBus eventBus) {ITEMS.register(eventBus);}
 }

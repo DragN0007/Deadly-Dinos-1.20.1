@@ -66,43 +66,30 @@ public class Yutyrannus extends AbstractDinoMount implements GeoEntity {
 
 	public Yutyrannus(EntityType<? extends Yutyrannus> type, Level level) {
 		super(type, level);
-		noCulling = false;
-	}
+		noCulling = false;}
 
-	public static AttributeSupplier.Builder createAttributes() {
-		return Mob.createMobAttributes()
+	public static AttributeSupplier.Builder createAttributes() {return Mob.createMobAttributes()
 				.add(Attributes.MAX_HEALTH, 60.0D)
 				.add(Attributes.ATTACK_DAMAGE, 8D)
 				.add(Attributes.KNOCKBACK_RESISTANCE, 0.8F)
 				.add(Attributes.ARMOR_TOUGHNESS, 3D)
 				.add(Attributes.ARMOR, 3D)
 				.add(Attributes.MOVEMENT_SPEED, 0.27F)
-				.add(Attributes.FOLLOW_RANGE, 48D);
-	}
+				.add(Attributes.FOLLOW_RANGE, 48D);}
 
-	public boolean canHoldBedroll() {
-		return true;
-	}
+	public boolean canHoldBedroll() {return true;}
 
 	@Override
-	public boolean canJump() {
-		return false;
-	}
+	public boolean canJump() {return false;}
 
 	@Override
-	public boolean canWearArmor() {
-		return true;
-	}
+	public boolean canWearArmor() {return true;}
 
 	@Override
-	public int getInventorySize() {
-		return 27;
-	}
+	public int getInventorySize() {return 27;}
 
 	public static final Ingredient FOOD_ITEMS = Ingredient.of(DDDTags.Items.CARNIVORE_EATS);
-	public boolean isFood(ItemStack itemStack) {
-		return FOOD_ITEMS.test(itemStack);
-	}
+	public boolean isFood(ItemStack itemStack) {return FOOD_ITEMS.test(itemStack);}
 
 	public void registerGoals() {
 		this.goalSelector.addGoal(0, new GroundTieGoal(this));
@@ -183,7 +170,6 @@ public class Yutyrannus extends AbstractDinoMount implements GeoEntity {
 					}
 				}
 			}
-
 			return true;
 		} else {
 			return false;
@@ -209,15 +195,10 @@ public class Yutyrannus extends AbstractDinoMount implements GeoEntity {
 		}
 
 		if (this.isOnSnow()) {
-			if (!this.hasSpeedEffect()) {
-				this.applySpeedEffect();
-			}
+			if (!this.hasSpeedEffect()) this.applySpeedEffect();
 		} else {
-			if (this.hasSpeedEffect()) {
-				this.removeSpeedEffect();
-			}
+			if (this.hasSpeedEffect()) this.removeSpeedEffect();
 		}
-
 	}
 
 	public int eggTime = this.random.nextInt(DeadlyDinosCommonConfig.DINO_EGG_LAY_TIME.get()) + 6000;
@@ -245,21 +226,17 @@ public class Yutyrannus extends AbstractDinoMount implements GeoEntity {
 				}
 			}
 		}
-
-	}
+}
 
 	public void applySpeedEffect() {
 		MobEffectInstance effectInstance = new MobEffectInstance(MobEffects.MOVEMENT_SPEED, 200, 0, false, false);
 		this.addEffect(effectInstance);
 	}
 
-	public boolean hasSpeedEffect() {
-		return this.hasEffect(MobEffects.MOVEMENT_SPEED);
-	}
+	public boolean hasSpeedEffect() {return this.hasEffect(MobEffects.MOVEMENT_SPEED);}
 
 	public void removeSpeedEffect() {
-		this.removeEffect(MobEffects.MOVEMENT_SPEED);
-	}
+		this.removeEffect(MobEffects.MOVEMENT_SPEED);}
 
 	public boolean hurt(DamageSource source, float v) {
 		super.hurt(source, v);
@@ -271,9 +248,7 @@ public class Yutyrannus extends AbstractDinoMount implements GeoEntity {
 	}
 
 	@Override
-	public float getStepHeight() {
-		return 1.6F;
-	}
+	public float getStepHeight() {return 1.6F;}
 
 	public final AnimatableInstanceCache geoCache = GeckoLibUtil.createInstanceCache(this);
 
@@ -288,39 +263,35 @@ public class Yutyrannus extends AbstractDinoMount implements GeoEntity {
 
 		if (isMoving) {
 			if (hasSpeedEffect()) {
-				controller.setAnimation(RawAnimation.begin().then("sprint", Animation.LoopType.LOOP));
+				controller.setAnimation(DDDAnimations.SPRINT);
 				controller.setAnimationSpeed(1.7);
 			} else if ((!hasSpeedEffect() && currentSpeed > speedThreshold) || (this.isVehicle() && this.getAttribute(Attributes.MOVEMENT_SPEED).hasModifier(SPRINT_SPEED_MOD))) {
-				controller.setAnimation(RawAnimation.begin().then("sprint", Animation.LoopType.LOOP));
+				controller.setAnimation(DDDAnimations.SPRINT);
 				controller.setAnimationSpeed(2.0);
 			} else if (this.isVehicle() && this.getAttribute(Attributes.MOVEMENT_SPEED).hasModifier(WALK_SPEED_MOD)) {
-				controller.setAnimation(RawAnimation.begin().then("walk", Animation.LoopType.LOOP));
+				controller.setAnimation(DDDAnimations.WALK);
 				controller.setAnimationSpeed(2.2);
 			} else {
-				controller.setAnimation(RawAnimation.begin().then("walk", Animation.LoopType.LOOP));
+				controller.setAnimation(DDDAnimations.WALK);
 				controller.setAnimationSpeed(1.7);
 			}
 		} else {
 			if (this.isSaddled() && !this.isVehicle() && DeadlyDinosCommonConfig.GROUND_TIE.get()) {
 				controller.setAnimation(RawAnimation.begin().then("ground_tied_idle", Animation.LoopType.LOOP));
 			} else {
-				controller.setAnimation(RawAnimation.begin().then("idle", Animation.LoopType.LOOP));
+				controller.setAnimation(DDDAnimations.IDLE);
 			}
 			controller.setAnimationSpeed(0.8);
 		}
 
-		return PlayState.CONTINUE;
-	}
+		return PlayState.CONTINUE;}
 
 	public <T extends GeoAnimatable> PlayState eatingPredicate(software.bernie.geckolib.core.animation.AnimationState<T> tAnimationState) {
-
 		AnimationController<T> controller = tAnimationState.getController();
-
 		if (this.isEating()) {
 			controller.setAnimation(RawAnimation.begin().then("attack", Animation.LoopType.PLAY_ONCE));
 			controller.setAnimationSpeed(0.8);
 		}
-
 		return PlayState.CONTINUE;
 	}
 
@@ -328,13 +299,10 @@ public class Yutyrannus extends AbstractDinoMount implements GeoEntity {
 	public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
 		controllers.add(new AnimationController<>(this, "controller", 2, this::predicate));
 		controllers.add(new AnimationController<>(this, "eatingController", 2, this::eatingPredicate));
-		controllers.add(DDDAnimations.genericAttackAnimation(this, DDDAnimations.ATTACK));
-	}
+		controllers.add(DDDAnimations.genericAttackAnimation(this, DDDAnimations.ATTACK));}
 
 	@Override
-	public AnimatableInstanceCache getAnimatableInstanceCache() {
-		return this.geoCache;
-	}
+	public AnimatableInstanceCache getAnimatableInstanceCache() {return this.geoCache;}
 
 	public SoundEvent getAmbientSound() {
 		super.getAmbientSound();
@@ -378,49 +346,26 @@ public class Yutyrannus extends AbstractDinoMount implements GeoEntity {
 
 	public void openInventory(Player player) {
 		if(player instanceof ServerPlayer serverPlayer && this.isTamed()) {
-			NetworkHooks.openScreen(serverPlayer, new SimpleMenuProvider((containerId, inventory, p) -> {
-				return new SmallInvMenu(containerId, inventory, this.inventory, this);
-			}, this.getDisplayName()), (data) -> {
+			NetworkHooks.openScreen(serverPlayer, new SimpleMenuProvider((containerId, inventory, p) ->
+					new SmallInvMenu(containerId, inventory, this.inventory, this), this.getDisplayName()), (data) -> {
 				data.writeInt(this.getInventorySize());
 				data.writeInt(this.getId());
 			});
-		}
-	}
+		}}
 
 	// Generates the base texture
-	public ResourceLocation getFemaleTextureLocation() {
-		return YutyrannusModel.FemaleVariant.variantFromOrdinal(getVariant()).resourceLocation;
-	}
-
-	public ResourceLocation getMaleTextureLocation() {
-		return YutyrannusModel.MaleVariant.variantFromOrdinal(getVariant()).resourceLocation;
-	}
-
+	public ResourceLocation getFemaleTextureLocation() {return YutyrannusModel.FemaleVariant.variantFromOrdinal(getVariant()).resourceLocation;}
+	public ResourceLocation getMaleTextureLocation() {return YutyrannusModel.MaleVariant.variantFromOrdinal(getVariant()).resourceLocation;}
 	public static final EntityDataAccessor<Integer> VARIANT = SynchedEntityData.defineId(Yutyrannus.class, EntityDataSerializers.INT);
-
-	public int getVariant() {
-		return this.entityData.get(VARIANT);
-	}
-
-	public void setVariant(int variant) {
-		this.entityData.set(VARIANT, variant);
-	}
+	public int getVariant() {return this.entityData.get(VARIANT);}
+	public void setVariant(int variant) {this.entityData.set(VARIANT, variant);}
 
 	@Override
 	public void readAdditionalSaveData(CompoundTag tag) {
 		super.readAdditionalSaveData(tag);
-
-		if (tag.contains("Variant")) {
-			setVariant(tag.getInt("Variant"));
-		}
-
-		if (tag.contains("Gender")) {
-			setGender(tag.getInt("Gender"));
-		}
-
-		if (tag.contains("EggLayTime")) {
-			this.eggTime = tag.getInt("EggLayTime");
-		}
+		if (tag.contains("Variant")) {setVariant(tag.getInt("Variant"));}
+		if (tag.contains("Gender")) {setGender(tag.getInt("Gender"));}
+		if (tag.contains("EggLayTime")) {this.eggTime = tag.getInt("EggLayTime");}
 	}
 
 	@Override
@@ -434,9 +379,7 @@ public class Yutyrannus extends AbstractDinoMount implements GeoEntity {
 	@Override
 	@Nullable
 	public SpawnGroupData finalizeSpawn(ServerLevelAccessor serverLevelAccessor, DifficultyInstance instance, MobSpawnType spawnType, @Nullable SpawnGroupData data, @Nullable CompoundTag tag) {
-		if (data == null) {
-			data = new AgeableMobGroupData(0.2F);
-		}
+		if (data == null) {data = new AgeableMobGroupData(0.2F);}
 		Random random = new Random();
 
 		setGender(random.nextInt(Gender.values().length));
@@ -446,13 +389,10 @@ public class Yutyrannus extends AbstractDinoMount implements GeoEntity {
 		} else if (this.isMale()) {
 			setVariant(random.nextInt(YutyrannusModel.MaleVariant.values().length));
 		}
-
 		return super.finalizeSpawn(serverLevelAccessor, instance, spawnType, data, tag);
 	}
 
-	public boolean canParent() {
-		return !this.isVehicle() && !this.isBaby() && this.isInLove();
-	}
+	public boolean canParent() {return !this.isVehicle() && !this.isBaby() && this.isInLove();}
 
 	public boolean canMate(Animal animal) {
 		if (animal == this) {
@@ -491,9 +431,7 @@ public class Yutyrannus extends AbstractDinoMount implements GeoEntity {
 	}
 
 	public void dropFertilizedEgg(ServerLevel serverLevel) {
-		if (!this.isFemale() || !DeadlyDinosCommonConfig.GENDERS_AFFECT_BREEDING.get()) {
-			return;
-		}
+		if (!this.isFemale() || !DeadlyDinosCommonConfig.GENDERS_AFFECT_BREEDING.get()) {return;}
 
 		if ((this.isFemale() && DeadlyDinosCommonConfig.GENDERS_AFFECT_BREEDING.get()) || !DeadlyDinosCommonConfig.GENDERS_AFFECT_BREEDING.get()) {
 			ItemStack fertilizedEgg = new ItemStack(DDDItems.FERTILIZED_YUTYRANNUS_EGG.get());
@@ -526,5 +464,4 @@ public class Yutyrannus extends AbstractDinoMount implements GeoEntity {
 			this.spawnAtLocation(DDDItems.YUTYRANNUS_TROPHY.get());
 		}
 	}
-
 }

@@ -2,6 +2,7 @@ package com.dragn0007.deadlydinos.entities.meganeura;
 
 import com.dragn0007.deadlydinos.effects.DDDEffects;
 import com.dragn0007.deadlydinos.entities.AbstractDino;
+import com.dragn0007.deadlydinos.entities.DDDAnimations;
 import com.dragn0007.deadlydinos.entities.ai.DinoNearestAttackableTargetGoal;
 import com.dragn0007.deadlydinos.entities.ai.herd.MeganeuraFollowPackLeaderGoal;
 import com.dragn0007.deadlydinos.items.DDDItems;
@@ -73,9 +74,7 @@ public class Meganeura extends AbstractDino implements GeoEntity, FlyingAnimal {
 
 	public static final Ingredient FOOD_ITEMS = Ingredient.of(DDDTags.Items.MEATS);
 
-	public boolean isFood(ItemStack itemStack) {
-		return FOOD_ITEMS.test(itemStack);
-	}
+	public boolean isFood(ItemStack itemStack) {return FOOD_ITEMS.test(itemStack);}
 
 	public void registerGoals() {
 		this.goalSelector.addGoal(0, new FloatGoal(this));
@@ -128,17 +127,9 @@ public class Meganeura extends AbstractDino implements GeoEntity, FlyingAnimal {
 	public Meganeura leader;
 	public int packSize = 1;
 
-	public int getMaxHerdSize() {
-		return DeadlyDinosCommonConfig.MEGANEURA_MAX_SWARM_COUNT.get();
-	}
-
-	public boolean hasFollowers() {
-		return this.packSize > 1;
-	}
-
-	public boolean inRangeOfLeader() {
-		return this.distanceToSqr(this.leader) <= 121.0D;
-	}
+	public int getMaxHerdSize() {return DeadlyDinosCommonConfig.MEGANEURA_MAX_SWARM_COUNT.get();}
+	public boolean hasFollowers() {return this.packSize > 1;}
+	public boolean inRangeOfLeader() {return this.distanceToSqr(this.leader) <= 121.0D;}
 
 	public void pathToLeader() {
 		if (this.isFollower()) {
@@ -148,16 +139,10 @@ public class Meganeura extends AbstractDino implements GeoEntity, FlyingAnimal {
 	}
 
 	public void addFollowers(Stream<? extends Meganeura> p_27534_) {
-		p_27534_.limit((long)(this.getMaxHerdSize() - this.packSize)).filter((mob) -> {
-			return mob != this;
-		}).forEach((mob) -> {
-			mob.startFollowing(this);
-		});
+		p_27534_.limit((long)(this.getMaxHerdSize() - this.packSize)).filter((mob) -> mob != this).forEach((mob) -> mob.startFollowing(this));
 	}
 
-	public boolean isFollower() {
-		return this.leader != null && this.leader.isAlive();
-	}
+	public boolean isFollower() {return this.leader != null && this.leader.isAlive();}
 
 	public Meganeura startFollowing(Meganeura mob) {
 		this.leader = mob;
@@ -170,17 +155,9 @@ public class Meganeura extends AbstractDino implements GeoEntity, FlyingAnimal {
 		this.leader = null;
 	}
 
-	public void addFollower() {
-		++this.packSize;
-	}
-
-	public void removeFollower() {
-		--this.packSize;
-	}
-
-	public boolean canBeFollowed() {
-		return this.hasFollowers() && this.packSize < this.getMaxHerdSize();
-	}
+	public void addFollower() {++this.packSize;}
+	public void removeFollower() {--this.packSize;}
+	public boolean canBeFollowed() {return this.hasFollowers() && this.packSize < this.getMaxHerdSize();}
 
 	protected PathNavigation createNavigation(Level p_29417_) {
 		FlyingPathNavigation flyingpathnavigation = new FlyingPathNavigation(this, p_29417_);
@@ -190,45 +167,31 @@ public class Meganeura extends AbstractDino implements GeoEntity, FlyingAnimal {
 		return flyingpathnavigation;
 	}
 
-	public boolean isFlying() {
-		return !this.onGround();
-	}
+	public boolean isFlying() {return !this.onGround();}
 
 	@Override
-	public int calculateFallDamage(float v, float v1) {
-		return super.calculateFallDamage(v, v1) - 10;
-	}
+	public int calculateFallDamage(float v, float v1) {return super.calculateFallDamage(v, v1) - 10;}
 
 	@Override
 	public void tick() {
 		super.tick();
-
 		if (this.hasFollowers() && this.level().random.nextInt(200) == 1) {
 			List<? extends Meganeura> list = this.level().getEntitiesOfClass(this.getClass(), this.getBoundingBox().inflate(20.0D, 20.0D, 20.0D));
-			if (list.size() <= 1) {
-				this.packSize = 1;
-			}
+			if (list.size() <= 1) this.packSize = 1;
 		}
 	}
 
 	@Override
 	public void aiStep() {
 		super.aiStep();
-
 		Vec3 vec3 = this.getDeltaMovement();
-		if (!this.onGround() && vec3.y < 0.0D) {
-			this.setDeltaMovement(vec3.multiply(1.0D, 0.8D, 1.0D));
-		}
+		if (!this.onGround() && vec3.y < 0.0D) this.setDeltaMovement(vec3.multiply(1.0D, 0.8D, 1.0D));
 	}
 
-	protected void checkFallDamage(double p_29370_, boolean p_29371_, BlockState p_29372_, BlockPos p_29373_) {
-	}
-
+	protected void checkFallDamage(double p_29370_, boolean p_29371_, BlockState p_29372_, BlockPos p_29373_) {}
 
 	@Override
-	public float getStepHeight() {
-		return 1.0F;
-	}
+	public float getStepHeight() {return 1.0F;}
 
 	public final AnimatableInstanceCache geoCache = GeckoLibUtil.createInstanceCache(this);
 
@@ -245,7 +208,7 @@ public class Meganeura extends AbstractDino implements GeoEntity, FlyingAnimal {
 			controller.setAnimation(RawAnimation.begin().then("flap", Animation.LoopType.LOOP));
 			controller.setAnimationSpeed(2.5);
 		} else {
-			controller.setAnimation(RawAnimation.begin().then("idle", Animation.LoopType.LOOP));
+			controller.setAnimation(DDDAnimations.IDLE);
 			controller.setAnimationSpeed(1.0);
 		}
 
@@ -262,22 +225,12 @@ public class Meganeura extends AbstractDino implements GeoEntity, FlyingAnimal {
 		return this.geoCache;
 	}
 
-	public float getVoicePitch() {
-		return getPitch(this.random);
-	}
-
-	public static float getPitch(RandomSource source) {
-		return (source.nextFloat() - source.nextFloat()) * 0.2F + 1.6F;
-	}
-
+	public float getVoicePitch() {return getPitch(this.random);}
+	public static float getPitch(RandomSource source) {return (source.nextFloat() - source.nextFloat()) * 0.2F + 1.6F;}
 	@Nullable
-	public SoundEvent getAmbientSound() {
-		return getAmbient(this.level(), this.level().random);
-	}
+	public SoundEvent getAmbientSound() {return getAmbient(this.level(), this.level().random);}
 
-	public static SoundEvent getAmbient(Level level, RandomSource source) {
-		return SoundEvents.BEE_LOOP;
-	}
+	public static SoundEvent getAmbient(Level level, RandomSource source) {return SoundEvents.BEE_LOOP;}
 
 	public SoundEvent getDeathSound() {
 		super.getDeathSound();
@@ -294,35 +247,17 @@ public class Meganeura extends AbstractDino implements GeoEntity, FlyingAnimal {
 	}
 
 	// Generates the base texture
-	public ResourceLocation getFemaleTextureLocation() {
-		return MeganeuraModel.FemaleVariant.variantFromOrdinal(getVariant()).resourceLocation;
-	}
-
-	public ResourceLocation getMaleTextureLocation() {
-		return MeganeuraModel.MaleVariant.variantFromOrdinal(getVariant()).resourceLocation;
-	}
-
+	public ResourceLocation getFemaleTextureLocation() {return MeganeuraModel.FemaleVariant.variantFromOrdinal(getVariant()).resourceLocation;}
+	public ResourceLocation getMaleTextureLocation() {return MeganeuraModel.MaleVariant.variantFromOrdinal(getVariant()).resourceLocation;}
 	public static final EntityDataAccessor<Integer> VARIANT = SynchedEntityData.defineId(Meganeura.class, EntityDataSerializers.INT);
-
-	public int getVariant() {
-		return this.entityData.get(VARIANT);
-	}
-
-	public void setVariant(int variant) {
-		this.entityData.set(VARIANT, variant);
-	}
+	public int getVariant() {return this.entityData.get(VARIANT);}
+	public void setVariant(int variant) {this.entityData.set(VARIANT, variant);}
 
 	@Override
 	public void readAdditionalSaveData(CompoundTag tag) {
 		super.readAdditionalSaveData(tag);
-
-		if (tag.contains("Variant")) {
-			setVariant(tag.getInt("Variant"));
-		}
-
-		if (tag.contains("Gender")) {
-			setGender(tag.getInt("Gender"));
-		}
+		if (tag.contains("Variant")) setVariant(tag.getInt("Variant"));
+		if (tag.contains("Gender")) setGender(tag.getInt("Gender"));
 	}
 
 	@Override
@@ -335,9 +270,7 @@ public class Meganeura extends AbstractDino implements GeoEntity, FlyingAnimal {
 	@Override
 	@Nullable
 	public SpawnGroupData finalizeSpawn(ServerLevelAccessor serverLevelAccessor, DifficultyInstance instance, MobSpawnType spawnType, @Nullable SpawnGroupData data, @Nullable CompoundTag tag) {
-		if (data == null) {
-			data = new AgeableMobGroupData(0.2F);
-		}
+		if (data == null) data = new AgeableMobGroupData(0.2F);
 		Random random = new Random();
 
 		setGender(random.nextInt(Gender.values().length));
@@ -351,9 +284,7 @@ public class Meganeura extends AbstractDino implements GeoEntity, FlyingAnimal {
 		return super.finalizeSpawn(serverLevelAccessor, instance, spawnType, data, tag);
 	}
 
-	public boolean canParent() {
-		return !this.isBaby() && this.isInLove();
-	}
+	public boolean canParent() {return !this.isBaby() && this.isInLove();}
 
 	public boolean canMate(Animal animal) {
 		if (animal == this) {
@@ -425,5 +356,4 @@ public class Meganeura extends AbstractDino implements GeoEntity, FlyingAnimal {
 			this.spawnAtLocation(DDDItems.FERTILIZED_MEGANEURA_EGG.get());
 		}
 	}
-
 }

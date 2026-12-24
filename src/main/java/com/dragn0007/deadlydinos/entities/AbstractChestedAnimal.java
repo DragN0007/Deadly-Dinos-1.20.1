@@ -29,32 +29,17 @@ public abstract class AbstractChestedAnimal extends AbstractBaseDino {
       this.entityData.define(DATA_ID_CHEST, false);
    }
 
-   public boolean hasChest() {
-      return this.entityData.get(DATA_ID_CHEST);
-   }
-
-   public void setChest(boolean p_30505_) {
-      this.entityData.set(DATA_ID_CHEST, p_30505_);
-   }
-
-   protected int getInventorySize() {
-      return this.hasChest() ? 17 : super.getInventorySize();
-   }
-
-   public double getPassengersRidingOffset() {
-      return super.getPassengersRidingOffset() - 0.25D;
-   }
+   public boolean hasChest() {return this.entityData.get(DATA_ID_CHEST);}
+   public void setChest(boolean p_30505_) {this.entityData.set(DATA_ID_CHEST, p_30505_);}
+   protected int getInventorySize() {return this.hasChest() ? 17 : super.getInventorySize();}
+   public double getPassengersRidingOffset() {return super.getPassengersRidingOffset() - 0.25D;}
 
    protected void dropEquipment() {
       super.dropEquipment();
       if (this.hasChest()) {
-         if (!this.level().isClientSide) {
-            this.spawnAtLocation(Blocks.CHEST);
-         }
-
+         if (!this.level().isClientSide) this.spawnAtLocation(Blocks.CHEST);
          this.setChest(false);
       }
-
    }
 
    public void addAdditionalSaveData(CompoundTag p_30496_) {
@@ -75,7 +60,6 @@ public abstract class AbstractChestedAnimal extends AbstractBaseDino {
 
          p_30496_.put("Items", listtag);
       }
-
    }
 
    public void readAdditionalSaveData(CompoundTag p_30488_) {
@@ -99,9 +83,7 @@ public abstract class AbstractChestedAnimal extends AbstractBaseDino {
 
    public SlotAccess getSlot(int p_149479_) {
       return p_149479_ == 499 ? new SlotAccess() {
-         public ItemStack get() {
-            return AbstractChestedAnimal.this.hasChest() ? new ItemStack(Items.CHEST) : ItemStack.EMPTY;
-         }
+         public ItemStack get() {return AbstractChestedAnimal.this.hasChest() ? new ItemStack(Items.CHEST) : ItemStack.EMPTY;}
 
          public boolean set(ItemStack p_149485_) {
             if (p_149485_.isEmpty()) {
@@ -116,11 +98,8 @@ public abstract class AbstractChestedAnimal extends AbstractBaseDino {
                   AbstractChestedAnimal.this.setChest(true);
                   AbstractChestedAnimal.this.createInventory();
                }
-
                return true;
-            } else {
-               return false;
-            }
+            } else {return false;}
          }
       } : super.getSlot(p_149479_);
    }
@@ -130,9 +109,7 @@ public abstract class AbstractChestedAnimal extends AbstractBaseDino {
       if (!this.isVehicle() && !flag) {
          ItemStack itemstack = p_30493_.getItemInHand(p_30494_);
          if (!itemstack.isEmpty()) {
-            if (this.isFood(itemstack)) {
-               return this.fedFood(p_30493_, itemstack);
-            }
+            if (this.isFood(itemstack)) return this.fedFood(p_30493_, itemstack);
 
             if (!this.isTamed()) {
                this.makeMad();
@@ -144,20 +121,14 @@ public abstract class AbstractChestedAnimal extends AbstractBaseDino {
                return InteractionResult.sidedSuccess(this.level().isClientSide);
             }
          }
-
-         return super.mobInteract(p_30493_, p_30494_);
-      } else {
-         return super.mobInteract(p_30493_, p_30494_);
       }
+       return super.mobInteract(p_30493_, p_30494_);
    }
 
    private void equipChest(Player p_250937_, ItemStack p_251558_) {
       this.setChest(true);
       this.playChestEquipsSound();
-      if (!p_250937_.getAbilities().instabuild) {
-         p_251558_.shrink(1);
-      }
-
+      if (!p_250937_.getAbilities().instabuild) p_251558_.shrink(1);
       this.createInventory();
    }
 

@@ -36,33 +36,24 @@ public class GryposaurusModel extends DefaultedEntityGeoModel<Gryposaurus> {
         }
 
         if (tail != null) {
-            if (isMoving) {
-                float maxYaw = Mth.clamp(entityData.netHeadYaw(), -25.0f, 25.0f);
-                tail.setRotY(tail.getRotY() - (maxYaw * Mth.DEG_TO_RAD));
-            } else {
-                float maxYaw = Mth.clamp(entityData.netHeadYaw(), -10.0f, 10.0f);
-                tail.setRotY(tail.getRotY() - (maxYaw * Mth.DEG_TO_RAD));
-            }
+            float maxYaw;
+            if (isMoving) maxYaw = Mth.clamp(entityData.netHeadYaw(), -25.0f, 25.0f);
+            else maxYaw = Mth.clamp(entityData.netHeadYaw(), -10.0f, 10.0f);
+            tail.setRotY(tail.getRotY() - (maxYaw * Mth.DEG_TO_RAD));
         }
 
         if (tail2 != null) {
-            if (isMoving) {
-                float maxYaw = Mth.clamp(entityData.netHeadYaw(), -25.0f, 25.0f);
-                tail2.setRotY(tail2.getRotY() - (maxYaw * Mth.DEG_TO_RAD));
-            } else {
-                float maxYaw = Mth.clamp(entityData.netHeadYaw(), -10.0f, 10.0f);
-                tail2.setRotY(tail2.getRotY() - (maxYaw * Mth.DEG_TO_RAD));
-            }
+            float maxYaw;
+            if (isMoving) maxYaw = Mth.clamp(entityData.netHeadYaw(), -25.0f, 25.0f);
+            else maxYaw = Mth.clamp(entityData.netHeadYaw(), -10.0f, 10.0f);
+            tail2.setRotY(tail2.getRotY() - (maxYaw * Mth.DEG_TO_RAD));
         }
 
         if (tail3 != null) {
-            if (isMoving) {
-                float maxYaw = Mth.clamp(entityData.netHeadYaw(), -25.0f, 25.0f);
-                tail3.setRotY(tail3.getRotY() - (maxYaw * Mth.DEG_TO_RAD));
-            } else {
-                float maxYaw = Mth.clamp(entityData.netHeadYaw(), -10.0f, 10.0f);
-                tail3.setRotY(tail3.getRotY() - (maxYaw * Mth.DEG_TO_RAD));
-            }
+            float maxYaw;
+            if (isMoving) maxYaw = Mth.clamp(entityData.netHeadYaw(), -25.0f, 25.0f);
+            else maxYaw = Mth.clamp(entityData.netHeadYaw(), -10.0f, 10.0f);
+            tail3.setRotY(tail3.getRotY() - (maxYaw * Mth.DEG_TO_RAD));
         }
     }
 
@@ -72,14 +63,9 @@ public class GryposaurusModel extends DefaultedEntityGeoModel<Gryposaurus> {
         LILAC(new ResourceLocation(DeadlyDinos.MODID, "textures/entity/gryposaurus/female_lilac.png")),
         MAHOGANY(new ResourceLocation(DeadlyDinos.MODID, "textures/entity/gryposaurus/female_mahogany.png")),
         PURPLE(new ResourceLocation(DeadlyDinos.MODID, "textures/entity/gryposaurus/female_purple.png"));
-
         public final ResourceLocation resourceLocation;
-        FemaleVariant(ResourceLocation resourceLocation) {
-            this.resourceLocation = resourceLocation;
-        }
-
-        public static FemaleVariant variantFromOrdinal(int variant) { return FemaleVariant.values()[variant % FemaleVariant.values().length];
-        }
+        FemaleVariant(ResourceLocation resourceLocation) {this.resourceLocation = resourceLocation;}
+        public static FemaleVariant variantFromOrdinal(int variant) { return FemaleVariant.values()[variant % FemaleVariant.values().length];}
     }
 
     public enum MaleVariant {
@@ -87,38 +73,25 @@ public class GryposaurusModel extends DefaultedEntityGeoModel<Gryposaurus> {
         LILAC(new ResourceLocation(DeadlyDinos.MODID, "textures/entity/gryposaurus/male_lilac.png")),
         MAHOGANY(new ResourceLocation(DeadlyDinos.MODID, "textures/entity/gryposaurus/male_mahogany.png")),
         PURPLE(new ResourceLocation(DeadlyDinos.MODID, "textures/entity/gryposaurus/male_purple.png"));
-
         public final ResourceLocation resourceLocation;
-        MaleVariant(ResourceLocation resourceLocation) {
-            this.resourceLocation = resourceLocation;
-        }
-
-        public static MaleVariant variantFromOrdinal(int variant) { return MaleVariant.values()[variant % MaleVariant.values().length];
-        }
+        MaleVariant(ResourceLocation resourceLocation) {this.resourceLocation = resourceLocation;}
+        public static MaleVariant variantFromOrdinal(int variant) { return MaleVariant.values()[variant % MaleVariant.values().length];}
     }
 
     public static final ResourceLocation MODEL = new ResourceLocation(DeadlyDinos.MODID, "geo/gryposaurus.geo.json");
     public static final ResourceLocation ANIMATION = new ResourceLocation(DeadlyDinos.MODID, "animations/gryposaurus.animation.json");
 
     @Override
-    public ResourceLocation getModelResource(Gryposaurus object) {
-        return MODEL;
-    }
+    public ResourceLocation getModelResource(Gryposaurus object) {return MODEL;}
 
     @Override
     public ResourceLocation getTextureResource(Gryposaurus object) {
-        if (object.isFemale()) {
-            return object.getFemaleTextureLocation();
-        } else if (object.isMale()) {
-            return object.getMaleTextureLocation();
-        } else {
-            return object.getFemaleTextureLocation();
-        }
+        if (object.isFemale()) return object.getFemaleTextureLocation();
+        else if (object.isMale()) return object.getMaleTextureLocation();
+        else return object.getFemaleTextureLocation();
     }
 
     @Override
-    public ResourceLocation getAnimationResource(Gryposaurus animatable) {
-        return ANIMATION;
-    }
+    public ResourceLocation getAnimationResource(Gryposaurus animatable) {return ANIMATION;}
 }
 

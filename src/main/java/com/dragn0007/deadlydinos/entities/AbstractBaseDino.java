@@ -46,9 +46,7 @@ import java.util.function.IntUnaryOperator;
 import java.util.function.Predicate;
 
 public abstract class AbstractBaseDino extends Animal implements ContainerListener, HasCustomInventoryScreen, OwnableEntity, PlayerRideableJumping, Saddleable {
-   private static final Predicate<LivingEntity> PARENT_HORSE_SELECTOR = (p_30636_) -> {
-      return p_30636_ instanceof AbstractBaseDino && ((AbstractBaseDino)p_30636_).isBred();
-   };
+   private static final Predicate<LivingEntity> PARENT_HORSE_SELECTOR = (p_30636_) -> p_30636_ instanceof AbstractBaseDino && ((AbstractBaseDino)p_30636_).isBred();
    private static final TargetingConditions MOMMY_TARGETING = TargetingConditions.forNonCombat().range(16.0D).ignoreLineOfSight().selector(PARENT_HORSE_SELECTOR);
    private static final Ingredient FOOD_ITEMS = Ingredient.of(Items.WHEAT, Items.SUGAR, Blocks.HAY_BLOCK.asItem(), Items.APPLE, Items.GOLDEN_CARROT, Items.GOLDEN_APPLE, Items.ENCHANTED_GOLDEN_APPLE);
    private static final EntityDataAccessor<Byte> DATA_ID_FLAGS = SynchedEntityData.defineId(AbstractBaseDino.class, EntityDataSerializers.BYTE);
@@ -90,9 +88,7 @@ public abstract class AbstractBaseDino extends Animal implements ContainerListen
       this.entityData.define(DATA_ID_FLAGS, (byte)0);
    }
 
-   protected boolean getFlag(int p_30648_) {
-      return (this.entityData.get(DATA_ID_FLAGS) & p_30648_) != 0;
-   }
+   protected boolean getFlag(int p_30648_) {return (this.entityData.get(DATA_ID_FLAGS) & p_30648_) != 0;}
 
    protected void setFlag(int p_30598_, boolean p_30599_) {
       byte b0 = this.entityData.get(DATA_ID_FLAGS);
@@ -101,96 +97,45 @@ public abstract class AbstractBaseDino extends Animal implements ContainerListen
       } else {
          this.entityData.set(DATA_ID_FLAGS, (byte)(b0 & ~p_30598_));
       }
-
    }
 
-   public boolean isTamed() {
-      return this.getFlag(2);
-   }
+   public boolean isTamed() {return this.getFlag(2);}
 
    @Nullable
-   public UUID getOwnerUUID() {
-      return this.owner;
-   }
-
-   public void setOwnerUUID(@Nullable UUID p_30587_) {
-      this.owner = p_30587_;
-   }
-
-   public boolean isJumping() {
-      return this.isJumping;
-   }
-
-   public void setTamed(boolean p_30652_) {
-      this.setFlag(2, p_30652_);
-   }
-
-   public void setIsJumping(boolean p_30656_) {
-      this.isJumping = p_30656_;
-   }
+   public UUID getOwnerUUID() {return this.owner;}
+   public void setOwnerUUID(@Nullable UUID p_30587_) {this.owner = p_30587_;}
+   public boolean isJumping() {return this.isJumping;}
+   public void setTamed(boolean p_30652_) {this.setFlag(2, p_30652_);}
+   public void setIsJumping(boolean p_30656_) {this.isJumping = p_30656_;}
 
    protected void onLeashDistance(float p_30660_) {
-      if (p_30660_ > 6.0F && this.isEating()) {
-         this.setEating(false);
-      }
-
+      if (p_30660_ > 6.0F && this.isEating()) this.setEating(false);
    }
 
-   public boolean isEating() {
-      return this.getFlag(16);
-   }
-
-   public boolean isStanding() {
-      return this.getFlag(32);
-   }
-
-   public boolean isBred() {
-      return this.getFlag(8);
-   }
-
-   public void setBred(boolean p_30658_) {
-      this.setFlag(8, p_30658_);
-   }
-
-   public boolean isSaddleable() {
-      return this.isAlive() && !this.isBaby() && this.isTamed();
-   }
-
-   public void equipSaddle(@Nullable SoundSource p_30546_) {
-      this.inventory.setItem(0, new ItemStack(Items.SADDLE));
-   }
+   public boolean isEating() {return this.getFlag(16);}
+   public boolean isStanding() {return this.getFlag(32);}
+   public boolean isBred() {return this.getFlag(8);}
+   public void setBred(boolean p_30658_) {this.setFlag(8, p_30658_);}
+   public boolean isSaddleable() {return this.isAlive() && !this.isBaby() && this.isTamed();}
+   public void equipSaddle(@Nullable SoundSource p_30546_) {this.inventory.setItem(0, new ItemStack(Items.SADDLE));}
 
    public void equipArmor(Player p_251330_, ItemStack p_248855_) {
       if (this.isArmor(p_248855_)) {
          this.inventory.setItem(1, p_248855_.copyWithCount(1));
-         if (!p_251330_.getAbilities().instabuild) {
-            p_248855_.shrink(1);
-         }
+         if (!p_251330_.getAbilities().instabuild) p_248855_.shrink(1);
       }
-
    }
 
-   public boolean isSaddled() {
-      return this.getFlag(4);
-   }
-
-   public int getTemper() {
-      return this.temper;
-   }
-
-   public void setTemper(int p_30650_) {
-      this.temper = p_30650_;
-   }
-
+   public boolean isSaddled() {return this.getFlag(4);}
+   public int getTemper() {return this.temper;}
+   public void setTemper(int p_30650_) {this.temper = p_30650_;}
    public int modifyTemper(int p_30654_) {
       int i = Mth.clamp(this.getTemper() + p_30654_, 0, this.getMaxTemper());
       this.setTemper(i);
       return i;
    }
 
-   public boolean isPushable() {
-      return !this.isVehicle();
-   }
+   public boolean isPushable() {return !this.isVehicle();}
 
    private void eating() {
       this.openMouth();
@@ -204,33 +149,23 @@ public abstract class AbstractBaseDino extends Animal implements ContainerListen
    }
 
    public boolean causeFallDamage(float p_149499_, float p_149500_, DamageSource p_149501_) {
-      if (p_149499_ > 1.0F) {
-         this.playSound(SoundEvents.HORSE_LAND, 0.4F, 1.0F);
-      }
-
+      if (p_149499_ > 1.0F) this.playSound(SoundEvents.HORSE_LAND, 0.4F, 1.0F);
       int i = this.calculateFallDamage(p_149499_, p_149500_);
       if (i <= 0) {
          return false;
       } else {
          this.hurt(p_149501_, (float)i);
          if (this.isVehicle()) {
-            for(Entity entity : this.getIndirectPassengers()) {
-               entity.hurt(p_149501_, (float)i);
-            }
+            for(Entity entity : this.getIndirectPassengers()) entity.hurt(p_149501_, (float)i);
          }
-
          this.playBlockFallSound();
          return true;
       }
    }
 
-   protected int calculateFallDamage(float p_30606_, float p_30607_) {
-      return Mth.ceil((p_30606_ * 0.5F - 3.0F) * p_30607_);
-   }
+   protected int calculateFallDamage(float p_30606_, float p_30607_) {return Mth.ceil((p_30606_ * 0.5F - 3.0F) * p_30607_);}
 
-   protected int getInventorySize() {
-      return 2;
-   }
+   protected int getInventorySize() {return 2;}
 
    protected void createInventory() {
       SimpleContainer simplecontainer = this.inventory;
@@ -267,9 +202,7 @@ public abstract class AbstractBaseDino extends Animal implements ContainerListen
 
    }
 
-   public double getCustomJump() {
-      return this.getAttributeValue(Attributes.JUMP_STRENGTH);
-   }
+   public double getCustomJump() {return this.getAttributeValue(Attributes.JUMP_STRENGTH);}
 
    public boolean hurt(DamageSource p_252258_, float p_250984_) {
       boolean flag = super.hurt(p_252258_, p_250984_);
@@ -277,14 +210,10 @@ public abstract class AbstractBaseDino extends Animal implements ContainerListen
    }
 
    @Nullable
-   protected SoundEvent getEatingSound() {
-      return null;
-   }
+   protected SoundEvent getEatingSound() {return null;}
 
    @Nullable
-   protected SoundEvent getAngrySound() {
-      return null;
-   }
+   protected SoundEvent getAngrySound() {return null;}
 
    protected void playStepSound(BlockPos p_30584_, BlockState p_30585_) {
       if (!p_30585_.liquid()) {
@@ -318,24 +247,13 @@ public abstract class AbstractBaseDino extends Animal implements ContainerListen
       this.playSound(SoundEvents.HORSE_GALLOP, p_30560_.getVolume() * 0.15F, p_30560_.getPitch());
    }
 
-   public int getMaxTemper() {
-      return 100;
-   }
-
-   protected float getSoundVolume() {
-      return 0.8F;
-   }
-
-   public int getAmbientSoundInterval() {
-      return 400;
-   }
+   public int getMaxTemper() {return 100;}
+   protected float getSoundVolume() {return 0.8F;}
+   public int getAmbientSoundInterval() {return 400;}
 
    public InteractionResult fedFood(Player p_30581_, ItemStack p_30582_) {
       boolean flag = this.handleEating(p_30581_, p_30582_);
-      if (!p_30581_.getAbilities().instabuild) {
-         p_30582_.shrink(1);
-      }
-
+      if (!p_30581_.getAbilities().instabuild) p_30582_.shrink(1);
       if (this.level().isClientSide) {
          return InteractionResult.CONSUME;
       } else {
@@ -391,7 +309,6 @@ public abstract class AbstractBaseDino extends Animal implements ContainerListen
          if (!this.level().isClientSide) {
             this.ageUp(i);
          }
-
          flag = true;
       }
 
@@ -418,16 +335,13 @@ public abstract class AbstractBaseDino extends Animal implements ContainerListen
          p_30634_.setXRot(this.getXRot());
          p_30634_.startRiding(this);
       }
-
    }
 
    public boolean isImmobile() {
       return super.isImmobile() && this.isVehicle() && this.isSaddled() || this.isEating() || this.isStanding();
    }
 
-   public boolean isFood(ItemStack p_30644_) {
-      return FOOD_ITEMS.test(p_30644_);
-   }
+   public boolean isFood(ItemStack p_30644_) {return FOOD_ITEMS.test(p_30644_);}
 
    protected void dropEquipment() {
       super.dropEquipment();
@@ -438,17 +352,13 @@ public abstract class AbstractBaseDino extends Animal implements ContainerListen
                this.spawnAtLocation(itemstack);
             }
          }
-
       }
    }
 
    public void aiStep() {
       super.aiStep();
       if (!this.level().isClientSide && this.isAlive()) {
-         if (this.random.nextInt(900) == 0 && this.deathTime == 0) {
-            this.heal(1.0F);
-         }
-
+         if (this.random.nextInt(900) == 0 && this.deathTime == 0) this.heal(1.0F);
          this.followMommy();
       }
    }
@@ -456,20 +366,14 @@ public abstract class AbstractBaseDino extends Animal implements ContainerListen
    protected void followMommy() {
       if (this.isBred() && this.isBaby() && !this.isEating()) {
          LivingEntity livingentity = this.level().getNearestEntity(AbstractBaseDino.class, MOMMY_TARGETING, this, this.getX(), this.getY(), this.getZ(), this.getBoundingBox().inflate(16.0D));
-         if (livingentity != null && this.distanceToSqr(livingentity) > 4.0D) {
-            this.navigation.createPath(livingentity, 0);
-         }
-      }
-
+         if (livingentity != null && this.distanceToSqr(livingentity) > 4.0D) this.navigation.createPath(livingentity, 0);}
    }
 
    public void tick() {
       super.tick();
       if (this.sprintCounter > 0) {
          ++this.sprintCounter;
-         if (this.sprintCounter > 300) {
-            this.sprintCounter = 0;
-         }
+         if (this.sprintCounter > 300) this.sprintCounter = 0;
       }
    }
 
@@ -477,7 +381,6 @@ public abstract class AbstractBaseDino extends Animal implements ContainerListen
       if (!this.isVehicle() && !this.isBaby()) {
          if (this.isTamed() && p_252289_.isSecondaryUseActive()) {
             this.openCustomInventoryScreen(p_252289_);
-            return InteractionResult.sidedSuccess(this.level().isClientSide);
          } else {
             ItemStack itemstack = p_252289_.getItemInHand(p_248927_);
             if (!itemstack.isEmpty()) {
@@ -491,56 +394,36 @@ public abstract class AbstractBaseDino extends Animal implements ContainerListen
                   return InteractionResult.sidedSuccess(this.level().isClientSide);
                }
             }
-
             this.doPlayerRide(p_252289_);
-            return InteractionResult.sidedSuccess(this.level().isClientSide);
          }
+          return InteractionResult.sidedSuccess(this.level().isClientSide);
       } else {
          return super.mobInteract(p_252289_, p_248927_);
       }
    }
 
    private void openMouth() {
-      if (!this.level().isClientSide) {
-         this.setFlag(64, true);
-      }
-
+      if (!this.level().isClientSide) this.setFlag(64, true);
    }
 
-   public void setEating(boolean p_30662_) {
-      this.setFlag(16, p_30662_);
-   }
+   public void setEating(boolean p_30662_) {this.setFlag(16, p_30662_);}
 
    public void setStanding(boolean p_30666_) {
-      if (p_30666_) {
-         this.setEating(false);
-      }
-
+      if (p_30666_) this.setEating(false);
       this.setFlag(32, p_30666_);
-   }
-
-   @Nullable
-   public SoundEvent getAmbientStandSound() {
-      return this.getAmbientSound();
    }
 
    public void makeMad() {
       if (!this.isStanding()) {
          SoundEvent soundevent = this.getAngrySound();
-         if (soundevent != null) {
-            this.playSound(soundevent, this.getSoundVolume(), this.getVoicePitch());
-         }
+         if (soundevent != null) this.playSound(soundevent, this.getSoundVolume(), this.getVoicePitch());
       }
-
    }
 
    public boolean tameWithName(Player p_30638_) {
       this.setOwnerUUID(p_30638_.getUUID());
       this.setTamed(true);
-      if (p_30638_ instanceof ServerPlayer) {
-         CriteriaTriggers.TAME_ANIMAL.trigger((ServerPlayer)p_30638_, this);
-      }
-
+      if (p_30638_ instanceof ServerPlayer) CriteriaTriggers.TAME_ANIMAL.trigger((ServerPlayer)p_30638_, this);
       this.level().broadcastEntityEvent(this, (byte)7);
       return true;
    }
@@ -551,20 +434,16 @@ public abstract class AbstractBaseDino extends Animal implements ContainerListen
       this.setRot(vec2.y, vec2.x);
       this.yRotO = this.yBodyRot = this.yHeadRot = this.getYRot();
       if (this.isControlledByLocalInstance()) {
-         if (p_275693_.z <= 0.0D) {
-            this.gallopSoundCounter = 0;
-         }
+         if (p_275693_.z <= 0.0D) this.gallopSoundCounter = 0;
 
          if (this.onGround()) {
             this.setIsJumping(false);
             if (this.playerJumpPendingScale > 0.0F && !this.isJumping()) {
                this.executeRidersJump(this.playerJumpPendingScale, p_275693_);
             }
-
             this.playerJumpPendingScale = 0.0F;
          }
       }
-
    }
 
    protected Vec2 getRiddenRotation(LivingEntity p_275502_) {
@@ -580,14 +459,11 @@ public abstract class AbstractBaseDino extends Animal implements ContainerListen
          if (f1 <= 0.0F) {
             f1 *= 0.25F;
          }
-
-         return new Vec3((double)f, 0.0D, (double)f1);
+         return new Vec3(f, 0.0D, f1);
       }
    }
 
-   protected float getRiddenSpeed(Player p_278336_) {
-      return (float)this.getAttributeValue(Attributes.MOVEMENT_SPEED);
-   }
+   protected float getRiddenSpeed(Player p_278336_) {return (float)this.getAttributeValue(Attributes.MOVEMENT_SPEED);}
 
    protected void executeRidersJump(float p_248808_, Vec3 p_275435_) {
       double d0 = this.getCustomJump() * (double)p_248808_ * (double)this.getBlockJumpFactor();
@@ -596,18 +472,15 @@ public abstract class AbstractBaseDino extends Animal implements ContainerListen
       this.setDeltaMovement(vec3.x, d1, vec3.z);
       this.setIsJumping(true);
       this.hasImpulse = true;
-               net.minecraftforge.common.ForgeHooks.onLivingJump(this);
+      net.minecraftforge.common.ForgeHooks.onLivingJump(this);
       if (p_275435_.z > 0.0D) {
          float f = Mth.sin(this.getYRot() * ((float)Math.PI / 180F));
          float f1 = Mth.cos(this.getYRot() * ((float)Math.PI / 180F));
          this.setDeltaMovement(this.getDeltaMovement().add((double)(-0.4F * f * p_248808_), 0.0D, (double)(0.4F * f1 * p_248808_)));
       }
-
    }
 
-   protected void playJumpSound() {
-      this.playSound(SoundEvents.HORSE_JUMP, 0.4F, 1.0F);
-   }
+   protected void playJumpSound() {this.playSound(SoundEvents.HORSE_JUMP, 0.4F, 1.0F);}
 
    public void addAdditionalSaveData(CompoundTag p_30589_) {
       super.addAdditionalSaveData(p_30589_);
@@ -639,9 +512,7 @@ public abstract class AbstractBaseDino extends Animal implements ContainerListen
          uuid = OldUsersConverter.convertMobOwnerIfNecessary(this.getServer(), s);
       }
 
-      if (uuid != null) {
-         this.setOwnerUUID(uuid);
-      }
+      if (uuid != null) this.setOwnerUUID(uuid);
 
       if (p_30565_.contains("SaddleItem", 10)) {
          ItemStack itemstack = ItemStack.of(p_30565_.getCompound("SaddleItem"));
@@ -653,9 +524,7 @@ public abstract class AbstractBaseDino extends Animal implements ContainerListen
       this.updateContainerEquipment();
    }
 
-   public boolean canMate(Animal p_30553_) {
-      return false;
-   }
+   public boolean canMate(Animal p_30553_) {return false;}
 
    protected boolean canParent() {
       return !this.isVehicle() && !this.isPassenger() && this.isTamed() && !this.isBaby() && this.getHealth() >= this.getMaxHealth() && this.isInLove();
@@ -679,21 +548,17 @@ public abstract class AbstractBaseDino extends Animal implements ContainerListen
          } else {
             this.playerJumpPendingScale = 0.4F + 0.4F * (float)p_30591_ / 90.0F;
          }
-
       }
    }
 
-   public boolean canJump() {
-      return this.isSaddled();
-   }
+   public boolean canJump() {return this.isSaddled();}
 
    public void handleStartJump(int p_30574_) {
       this.allowStandSliding = true;
       this.playJumpSound();
    }
 
-   public void handleStopJump() {
-   }
+   public void handleStopJump() {}
 
    protected void spawnTamingParticles(boolean p_30670_) {
       ParticleOptions particleoptions = p_30670_ ? ParticleTypes.HEART : ParticleTypes.SMOKE;
@@ -715,7 +580,6 @@ public abstract class AbstractBaseDino extends Animal implements ContainerListen
       } else {
          super.handleEntityEvent(p_30541_);
       }
-
    }
 
    protected static float generateMaxHealth(IntUnaryOperator p_272695_) {
@@ -730,32 +594,15 @@ public abstract class AbstractBaseDino extends Animal implements ContainerListen
       return ((double)0.45F + p_273691_.getAsDouble() * 0.3D + p_273691_.getAsDouble() * 0.3D + p_273691_.getAsDouble() * 0.3D) * 0.25D;
    }
 
-   public boolean onClimbable() {
-      return false;
-   }
-
-   protected float getStandingEyeHeight(Pose p_30578_, EntityDimensions p_30579_) {
-      return p_30579_.height * 0.95F;
-   }
-
-   public boolean canWearArmor() {
-      return false;
-   }
-
-   public boolean isWearingArmor() {
-      return !this.getItemBySlot(EquipmentSlot.CHEST).isEmpty();
-   }
-
-   public boolean isArmor(ItemStack p_30645_) {
-      return false;
-   }
+   public boolean onClimbable() {return false;}
+   protected float getStandingEyeHeight(Pose p_30578_, EntityDimensions p_30579_) {return p_30579_.height * 0.95F;}
+   public boolean canWearArmor() {return false;}
+   public boolean isWearingArmor() {return !this.getItemBySlot(EquipmentSlot.CHEST).isEmpty();}
+   public boolean isArmor(ItemStack p_30645_) {return false;}
 
    private SlotAccess createEquipmentSlotAccess(final int p_149503_, final Predicate<ItemStack> p_149504_) {
       return new SlotAccess() {
-         public ItemStack get() {
-            return AbstractBaseDino.this.inventory.getItem(p_149503_);
-         }
-
+         public ItemStack get() {return AbstractBaseDino.this.inventory.getItem(p_149503_);}
          public boolean set(ItemStack p_149528_) {
             if (!p_149504_.test(p_149528_)) {
                return false;
@@ -772,19 +619,12 @@ public abstract class AbstractBaseDino extends Animal implements ContainerListen
       int i = p_149514_ - 400;
       if (i >= 0 && i < 2 && i < this.inventory.getContainerSize()) {
          if (i == 0) {
-            return this.createEquipmentSlotAccess(i, (p_149518_) -> {
-               return p_149518_.isEmpty() || p_149518_.is(Items.SADDLE);
-            });
+            return this.createEquipmentSlotAccess(i, (p_149518_) -> p_149518_.isEmpty() || p_149518_.is(Items.SADDLE));
          }
 
          if (i == 1) {
-            if (!this.canWearArmor()) {
-               return SlotAccess.NULL;
-            }
-
-            return this.createEquipmentSlotAccess(i, (p_149516_) -> {
-               return p_149516_.isEmpty() || this.isArmor(p_149516_);
-            });
+            if (!this.canWearArmor()) return SlotAccess.NULL;
+            return this.createEquipmentSlotAccess(i, (p_149516_) -> p_149516_.isEmpty() || this.isArmor(p_149516_));
          }
       }
 
@@ -804,7 +644,6 @@ public abstract class AbstractBaseDino extends Animal implements ContainerListen
                return (Player)entity;
             }
          }
-
          return null;
       }
    }
@@ -822,9 +661,7 @@ public abstract class AbstractBaseDino extends Animal implements ContainerListen
 
          while(true) {
             double d4 = this.level().getBlockFloorHeight(blockpos$mutableblockpos);
-            if ((double)blockpos$mutableblockpos.getY() + d4 > d3) {
-               break;
-            }
+            if ((double)blockpos$mutableblockpos.getY() + d4 > d3) break;
 
             if (DismountHelper.isBlockFloorValid(d4)) {
                AABB aabb = p_30563_.getLocalBoundsForPose(pose);
@@ -836,9 +673,7 @@ public abstract class AbstractBaseDino extends Animal implements ContainerListen
             }
 
             blockpos$mutableblockpos.move(Direction.UP);
-            if (!((double)blockpos$mutableblockpos.getY() < d3)) {
-               break;
-            }
+            if (!((double)blockpos$mutableblockpos.getY() < d3)) break;
          }
       }
 
@@ -859,9 +694,7 @@ public abstract class AbstractBaseDino extends Animal implements ContainerListen
 
    @Nullable
    public SpawnGroupData finalizeSpawn(ServerLevelAccessor p_30555_, DifficultyInstance p_30556_, MobSpawnType p_30557_, @Nullable SpawnGroupData p_30558_, @Nullable CompoundTag p_30559_) {
-      if (p_30558_ == null) {
-         p_30558_ = new AgeableMob.AgeableMobGroupData(0.2F);
-      }
+      if (p_30558_ == null) p_30558_ = new AgeableMobGroupData(0.2F);
 
       return super.finalizeSpawn(p_30555_, p_30556_, p_30557_, p_30558_, p_30559_);
    }
@@ -885,7 +718,5 @@ public abstract class AbstractBaseDino extends Animal implements ContainerListen
       }
    }
 
-   public boolean hasInventoryChanged(Container p_149512_) {
-      return this.inventory != p_149512_;
-   }
+   public boolean hasInventoryChanged(Container p_149512_) {return this.inventory != p_149512_;}
 }

@@ -8,23 +8,14 @@ import software.bernie.geckolib.cache.object.BakedGeoModel;
 import software.bernie.geckolib.renderer.GeoEntityRenderer;
 
 public class LibanoculexRender extends GeoEntityRenderer<Libanoculex> {
-
-    public LibanoculexRender(EntityRendererProvider.Context renderManager) {
-        super(renderManager, new LibanoculexModel());
-    }
+    public LibanoculexRender(EntityRendererProvider.Context renderManager) {super(renderManager, new LibanoculexModel());}
 
     @Override
     public void preRender(PoseStack poseStack, Libanoculex entity, BakedGeoModel model, MultiBufferSource bufferSource, VertexConsumer buffer, boolean isReRender, float partialTick, int packedLight, int packedOverlay, float red, float green, float blue, float alpha) {
-
-        if(entity.isBaby()) {
-            poseStack.scale(0.3F, 0.3F, 0.3F);
-        } else {
-            poseStack.scale(1.0F, 1.0F, 1.0F);
-        }
-
+        if(entity.isBaby()) poseStack.scale(0.3F, 0.3F, 0.3F);
+        else poseStack.scale(1.0F, 1.0F, 1.0F);
         super.preRender(poseStack, animatable, model, bufferSource, buffer, isReRender, partialTick, packedLight, packedOverlay, red, green, blue, alpha);
     }
-
 }
 
 

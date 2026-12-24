@@ -103,21 +103,15 @@ public class BacterialAntibioticItem extends Item {
                 serverplayer.awardStat(Stats.ITEM_USED.get(this));
             }
 
-            if (entity instanceof Player && !((Player) entity).getAbilities().instabuild) {
-                itemStack.shrink(1);
-            }
+            if (entity instanceof Player && !((Player) entity).getAbilities().instabuild) itemStack.shrink(1);
         }
 
         return super.finishUsingItem(itemStack, level, entity);
     }
 
-    public int getUseDuration(ItemStack p_42933_) {
-        return 32;
-    }
+    public int getUseDuration(ItemStack p_42933_) {return 32;}
 
-    public UseAnim getUseAnimation(ItemStack p_42931_) {
-        return UseAnim.BOW;
-    }
+    public UseAnim getUseAnimation(ItemStack p_42931_) {return UseAnim.BOW;}
 
     public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
         ItemUtils.startUsingInstantly(level, player, hand);

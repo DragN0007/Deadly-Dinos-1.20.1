@@ -72,9 +72,7 @@ public class Spinosaurus extends AbstractDino implements GeoEntity {
 		this.navigation = new AmphibiousPathNavigation(this, this.level());
 	}
 
-	public boolean canBreatheUnderwater() {
-		return false;
-	}
+	public boolean canBreatheUnderwater() {return false;}
 
 	public static AttributeSupplier.Builder createAttributes() {
 		return Mob.createMobAttributes()
@@ -88,9 +86,7 @@ public class Spinosaurus extends AbstractDino implements GeoEntity {
 	}
 
 	public static final Ingredient FOOD_ITEMS = Ingredient.of(DDDTags.Items.CARNIVORE_EATS);
-	public boolean isFood(ItemStack itemStack) {
-		return FOOD_ITEMS.test(itemStack);
-	}
+	public boolean isFood(ItemStack itemStack) {return FOOD_ITEMS.test(itemStack);}
 
 	public void registerGoals() {
 		this.goalSelector.addGoal(4, new FollowParentGoal(this, 1.1D));
@@ -130,27 +126,15 @@ public class Spinosaurus extends AbstractDino implements GeoEntity {
 				entity -> entity.getType().is(DDDTags.Entity_Types.HERBIVORES) && !this.isBaby()));
 	}
 
-	protected PathNavigation createNavigation(Level p_28362_) {
-		return new WaterBoundPathNavigation(this, p_28362_);
-	}
-
-	public int getMaxAirSupply() {
-		return 4800;
-	}
-
-	protected int increaseAirSupply(int p_28389_) {
-		return this.getMaxAirSupply();
-	}
+	protected PathNavigation createNavigation(Level p_28362_) {return new WaterBoundPathNavigation(this, p_28362_);}
+	public int getMaxAirSupply() {return 4800;}
+	protected int increaseAirSupply(int p_28389_) {return this.getMaxAirSupply();}
 
 	@Override
-	public boolean isPushedByFluid() {
-		return false;
-	}
+	public boolean isPushedByFluid() {return false;}
 
 	@Override
-	public boolean isSensitiveToWater() {
-		return false;
-	}
+	public boolean isSensitiveToWater() {return false;}
 
 	public boolean doHurtTarget(Entity entity) {
 		Random random = new Random();
@@ -204,7 +188,6 @@ public class Spinosaurus extends AbstractDino implements GeoEntity {
 
 	public void tick() {
 		super.tick();
-
 		if (eggsLaid >= DeadlyDinosCommonConfig.DINO_EGG_LAY_AMOUNT.get() && eggLayCooldown >= 100) {
 			eggsLaid = 0;
 			eggLayCooldown = 0;
@@ -224,8 +207,6 @@ public class Spinosaurus extends AbstractDino implements GeoEntity {
 	@Override
 	public void aiStep() {
 		super.aiStep();
-
-
 		if (DeadlyDinosCommonConfig.ALLOW_EGG_LAY.get()) {
 			if (!this.level().isClientSide && this.isAlive() && !this.isBaby() && --this.eggTime <= 0 && (!DeadlyDinosCommonConfig.GENDERS_AFFECT_BIPRODUCTS.get() || (DeadlyDinosCommonConfig.GENDERS_AFFECT_BIPRODUCTS.get() && this.isFemale()))) {
 				this.spawnAtLocation(DDDItems.SPINOSAURUS_EGG.get());
@@ -245,22 +226,16 @@ public class Spinosaurus extends AbstractDino implements GeoEntity {
 				}
 			}
 		}
-
 	}
 
 	public boolean hurt(DamageSource source, float v) {
 		super.hurt(source, v);
 		Entity entity = source.getDirectEntity();
-		if (entity instanceof AbstractArrow || source.is(DamageTypes.CACTUS)) {
-			return false;
-		}
-		return true;
-	}
+        return !(entity instanceof AbstractArrow) && !source.is(DamageTypes.CACTUS);
+    }
 
 	@Override
-	public float getStepHeight() {
-		return 1.6F;
-	}
+	public float getStepHeight() {return 1.6F;}
 
 	public final AnimatableInstanceCache geoCache = GeckoLibUtil.createInstanceCache(this);
 
@@ -276,10 +251,10 @@ public class Spinosaurus extends AbstractDino implements GeoEntity {
 		if (isMoving) {
 			if (!this.isInWater()) {
 				if ((currentSpeed > speedThreshold)) {
-					controller.setAnimation(RawAnimation.begin().then("sprint", Animation.LoopType.LOOP));
+					controller.setAnimation(DDDAnimations.SPRINT);
 					controller.setAnimationSpeed(1.2);
 				} else {
-					controller.setAnimation(RawAnimation.begin().then("walk", Animation.LoopType.LOOP));
+					controller.setAnimation(DDDAnimations.WALK);
 					controller.setAnimationSpeed(1.1);
 				}
 			} else {
@@ -287,13 +262,13 @@ public class Spinosaurus extends AbstractDino implements GeoEntity {
 					controller.setAnimation(RawAnimation.begin().then("sprint_swim", Animation.LoopType.LOOP));
 					controller.setAnimationSpeed(1.2);
 				} else {
-					controller.setAnimation(RawAnimation.begin().then("swim", Animation.LoopType.LOOP));
+					controller.setAnimation(DDDAnimations.SWIM);
 					controller.setAnimationSpeed(1.1);
 				}
 			}
 		} else {
 			if (!this.isInWater()) {
-				controller.setAnimation(RawAnimation.begin().then("idle", Animation.LoopType.LOOP));
+				controller.setAnimation(DDDAnimations.IDLE);
 				controller.setAnimationSpeed(0.8);
 			} else {
 				controller.setAnimation(RawAnimation.begin().then("swim_idle", Animation.LoopType.LOOP));
@@ -305,14 +280,11 @@ public class Spinosaurus extends AbstractDino implements GeoEntity {
 	}
 
 	public <T extends GeoAnimatable> PlayState eatingPredicate(software.bernie.geckolib.core.animation.AnimationState<T> tAnimationState) {
-
 		AnimationController<T> controller = tAnimationState.getController();
-
 		if (this.isEating()) {
 			controller.setAnimation(RawAnimation.begin().then("attack", Animation.LoopType.PLAY_ONCE));
 			controller.setAnimationSpeed(0.8);
 		}
-
 		return PlayState.CONTINUE;
 	}
 
@@ -324,9 +296,7 @@ public class Spinosaurus extends AbstractDino implements GeoEntity {
 	}
 
 	@Override
-	public AnimatableInstanceCache getAnimatableInstanceCache() {
-		return this.geoCache;
-	}
+	public AnimatableInstanceCache getAnimatableInstanceCache() {return this.geoCache;}
 
 	public SoundEvent getAmbientSound() {
 		super.getAmbientSound();
@@ -348,39 +318,18 @@ public class Spinosaurus extends AbstractDino implements GeoEntity {
 	}
 
 	// Generates the base texture
-	public ResourceLocation getFemaleTextureLocation() {
-		return SpinosaurusModel.FemaleVariant.variantFromOrdinal(getVariant()).resourceLocation;
-	}
-
-	public ResourceLocation getMaleTextureLocation() {
-		return SpinosaurusModel.MaleVariant.variantFromOrdinal(getVariant()).resourceLocation;
-	}
-
+	public ResourceLocation getFemaleTextureLocation() {return SpinosaurusModel.FemaleVariant.variantFromOrdinal(getVariant()).resourceLocation;}
+	public ResourceLocation getMaleTextureLocation() {return SpinosaurusModel.MaleVariant.variantFromOrdinal(getVariant()).resourceLocation;}
 	public static final EntityDataAccessor<Integer> VARIANT = SynchedEntityData.defineId(Spinosaurus.class, EntityDataSerializers.INT);
-
-	public int getVariant() {
-		return this.entityData.get(VARIANT);
-	}
-
-	public void setVariant(int variant) {
-		this.entityData.set(VARIANT, variant);
-	}
+	public int getVariant() {return this.entityData.get(VARIANT);}
+	public void setVariant(int variant) {this.entityData.set(VARIANT, variant);}
 
 	@Override
 	public void readAdditionalSaveData(CompoundTag tag) {
 		super.readAdditionalSaveData(tag);
-
-		if (tag.contains("Variant")) {
-			setVariant(tag.getInt("Variant"));
-		}
-
-		if (tag.contains("Gender")) {
-			setGender(tag.getInt("Gender"));
-		}
-
-		if (tag.contains("EggLayTime")) {
-			this.eggTime = tag.getInt("EggLayTime");
-		}
+		if (tag.contains("Variant")) setVariant(tag.getInt("Variant"));
+		if (tag.contains("Gender")) setGender(tag.getInt("Gender"));
+		if (tag.contains("EggLayTime")) this.eggTime = tag.getInt("EggLayTime");
 	}
 
 	@Override
@@ -394,11 +343,8 @@ public class Spinosaurus extends AbstractDino implements GeoEntity {
 	@Override
 	@Nullable
 	public SpawnGroupData finalizeSpawn(ServerLevelAccessor serverLevelAccessor, DifficultyInstance instance, MobSpawnType spawnType, @Nullable SpawnGroupData data, @Nullable CompoundTag tag) {
-		if (data == null) {
-			data = new AgeableMobGroupData(0.2F);
-		}
+		if (data == null) data = new AgeableMobGroupData(0.2F);
 		Random random = new Random();
-
 		setGender(random.nextInt(Gender.values().length));
 
 		if (this.isFemale()) {
@@ -517,9 +463,7 @@ public class Spinosaurus extends AbstractDino implements GeoEntity {
 					this.fish.yBodyRot = this.fish.getYRot();
 				}
 
-			} else {
-				this.fish.setSpeed(0.0F);
-			}
+			} else this.fish.setSpeed(0.0F);
 		}
 	}
 
@@ -528,15 +472,11 @@ public class Spinosaurus extends AbstractDino implements GeoEntity {
 		if (this.isControlledByLocalInstance() && this.isInWater()) {
 			this.moveRelative(this.getSpeed(), travelVector);
 			this.move(MoverType.SELF, this.getDeltaMovement());
-
 			this.setDeltaMovement(this.getDeltaMovement().scale(0.8D));
 
 			if (this.getTarget() == null) {
 				this.setDeltaMovement(this.getDeltaMovement().add(0.0D, -0.005D, 0.0D));
 			}
-		} else {
-			super.travel(travelVector);
-		}
+		} else super.travel(travelVector);
 	}
-
 }

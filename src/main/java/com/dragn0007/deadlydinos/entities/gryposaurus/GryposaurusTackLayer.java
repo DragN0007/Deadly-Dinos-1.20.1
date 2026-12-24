@@ -21,26 +21,18 @@ public class GryposaurusTackLayer extends GeoRenderLayer<Gryposaurus> {
 
     @Override
     public void render(PoseStack poseStack, Gryposaurus animatable, BakedGeoModel bakedModel, RenderType renderType, MultiBufferSource bufferSource, VertexConsumer buffer, float partialTick, int packedLight, int packedOverlay) {
-
         ResourceLocation resourceLocation = null;
 
         if (animatable.isSaddled() || animatable.hasChest()) {
             resourceLocation = new ResourceLocation(DeadlyDinos.MODID, "textures/entity/gryposaurus/tack/saddle.png");
-        } else {
-            return;
-        }
+        } else return;
 
         RenderType renderType1 = RenderType.entityCutout(resourceLocation);
-        poseStack.pushPose();
-        poseStack.scale(1.0f, 1.0f, 1.0f);
-        poseStack.translate(0.0d, 0.0d, 0.0d);
-        poseStack.popPose();
-        getRenderer().reRender(getDefaultBakedModel(animatable),
-                poseStack,
-                bufferSource,
-                animatable,
-                renderType1,
-                bufferSource.getBuffer(renderType1), partialTick, packedLight, OverlayTexture.NO_OVERLAY,
-                1, 1, 1, 1);
+        getRenderer().reRender(
+                getDefaultBakedModel(animatable), poseStack, bufferSource,
+                animatable, renderType1, bufferSource.getBuffer(renderType1),
+                partialTick, packedLight, OverlayTexture.NO_OVERLAY,
+                1.0F, 1.0F, 1.0F, 1.0F
+        );
     }
 }

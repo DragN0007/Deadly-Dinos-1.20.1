@@ -93,9 +93,7 @@ public class Oviraptor extends AbstractTamableDino implements InventoryCarrier, 
 
 	public static final Ingredient FOOD_ITEMS = Ingredient.of(DDDTags.Items.EGGS);
 
-	public boolean isFood(ItemStack itemStack) {
-		return FOOD_ITEMS.test(itemStack);
-	}
+	public boolean isFood(ItemStack itemStack) {return FOOD_ITEMS.test(itemStack);}
 
 	public void registerGoals() {
 		this.goalSelector.addGoal(0, new SitWhenOrderedToGoal(this));
@@ -175,15 +173,12 @@ public class Oviraptor extends AbstractTamableDino implements InventoryCarrier, 
 	}
 
 	@Override
-	public int calculateFallDamage(float v, float v1) {
-		return super.calculateFallDamage(v, v1) - 10;
-	}
+	public int calculateFallDamage(float v, float v1) {return super.calculateFallDamage(v, v1) - 10;}
 
 	public int regenHealthCounter = 0;
 
 	public void tick() {
 		super.tick();
-
 		if (eggsLaid >= DeadlyDinosCommonConfig.DINO_EGG_LAY_AMOUNT.get() && eggLayCooldown >= 100) {
 			eggsLaid = 0;
 			eggLayCooldown = 0;
@@ -198,19 +193,11 @@ public class Oviraptor extends AbstractTamableDino implements InventoryCarrier, 
 		}
 
 		if (this.isDoneStalking()) {
-			if (!this.hasStrengthEffect()) {
-				this.applyStrengthEffect();
-			}
-			if (!this.hasSpeedEffect()) {
-				this.applySpeedEffect();
-			}
+			if (!this.hasStrengthEffect()) this.applyStrengthEffect();
+			if (!this.hasSpeedEffect()) this.applySpeedEffect();
 		} else {
-			if (this.hasStrengthEffect()) {
-				this.removeStrengthEffect();
-			}
-			if (this.hasSpeedEffect()) {
-				this.removeSpeedEffect();
-			}
+			if (this.hasStrengthEffect()) this.removeStrengthEffect();
+			if (this.hasSpeedEffect()) this.removeSpeedEffect();
 		}
 
 	}
@@ -220,33 +207,22 @@ public class Oviraptor extends AbstractTamableDino implements InventoryCarrier, 
 		this.addEffect(effectInstance);
 	}
 
-	public boolean hasStrengthEffect() {
-		return this.hasEffect(MobEffects.DAMAGE_BOOST);
-	}
-
-	public void removeStrengthEffect() {
-		this.removeEffect(MobEffects.DAMAGE_BOOST);
-	}
+	public boolean hasStrengthEffect() {return this.hasEffect(MobEffects.DAMAGE_BOOST);}
+	public void removeStrengthEffect() {this.removeEffect(MobEffects.DAMAGE_BOOST);}
 
 	public void applySpeedEffect() {
 		MobEffectInstance effectInstance = new MobEffectInstance(MobEffects.MOVEMENT_SPEED, 200, 0, false, false);
 		this.addEffect(effectInstance);
 	}
 
-	public boolean hasSpeedEffect() {
-		return this.hasEffect(MobEffects.MOVEMENT_SPEED);
-	}
-
-	public void removeSpeedEffect() {
-		this.removeEffect(MobEffects.MOVEMENT_SPEED);
-	}
+	public boolean hasSpeedEffect() {return this.hasEffect(MobEffects.MOVEMENT_SPEED);}
+	public void removeSpeedEffect() {this.removeEffect(MobEffects.MOVEMENT_SPEED);}
 
 	public int eggTime = this.random.nextInt(DeadlyDinosCommonConfig.DINO_EGG_LAY_TIME.get()) + 6000;
 
 	@Override
 	public void aiStep() {
 		super.aiStep();
-
 
 		if (DeadlyDinosCommonConfig.ALLOW_EGG_LAY.get()) {
 			if (!this.level().isClientSide && this.isAlive() && !this.isBaby() && --this.eggTime <= 0 && (!DeadlyDinosCommonConfig.GENDERS_AFFECT_BIPRODUCTS.get() || (DeadlyDinosCommonConfig.GENDERS_AFFECT_BIPRODUCTS.get() && this.isFemale()))) {
@@ -271,9 +247,7 @@ public class Oviraptor extends AbstractTamableDino implements InventoryCarrier, 
 	}
 
 	@Override
-	public float getStepHeight() {
-		return 1.6F;
-	}
+	public float getStepHeight() {return 1.6F;}
 
 	public final AnimatableInstanceCache geoCache = GeckoLibUtil.createInstanceCache(this);
 
@@ -292,13 +266,13 @@ public class Oviraptor extends AbstractTamableDino implements InventoryCarrier, 
 			controller.setAnimationSpeed(1.5);
 		} else if (isMoving) {
 			if (currentSpeed > speedThreshold && this.onGround()) {
-				controller.setAnimation(RawAnimation.begin().then("sprint", Animation.LoopType.LOOP));
+				controller.setAnimation(DDDAnimations.SPRINT);
 				controller.setAnimationSpeed(3.7);
 			} else if (currentSpeed < stalkSpeedThreshold) {
 				controller.setAnimation(RawAnimation.begin().then("stalk", Animation.LoopType.LOOP));
 				controller.setAnimationSpeed(2.0);
 			} else {
-				controller.setAnimation(RawAnimation.begin().then("walk", Animation.LoopType.LOOP));
+				controller.setAnimation(DDDAnimations.WALK);
 				controller.setAnimationSpeed(3.5);
 			}
 		} else {
@@ -309,7 +283,7 @@ public class Oviraptor extends AbstractTamableDino implements InventoryCarrier, 
 				controller.setAnimation(RawAnimation.begin().then("shoulder_sit", Animation.LoopType.LOOP));
 				controller.setAnimationSpeed(1.0);
 			} else {
-				controller.setAnimation(RawAnimation.begin().then("idle", Animation.LoopType.LOOP));
+				controller.setAnimation(DDDAnimations.IDLE);
 				controller.setAnimationSpeed(0.9);
 			}
 		}
@@ -318,14 +292,11 @@ public class Oviraptor extends AbstractTamableDino implements InventoryCarrier, 
 	}
 
 	public <T extends GeoAnimatable> PlayState eatingPredicate(software.bernie.geckolib.core.animation.AnimationState<T> tAnimationState) {
-
 		AnimationController<T> controller = tAnimationState.getController();
-
 		if (this.isEating()) {
 			controller.setAnimation(RawAnimation.begin().then("attack", Animation.LoopType.PLAY_ONCE));
 			controller.setAnimationSpeed(0.8);
 		}
-
 		return PlayState.CONTINUE;
 	}
 
@@ -337,26 +308,14 @@ public class Oviraptor extends AbstractTamableDino implements InventoryCarrier, 
 	}
 
 	@Override
-	public AnimatableInstanceCache getAnimatableInstanceCache() {
-		return this.geoCache;
-	}
+	public AnimatableInstanceCache getAnimatableInstanceCache() {return this.geoCache;}
 
-	public float getVoicePitch() {
-		return getPitch(this.random);
-	}
-
-	public static float getPitch(RandomSource source) {
-		return (source.nextFloat() - source.nextFloat()) * 0.2F + 1.6F;
-	}
+	public float getVoicePitch() {return getPitch(this.random);}
+	public static float getPitch(RandomSource source) {return (source.nextFloat() - source.nextFloat()) * 0.2F + 1.6F;}
 
 	@Nullable
-	public SoundEvent getAmbientSound() {
-		return getAmbient(this.level(), this.level().random);
-	}
-
-	public static SoundEvent getAmbient(Level level, RandomSource source) {
-		return DDDSoundEvents.RAPTOR_AMBIENT.get();
-	}
+	public SoundEvent getAmbientSound() {return getAmbient(this.level(), this.level().random);}
+	public static SoundEvent getAmbient(Level level, RandomSource source) {return DDDSoundEvents.RAPTOR_AMBIENT.get();}
 
 	public SoundEvent getDeathSound() {
 		super.getDeathSound();
@@ -373,40 +332,18 @@ public class Oviraptor extends AbstractTamableDino implements InventoryCarrier, 
 	}
 
 	// Generates the base texture
-	public ResourceLocation getFemaleTextureLocation() {
-		return OviraptorModel.FemaleVariant.variantFromOrdinal(getVariant()).resourceLocation;
-	}
-
-	public ResourceLocation getMaleTextureLocation() {
-		return OviraptorModel.MaleVariant.variantFromOrdinal(getVariant()).resourceLocation;
-	}
-
+	public ResourceLocation getFemaleTextureLocation() {return OviraptorModel.FemaleVariant.variantFromOrdinal(getVariant()).resourceLocation;}
+	public ResourceLocation getMaleTextureLocation() {return OviraptorModel.MaleVariant.variantFromOrdinal(getVariant()).resourceLocation;}
 	public static final EntityDataAccessor<Integer> VARIANT = SynchedEntityData.defineId(Oviraptor.class, EntityDataSerializers.INT);
-
-	public int getVariant() {
-		return this.entityData.get(VARIANT);
-	}
-
-	public void setVariant(int variant) {
-		this.entityData.set(VARIANT, variant);
-	}
+	public int getVariant() {return this.entityData.get(VARIANT);}
+	public void setVariant(int variant) {this.entityData.set(VARIANT, variant);}
 
 	@Override
 	public void readAdditionalSaveData(CompoundTag tag) {
 		super.readAdditionalSaveData(tag);
-
-		if (tag.contains("Variant")) {
-			setVariant(tag.getInt("Variant"));
-		}
-
-		if (tag.contains("Gender")) {
-			setGender(tag.getInt("Gender"));
-		}
-
-		if (tag.contains("EggLayTime")) {
-			this.eggTime = tag.getInt("EggLayTime");
-		}
-
+		if (tag.contains("Variant")) setVariant(tag.getInt("Variant"));
+		if (tag.contains("Gender")) setGender(tag.getInt("Gender"));
+		if (tag.contains("EggLayTime")) this.eggTime = tag.getInt("EggLayTime");
 		this.updateInventory();
 
 		if(this.isTame()) {
@@ -450,9 +387,7 @@ public class Oviraptor extends AbstractTamableDino implements InventoryCarrier, 
 	@Override
 	@Nullable
 	public SpawnGroupData finalizeSpawn(ServerLevelAccessor serverLevelAccessor, DifficultyInstance instance, MobSpawnType spawnType, @Nullable SpawnGroupData data, @Nullable CompoundTag tag) {
-		if (data == null) {
-			data = new AgeableMobGroupData(0.2F);
-		}
+		if (data == null) data = new AgeableMobGroupData(0.2F);
 		Random random = new Random();
 
 		setGender(random.nextInt(Gender.values().length));
@@ -466,9 +401,7 @@ public class Oviraptor extends AbstractTamableDino implements InventoryCarrier, 
 		return super.finalizeSpawn(serverLevelAccessor, instance, spawnType, data, tag);
 	}
 
-	public boolean canParent() {
-		return !this.isBaby() && this.isInLove();
-	}
+	public boolean canParent() {return !this.isBaby() && this.isInLove();}
 
 	public boolean canMate(Animal animal) {
 		if (animal == this) {
@@ -493,7 +426,6 @@ public class Oviraptor extends AbstractTamableDino implements InventoryCarrier, 
 
 	@Override
 	public AgeableMob getBreedOffspring(ServerLevel serverLevel, AgeableMob ageableMob) {
-
 		if ((this.isMale() && DeadlyDinosCommonConfig.GENDERS_AFFECT_BREEDING.get())
 				|| !this.isInLove()
 				|| !this.isAlive()
@@ -507,9 +439,7 @@ public class Oviraptor extends AbstractTamableDino implements InventoryCarrier, 
 	}
 
 	public void dropFertilizedEgg(ServerLevel serverLevel) {
-		if (!this.isFemale() || !DeadlyDinosCommonConfig.GENDERS_AFFECT_BREEDING.get()) {
-			return;
-		}
+		if (!this.isFemale() || !DeadlyDinosCommonConfig.GENDERS_AFFECT_BREEDING.get()) return;
 
 		if ((this.isFemale() && DeadlyDinosCommonConfig.GENDERS_AFFECT_BREEDING.get()) || !DeadlyDinosCommonConfig.GENDERS_AFFECT_BREEDING.get()) {
 			ItemStack fertilizedEgg = new ItemStack(DDDItems.FERTILIZED_OVIRAPTOR_EGG.get());
@@ -547,7 +477,6 @@ public class Oviraptor extends AbstractTamableDino implements InventoryCarrier, 
 	}
 
 	public SimpleContainer inventory;
-
 	public LazyOptional<?> itemHandler = null;
 
 	public void updateInventory() {
@@ -587,48 +516,34 @@ public class Oviraptor extends AbstractTamableDino implements InventoryCarrier, 
 		}
 	}
 
-	public int getInventorySize() {
-		return 5;
-	}
+	public int getInventorySize() {return 5;}
 
-	public SimpleContainer getInventory() {
-		return this.inventory;
-	}
+	public SimpleContainer getInventory() {return this.inventory;}
 
 	public void openInventory(Player player) {
 		if(player instanceof ServerPlayer serverPlayer && this.isTame()) {
-			NetworkHooks.openScreen(serverPlayer, new SimpleMenuProvider((containerId, inventory, p) -> {
-				return new TinyInvMenu(containerId, inventory, this.inventory, this);
-			}, this.getDisplayName()), (data) -> {
+			NetworkHooks.openScreen(serverPlayer, new SimpleMenuProvider((containerId, inventory, p) ->
+					new TinyInvMenu(containerId, inventory, this.inventory, this), this.getDisplayName()), (data) -> {
 				data.writeInt(this.getInventorySize());
 				data.writeInt(this.getId());
 			});
 		}
 	}
 
-	@Override
-	public void containerChanged(Container p_18983_) {
-		return;
-	}
-
 	public boolean isInventoryFull() {
 		for (int i = 0; i < inventory.getContainerSize(); i++) {
-			if (inventory.getItem(i).isEmpty()) {
-				return false;
-			}
+			if (inventory.getItem(i).isEmpty()) return false;
 		}
 		return true;
 	}
 
-	static final Predicate<ItemEntity> EGGS = (itemEntity) -> {
-		return !itemEntity.hasPickUpDelay() && itemEntity.isAlive() && itemEntity.getItem().is(DDDTags.Items.EGGS);
-	};
-	
-	public class SearchForItemsGoal extends Goal {
+	static final Predicate<ItemEntity> EGGS = (itemEntity) -> !itemEntity.hasPickUpDelay() && itemEntity.isAlive() && itemEntity.getItem().is(DDDTags.Items.EGGS);
 
-		public SearchForItemsGoal() {
-			this.setFlags(EnumSet.of(Flag.MOVE));
-		}
+	@Override
+	public void containerChanged(Container p_18983_) {}
+
+	public class SearchForItemsGoal extends Goal {
+		public SearchForItemsGoal() {this.setFlags(EnumSet.of(Flag.MOVE));}
 
 		public boolean canUse() {
 			if (isOrderedToSit()) {
@@ -650,23 +565,17 @@ public class Oviraptor extends AbstractTamableDino implements InventoryCarrier, 
 		@Override
 		public void tick() {
 			List<ItemEntity> itemEntities = level().getEntitiesOfClass(ItemEntity.class, getBoundingBox().inflate(8.0D, 8.0D, 8.0D), Oviraptor.EGGS);
-
 			if (!itemEntities.isEmpty() && !isInventoryFull()) {
 				ItemEntity itemEntity = itemEntities.get(0);
 				getNavigation().moveTo(itemEntity, 1.2D);
-
-				if (distanceToSqr(itemEntity) < 2.0D && itemEntity.getItem().is(DDDTags.Items.EGGS)) {
-					pickUpItem(itemEntity);
-				}
+				if (distanceToSqr(itemEntity) < 2.0D && itemEntity.getItem().is(DDDTags.Items.EGGS)) pickUpItem(itemEntity);
 			}
 		}
 
 		@Override
 		public void start() {
 			List<ItemEntity> itemEntities = level().getEntitiesOfClass(ItemEntity.class, getBoundingBox().inflate(8.0D, 8.0D, 8.0D), Oviraptor.EGGS);
-			if (!itemEntities.isEmpty()) {
-				getNavigation().moveTo(itemEntities.get(0), 1.2D);
-			}
+			if (!itemEntities.isEmpty()) getNavigation().moveTo(itemEntities.get(0), 1.2D);
 		}
 
 		private void pickUpItem(ItemEntity itemEntity) {
@@ -701,5 +610,4 @@ public class Oviraptor extends AbstractTamableDino implements InventoryCarrier, 
 			}
 		}
 	}
-
 }

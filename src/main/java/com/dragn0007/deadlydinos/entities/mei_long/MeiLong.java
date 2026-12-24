@@ -101,9 +101,7 @@ public class MeiLong extends AbstractTamableDino implements InventoryCarrier, Ge
 
 	public static final Ingredient FOOD_ITEMS = Ingredient.of(DDDTags.Items.CARNIVORE_EATS);
 
-	public boolean isFood(ItemStack itemStack) {
-		return FOOD_ITEMS.test(itemStack);
-	}
+	public boolean isFood(ItemStack itemStack) {return FOOD_ITEMS.test(itemStack);}
 
 	public void registerGoals() {
 		this.goalSelector.addGoal(0, new SitWhenOrderedToGoal(this));
@@ -224,24 +222,13 @@ public class MeiLong extends AbstractTamableDino implements InventoryCarrier, Ge
 	}
 
 	@Override
-	public int calculateFallDamage(float v, float v1) {
-		return super.calculateFallDamage(v, v1) - 10;
-	}
+	public int calculateFallDamage(float v, float v1) {return super.calculateFallDamage(v, v1) - 10;}
 
 	public MeiLong leader;
 	public int packSize = 1;
-
-	public int getMaxHerdSize() {
-		return DeadlyDinosCommonConfig.MEI_LONG_MAX_PACK_COUNT.get();
-	}
-
-	public boolean hasFollowers() {
-		return this.packSize > 1;
-	}
-
-	public boolean inRangeOfLeader() {
-		return this.distanceToSqr(this.leader) <= 121.0D;
-	}
+	public int getMaxHerdSize() {return DeadlyDinosCommonConfig.MEI_LONG_MAX_PACK_COUNT.get();}
+	public boolean hasFollowers() {return this.packSize > 1;}
+	public boolean inRangeOfLeader() {return this.distanceToSqr(this.leader) <= 121.0D;}
 
 	public void pathToLeader() {
 		if (this.isFollower()) {
@@ -250,14 +237,10 @@ public class MeiLong extends AbstractTamableDino implements InventoryCarrier, Ge
 	}
 
 	public void addFollowers(Stream<? extends MeiLong> p_27534_) {
-		p_27534_.limit((long)(this.getMaxHerdSize() - this.packSize)).filter((mob) -> mob != this).forEach((mob) -> {
-			mob.startFollowing(this);
-		});
+		p_27534_.limit(this.getMaxHerdSize() - this.packSize).filter((mob) -> mob != this).forEach((mob) -> mob.startFollowing(this));
 	}
 
-	public boolean isFollower() {
-		return this.leader != null && this.leader.isAlive();
-	}
+	public boolean isFollower() {return this.leader != null && this.leader.isAlive();}
 
 	public MeiLong startFollowing(MeiLong mob) {
 		this.leader = mob;
@@ -270,56 +253,31 @@ public class MeiLong extends AbstractTamableDino implements InventoryCarrier, Ge
 		this.leader = null;
 	}
 
-	public void addFollower() {
-		++this.packSize;
-	}
-
-	public void removeFollower() {
-		--this.packSize;
-	}
-
-	public boolean canBeFollowed() {
-		return this.hasFollowers() && this.packSize < this.getMaxHerdSize();
-	}
+	public void addFollower() {++this.packSize;}
+	public void removeFollower() {--this.packSize;}
+	public boolean canBeFollowed() {return this.hasFollowers() && this.packSize < this.getMaxHerdSize();}
 
 	public int regenHealthCounter = 0;
-
-	protected PathNavigation createNavigation(Level level) {
-		return new WallClimberNavigation(this, level);
-	}
-
+	protected PathNavigation createNavigation(Level level) {return new WallClimberNavigation(this, level);}
 	private static final EntityDataAccessor<Byte> DATA_FLAGS_ID = SynchedEntityData.defineId(MeiLong.class, EntityDataSerializers.BYTE);
-
-	public boolean isClimbing() {
-		return (this.entityData.get(DATA_FLAGS_ID) & 1) != 0;
-	}
+	public boolean isClimbing() {return (this.entityData.get(DATA_FLAGS_ID) & 1) != 0;}
 
 	public void setClimbing(boolean p_33820_) {
 		byte b0 = this.entityData.get(DATA_FLAGS_ID);
-		if (p_33820_) {
-			b0 = (byte)(b0 | 1);
-		} else {
-			b0 = (byte)(b0 & -2);
-		}
+		if (p_33820_) b0 = (byte)(b0 | 1);
+		else b0 = (byte)(b0 & -2);
 		this.entityData.set(DATA_FLAGS_ID, b0);
 	}
 
-	public boolean onClimbable() {
-		return this.isClimbing();
-	}
+	public boolean onClimbable() {return this.isClimbing();}
 
 	public void tick() {
 		super.tick();
-
-		if (!this.level().isClientSide && this.isAggressive()) {
-			this.setClimbing(this.horizontalCollision);
-		}
+		if (!this.level().isClientSide && this.isAggressive()) this.setClimbing(this.horizontalCollision);
 
 		if (this.hasFollowers() && this.level().random.nextInt(200) == 1) {
 			List<? extends MeiLong> list = this.level().getEntitiesOfClass(this.getClass(), this.getBoundingBox().inflate(20.0D, 20.0D, 20.0D));
-			if (list.size() <= 1) {
-				this.packSize = 1;
-			}
+			if (list.size() <= 1) this.packSize = 1;
 		}
 
 		if (eggsLaid >= DeadlyDinosCommonConfig.DINO_EGG_LAY_AMOUNT.get() && eggLayCooldown >= 100) {
@@ -336,19 +294,11 @@ public class MeiLong extends AbstractTamableDino implements InventoryCarrier, Ge
 		}
 
 		if (this.isDoneStalking()) {
-			if (!this.hasStrengthEffect()) {
-				this.applyStrengthEffect();
-			}
-			if (!this.hasSpeedEffect()) {
-				this.applySpeedEffect();
-			}
+			if (!this.hasStrengthEffect()) this.applyStrengthEffect();
+			if (!this.hasSpeedEffect()) this.applySpeedEffect();
 		} else {
-			if (this.hasStrengthEffect()) {
-				this.removeStrengthEffect();
-			}
-			if (this.hasSpeedEffect()) {
-				this.removeSpeedEffect();
-			}
+			if (this.hasStrengthEffect()) this.removeStrengthEffect();
+			if (this.hasSpeedEffect()) this.removeSpeedEffect();
 		}
 
 	}
@@ -358,36 +308,22 @@ public class MeiLong extends AbstractTamableDino implements InventoryCarrier, Ge
 		this.addEffect(effectInstance);
 	}
 
-	public boolean hasStrengthEffect() {
-		return this.hasEffect(MobEffects.DAMAGE_BOOST);
-	}
-
-	public void removeStrengthEffect() {
-		this.removeEffect(MobEffects.DAMAGE_BOOST);
-	}
+	public boolean hasStrengthEffect() {return this.hasEffect(MobEffects.DAMAGE_BOOST);}
+	public void removeStrengthEffect() {this.removeEffect(MobEffects.DAMAGE_BOOST);}
 
 	public void applySpeedEffect() {
 		MobEffectInstance effectInstance = new MobEffectInstance(MobEffects.MOVEMENT_SPEED, 200, 0, false, false);
 		this.addEffect(effectInstance);
 	}
 
-	public boolean hasSpeedEffect() {
-		return this.hasEffect(MobEffects.MOVEMENT_SPEED);
-	}
-
-	public void removeSpeedEffect() {
-		this.removeEffect(MobEffects.MOVEMENT_SPEED);
-	}
-
+	public boolean hasSpeedEffect() {return this.hasEffect(MobEffects.MOVEMENT_SPEED);}
+	public void removeSpeedEffect() {this.removeEffect(MobEffects.MOVEMENT_SPEED);}
 	public int eggTime = this.random.nextInt(DeadlyDinosCommonConfig.DINO_EGG_LAY_TIME.get()) + 6000;
 
 	@Override
 	public void aiStep() {
 		super.aiStep();
-
-		if (this.level().random.nextInt(400) == 0) {
-			imitateNearbyMobs(this.level(), this);
-		}
+		if (this.level().random.nextInt(400) == 0) imitateNearbyMobs(this.level(), this);
 
 		if (DeadlyDinosCommonConfig.ALLOW_EGG_LAY.get()) {
 			if (!this.level().isClientSide && this.isAlive() && !this.isBaby() && --this.eggTime <= 0 && (!DeadlyDinosCommonConfig.GENDERS_AFFECT_BIPRODUCTS.get() || (DeadlyDinosCommonConfig.GENDERS_AFFECT_BIPRODUCTS.get() && this.isFemale()))) {
@@ -408,13 +344,10 @@ public class MeiLong extends AbstractTamableDino implements InventoryCarrier, Ge
 				}
 			}
 		}
-
 	}
 
 	@Override
-	public float getStepHeight() {
-		return 1.6F;
-	}
+	public float getStepHeight() {return 1.6F;}
 
 	public final AnimatableInstanceCache geoCache = GeckoLibUtil.createInstanceCache(this);
 
@@ -433,7 +366,7 @@ public class MeiLong extends AbstractTamableDino implements InventoryCarrier, Ge
 			controller.setAnimationSpeed(1.5);
 		} else if (isMoving) {
 			if (currentSpeed > speedThreshold && this.onGround()) {
-				controller.setAnimation(RawAnimation.begin().then("sprint", Animation.LoopType.LOOP));
+				controller.setAnimation(DDDAnimations.SPRINT);
 				controller.setAnimationSpeed(3.5);
 			} else if (currentSpeed < stalkSpeedThreshold) {
 				controller.setAnimation(RawAnimation.begin().then("stalk", Animation.LoopType.LOOP));
@@ -442,7 +375,7 @@ public class MeiLong extends AbstractTamableDino implements InventoryCarrier, Ge
 				controller.setAnimation(RawAnimation.begin().then("climb", Animation.LoopType.LOOP));
 				controller.setAnimationSpeed(1.5);
 			} else {
-				controller.setAnimation(RawAnimation.begin().then("walk", Animation.LoopType.LOOP));
+				controller.setAnimation(DDDAnimations.WALK);
 				controller.setAnimationSpeed(3.5);
 			}
 		} else {
@@ -453,7 +386,7 @@ public class MeiLong extends AbstractTamableDino implements InventoryCarrier, Ge
 				controller.setAnimation(RawAnimation.begin().then("shoulder_sit", Animation.LoopType.LOOP));
 				controller.setAnimationSpeed(1.0);
 			} else {
-				controller.setAnimation(RawAnimation.begin().then("idle", Animation.LoopType.LOOP));
+				controller.setAnimation(DDDAnimations.IDLE);
 				controller.setAnimationSpeed(0.9);
 			}
 		}
@@ -462,14 +395,11 @@ public class MeiLong extends AbstractTamableDino implements InventoryCarrier, Ge
 	}
 
 	public <T extends GeoAnimatable> PlayState eatingPredicate(software.bernie.geckolib.core.animation.AnimationState<T> tAnimationState) {
-
 		AnimationController<T> controller = tAnimationState.getController();
-
 		if (this.isEating()) {
 			controller.setAnimation(RawAnimation.begin().then("attack", Animation.LoopType.PLAY_ONCE));
 			controller.setAnimationSpeed(0.8);
 		}
-
 		return PlayState.CONTINUE;
 	}
 
@@ -557,26 +487,17 @@ public class MeiLong extends AbstractTamableDino implements InventoryCarrier, Ge
 		}
 	}
 
-	public float getVoicePitch() {
-		return getPitch(this.random);
-	}
-
-	public static float getPitch(RandomSource source) {
-		return (source.nextFloat() - source.nextFloat()) * 0.2F + 1.8F;
-	}
+	public float getVoicePitch() {return getPitch(this.random);}
+	public static float getPitch(RandomSource source) {return (source.nextFloat() - source.nextFloat()) * 0.2F + 1.8F;}
 
 	@Nullable
-	public SoundEvent getAmbientSound() {
-		return getAmbient(this.level(), this.level().random);
-	}
+	public SoundEvent getAmbientSound() {return getAmbient(this.level(), this.level().random);}
 
 	public static SoundEvent getAmbient(Level level, RandomSource source) {
 		if (level.getDifficulty() != Difficulty.PEACEFUL && source.nextInt(1000) == 0) {
 			List<EntityType<?>> list = Lists.newArrayList(MOB_SOUND_MAP.keySet());
 			return getImitatedSound(list.get(source.nextInt(list.size())));
-		} else {
-			return DDDSoundEvents.RAPTOR_AMBIENT.get();
-		}
+		} else return DDDSoundEvents.RAPTOR_AMBIENT.get();
 	}
 
 	public static SoundEvent getImitatedSound(EntityType<?> type) {
@@ -598,40 +519,18 @@ public class MeiLong extends AbstractTamableDino implements InventoryCarrier, Ge
 	}
 
 	// Generates the base texture
-	public ResourceLocation getFemaleTextureLocation() {
-		return MeiLongModel.FemaleVariant.variantFromOrdinal(getVariant()).resourceLocation;
-	}
-
-	public ResourceLocation getMaleTextureLocation() {
-		return MeiLongModel.MaleVariant.variantFromOrdinal(getVariant()).resourceLocation;
-	}
-
+	public ResourceLocation getFemaleTextureLocation() {return MeiLongModel.FemaleVariant.variantFromOrdinal(getVariant()).resourceLocation;}
+	public ResourceLocation getMaleTextureLocation() {return MeiLongModel.MaleVariant.variantFromOrdinal(getVariant()).resourceLocation;}
 	public static final EntityDataAccessor<Integer> VARIANT = SynchedEntityData.defineId(MeiLong.class, EntityDataSerializers.INT);
-
-	public int getVariant() {
-		return this.entityData.get(VARIANT);
-	}
-
-	public void setVariant(int variant) {
-		this.entityData.set(VARIANT, variant);
-	}
+	public int getVariant() {return this.entityData.get(VARIANT);}
+	public void setVariant(int variant) {this.entityData.set(VARIANT, variant);}
 
 	@Override
 	public void readAdditionalSaveData(CompoundTag tag) {
 		super.readAdditionalSaveData(tag);
-
-		if (tag.contains("Variant")) {
-			setVariant(tag.getInt("Variant"));
-		}
-
-		if (tag.contains("Gender")) {
-			setGender(tag.getInt("Gender"));
-		}
-
-		if (tag.contains("EggLayTime")) {
-			this.eggTime = tag.getInt("EggLayTime");
-		}
-
+		if (tag.contains("Variant")) setVariant(tag.getInt("Variant"));
+		if (tag.contains("Gender")) setGender(tag.getInt("Gender"));
+		if (tag.contains("EggLayTime")) this.eggTime = tag.getInt("EggLayTime");
 		this.updateInventory();
 
 		if(this.isTame()) {
@@ -675,9 +574,7 @@ public class MeiLong extends AbstractTamableDino implements InventoryCarrier, Ge
 	@Override
 	@Nullable
 	public SpawnGroupData finalizeSpawn(ServerLevelAccessor serverLevelAccessor, DifficultyInstance instance, MobSpawnType spawnType, @Nullable SpawnGroupData data, @Nullable CompoundTag tag) {
-		if (data == null) {
-			data = new AgeableMobGroupData(0.2F);
-		}
+		if (data == null) data = new AgeableMobGroupData(0.2F);
 		Random random = new Random();
 
 		setGender(random.nextInt(Gender.values().length));
@@ -691,9 +588,7 @@ public class MeiLong extends AbstractTamableDino implements InventoryCarrier, Ge
 		return super.finalizeSpawn(serverLevelAccessor, instance, spawnType, data, tag);
 	}
 
-	public boolean canParent() {
-		return !this.isBaby() && this.isInLove();
-	}
+	public boolean canParent() {return !this.isBaby() && this.isInLove();}
 
 	public boolean canMate(Animal animal) {
 		if (animal == this) {
@@ -732,9 +627,7 @@ public class MeiLong extends AbstractTamableDino implements InventoryCarrier, Ge
 	}
 
 	public void dropFertilizedEgg(ServerLevel serverLevel) {
-		if (!this.isFemale() || !DeadlyDinosCommonConfig.GENDERS_AFFECT_BREEDING.get()) {
-			return;
-		}
+		if (!this.isFemale() || !DeadlyDinosCommonConfig.GENDERS_AFFECT_BREEDING.get()) return;
 
 		if ((this.isFemale() && DeadlyDinosCommonConfig.GENDERS_AFFECT_BREEDING.get()) || !DeadlyDinosCommonConfig.GENDERS_AFFECT_BREEDING.get()) {
 			ItemStack fertilizedEgg = new ItemStack(DDDItems.FERTILIZED_MEI_LONG_EGG.get());
@@ -770,7 +663,6 @@ public class MeiLong extends AbstractTamableDino implements InventoryCarrier, Ge
 	}
 
 	public SimpleContainer inventory;
-
 	public LazyOptional<?> itemHandler = null;
 
 	public void updateInventory() {
@@ -810,28 +702,17 @@ public class MeiLong extends AbstractTamableDino implements InventoryCarrier, Ge
 		}
 	}
 
-	public int getInventorySize() {
-		return 5;
-	}
+	public int getInventorySize() {return 5;}
 
-	public SimpleContainer getInventory() {
-		return this.inventory;
-	}
+	public SimpleContainer getInventory() {return this.inventory;}
 
 	public void openInventory(Player player) {
 		if(player instanceof ServerPlayer serverPlayer && this.isTame()) {
-			NetworkHooks.openScreen(serverPlayer, new SimpleMenuProvider((containerId, inventory, p) -> {
-				return new TinyInvMenu(containerId, inventory, this.inventory, this);
-			}, this.getDisplayName()), (data) -> {
+			NetworkHooks.openScreen(serverPlayer, new SimpleMenuProvider((containerId, inventory, p) -> new TinyInvMenu(containerId, inventory, this.inventory, this), this.getDisplayName()), (data) -> {
 				data.writeInt(this.getInventorySize());
 				data.writeInt(this.getId());
 			});
 		}
-	}
-
-	@Override
-	public void containerChanged(Container p_18983_) {
-		return;
 	}
 
 	public boolean isInventoryFull() {
@@ -843,15 +724,13 @@ public class MeiLong extends AbstractTamableDino implements InventoryCarrier, Ge
 		return true;
 	}
 
-	static final Predicate<ItemEntity> ANIMAL_LOOT = (itemEntity) -> {
-		return !itemEntity.hasPickUpDelay() && itemEntity.isAlive() && itemEntity.getItem().is(DDDTags.Items.CARNIVORE_DESIRES);
-	};
-	
-	public class TamedSearchForItemsGoal extends Goal {
+	static final Predicate<ItemEntity> ANIMAL_LOOT = (itemEntity) -> !itemEntity.hasPickUpDelay() && itemEntity.isAlive() && itemEntity.getItem().is(DDDTags.Items.CARNIVORE_DESIRES);
 
-		public TamedSearchForItemsGoal() {
-			this.setFlags(EnumSet.of(Flag.MOVE));
-		}
+	@Override
+	public void containerChanged(Container p_18983_) {}
+
+	public class TamedSearchForItemsGoal extends Goal {
+		public TamedSearchForItemsGoal() {this.setFlags(EnumSet.of(Flag.MOVE));}
 
 		public boolean canUse() {
 			if (isOrderedToSit()) {
@@ -924,5 +803,4 @@ public class MeiLong extends AbstractTamableDino implements InventoryCarrier, Ge
 			}
 		}
 	}
-
 }

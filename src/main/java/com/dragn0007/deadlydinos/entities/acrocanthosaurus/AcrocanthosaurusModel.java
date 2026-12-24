@@ -10,14 +10,10 @@ import software.bernie.geckolib.model.DefaultedEntityGeoModel;
 import software.bernie.geckolib.model.data.EntityModelData;
 
 public class AcrocanthosaurusModel extends DefaultedEntityGeoModel<Acrocanthosaurus> {
-
-    public AcrocanthosaurusModel() {
-        super(new ResourceLocation(DeadlyDinos.MODID, "acrocanthosaurus"), true);
-    }
+    public AcrocanthosaurusModel() {super(new ResourceLocation(DeadlyDinos.MODID, "acrocanthosaurus"), true);}
 
     @Override
     public void setCustomAnimations(Acrocanthosaurus animatable, long instanceId, AnimationState<Acrocanthosaurus> animationState) {
-
         double x = animatable.getX() - animatable.xo;
         double z = animatable.getZ() - animatable.zo;
         boolean isMoving = (x * x + z * z) > 0.0001;
@@ -36,40 +32,25 @@ public class AcrocanthosaurusModel extends DefaultedEntityGeoModel<Acrocanthosau
             neck.setRotY(neck.getRotY() + (maxYaw * Mth.DEG_TO_RAD));
         }
 
-        if (head != null) {
-            head.setRotX(head.getRotX() + (entityData.headPitch() * Mth.DEG_TO_RAD));
-            float maxYaw = Mth.clamp(entityData.netHeadYaw(), -25.0f, 25.0f);
-            head.setRotY(head.getRotY() + (maxYaw * Mth.DEG_TO_RAD));
-        }
-
         if (tail != null) {
-            if (isMoving) {
-                float maxYaw = Mth.clamp(entityData.netHeadYaw(), -25.0f, 25.0f);
-                tail.setRotY(tail.getRotY() - (maxYaw * Mth.DEG_TO_RAD));
-            } else {
-                float maxYaw = Mth.clamp(entityData.netHeadYaw(), -10.0f, 10.0f);
-                tail.setRotY(tail.getRotY() - (maxYaw * Mth.DEG_TO_RAD));
-            }
+            float maxYaw;
+            if (isMoving) maxYaw = Mth.clamp(entityData.netHeadYaw(), -25.0f, 25.0f);
+            else maxYaw = Mth.clamp(entityData.netHeadYaw(), -10.0f, 10.0f);
+            tail.setRotY(tail.getRotY() - (maxYaw * Mth.DEG_TO_RAD));
         }
 
         if (tail2 != null) {
-            if (isMoving) {
-                float maxYaw = Mth.clamp(entityData.netHeadYaw(), -25.0f, 25.0f);
-                tail2.setRotY(tail2.getRotY() - (maxYaw * Mth.DEG_TO_RAD));
-            } else {
-                float maxYaw = Mth.clamp(entityData.netHeadYaw(), -10.0f, 10.0f);
-                tail2.setRotY(tail2.getRotY() - (maxYaw * Mth.DEG_TO_RAD));
-            }
+            float maxYaw;
+            if (isMoving) maxYaw = Mth.clamp(entityData.netHeadYaw(), -25.0f, 25.0f);
+            else maxYaw = Mth.clamp(entityData.netHeadYaw(), -10.0f, 10.0f);
+            tail2.setRotY(tail2.getRotY() - (maxYaw * Mth.DEG_TO_RAD));
         }
 
         if (tail3 != null) {
-            if (isMoving) {
-                float maxYaw = Mth.clamp(entityData.netHeadYaw(), -25.0f, 25.0f);
-                tail3.setRotY(tail3.getRotY() - (maxYaw * Mth.DEG_TO_RAD));
-            } else {
-                float maxYaw = Mth.clamp(entityData.netHeadYaw(), -10.0f, 10.0f);
-                tail3.setRotY(tail3.getRotY() - (maxYaw * Mth.DEG_TO_RAD));
-            }
+            float maxYaw;
+            if (isMoving) maxYaw = Mth.clamp(entityData.netHeadYaw(), -25.0f, 25.0f);
+            else maxYaw = Mth.clamp(entityData.netHeadYaw(), -10.0f, 10.0f);
+            tail3.setRotY(tail3.getRotY() - (maxYaw * Mth.DEG_TO_RAD));
         }
     }
 
@@ -77,52 +58,34 @@ public class AcrocanthosaurusModel extends DefaultedEntityGeoModel<Acrocanthosau
         BLACK(new ResourceLocation(DeadlyDinos.MODID, "textures/entity/acrocanthosaurus/female_black.png")),
         BLUE(new ResourceLocation(DeadlyDinos.MODID, "textures/entity/acrocanthosaurus/female_blue.png")),
         BROWN(new ResourceLocation(DeadlyDinos.MODID, "textures/entity/acrocanthosaurus/female_brown.png"));
-
         public final ResourceLocation resourceLocation;
-        FemaleVariant(ResourceLocation resourceLocation) {
-            this.resourceLocation = resourceLocation;
-        }
-
-        public static FemaleVariant variantFromOrdinal(int variant) { return FemaleVariant.values()[variant % FemaleVariant.values().length];
-        }
+        FemaleVariant(ResourceLocation resourceLocation) {this.resourceLocation = resourceLocation;}
+        public static FemaleVariant variantFromOrdinal(int variant) { return FemaleVariant.values()[variant % FemaleVariant.values().length];}
     }
 
     public enum MaleVariant {
         BLACK(new ResourceLocation(DeadlyDinos.MODID, "textures/entity/acrocanthosaurus/male_black.png")),
         BLUE(new ResourceLocation(DeadlyDinos.MODID, "textures/entity/acrocanthosaurus/male_blue.png")),
         BROWN(new ResourceLocation(DeadlyDinos.MODID, "textures/entity/acrocanthosaurus/male_brown.png"));
-
         public final ResourceLocation resourceLocation;
-        MaleVariant(ResourceLocation resourceLocation) {
-            this.resourceLocation = resourceLocation;
-        }
-
-        public static MaleVariant variantFromOrdinal(int variant) { return MaleVariant.values()[variant % MaleVariant.values().length];
-        }
+        MaleVariant(ResourceLocation resourceLocation) {this.resourceLocation = resourceLocation;}
+        public static MaleVariant variantFromOrdinal(int variant) { return MaleVariant.values()[variant % MaleVariant.values().length];}
     }
 
     public static final ResourceLocation MODEL = new ResourceLocation(DeadlyDinos.MODID, "geo/acrocanthosaurus.geo.json");
     public static final ResourceLocation ANIMATION = new ResourceLocation(DeadlyDinos.MODID, "animations/acrocanthosaurus.animation.json");
 
     @Override
-    public ResourceLocation getModelResource(Acrocanthosaurus object) {
-        return MODEL;
-    }
+    public ResourceLocation getModelResource(Acrocanthosaurus object) {return MODEL;}
 
     @Override
     public ResourceLocation getTextureResource(Acrocanthosaurus object) {
-        if (object.isFemale()) {
-            return object.getFemaleTextureLocation();
-        } else if (object.isMale()) {
-            return object.getMaleTextureLocation();
-        } else {
-            return object.getFemaleTextureLocation();
-        }
+        if (object.isFemale()) return object.getFemaleTextureLocation();
+        else if (object.isMale()) return object.getMaleTextureLocation();
+        else return object.getFemaleTextureLocation();
     }
 
     @Override
-    public ResourceLocation getAnimationResource(Acrocanthosaurus animatable) {
-        return ANIMATION;
-    }
+    public ResourceLocation getAnimationResource(Acrocanthosaurus animatable) {return ANIMATION;}
 }
 

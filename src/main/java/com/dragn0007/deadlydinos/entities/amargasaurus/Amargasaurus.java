@@ -182,25 +182,14 @@ public class Amargasaurus extends AbstractDinoMount implements GeoEntity {
 		NO(new ResourceLocation(DeadlyDinos.MODID, "textures/gui/nomode.png")),
 		OFFENSE(new ResourceLocation(DeadlyDinos.MODID, "textures/gui/offense.png")),
 		DEFENSE(new ResourceLocation(DeadlyDinos.MODID, "textures/gui/defense.png"));
-
 		public final ResourceLocation texture;
-
-		Mode(ResourceLocation texture) {
-			this.texture = texture;
-		}
-
-		public Mode next() {
-			return Mode.values()[(this.ordinal() + 1) % Mode.values().length];
-		}
+		Mode(ResourceLocation texture) {this.texture = texture;}
+		public Mode next() {return Mode.values()[(this.ordinal() + 1) % Mode.values().length];}
 	}
 
-	public int mode() {
-		return this.entityData.get(MODE);
-	}
+	public int mode() {return this.entityData.get(MODE);}
 
-	public void cycleBattleMode() {
-		this.entityData.set(MODE, (this.entityData.get(MODE) +1) % 3);
-	}
+	public void cycleBattleMode() {this.entityData.set(MODE, (this.entityData.get(MODE) +1) % 3);}
 
 	protected Vec3 calcOffset(double x, double y, double z) {
 		double rad = this.getYRot() * Math.PI / 180;
@@ -235,14 +224,8 @@ public class Amargasaurus extends AbstractDinoMount implements GeoEntity {
 		return true;
 	}
 
-	public boolean isInOffensive() {
-		return this.entityData.get(MODE) == 1;
-	}
-
-	public boolean isInDefensive() {
-		return this.entityData.get(MODE) == 2;
-	}
-
+	public boolean isInOffensive() {return this.entityData.get(MODE) == 1;}
+	public boolean isInDefensive() {return this.entityData.get(MODE) == 2;}
 	public void tick() {
 		super.tick();
 
@@ -278,7 +261,6 @@ public class Amargasaurus extends AbstractDinoMount implements GeoEntity {
 			regenHealthCounter = 0;
 			this.level().addParticle(ParticleTypes.HEART, this.getRandomX(0.6D), this.getRandomY(), this.getRandomZ(0.6D), 0.7D, 0.7D, 0.7D);
 		}
-
 	}
 
 	public int eggTime = this.random.nextInt(DeadlyDinosCommonConfig.DINO_EGG_LAY_TIME.get()) + 6000;
@@ -286,7 +268,6 @@ public class Amargasaurus extends AbstractDinoMount implements GeoEntity {
 	@Override
 	public void aiStep() {
 		super.aiStep();
-
 
 		if (DeadlyDinosCommonConfig.ALLOW_EGG_LAY.get()) {
 			if (!this.level().isClientSide && this.isAlive() && !this.isBaby() && --this.eggTime <= 0 && (!DeadlyDinosCommonConfig.GENDERS_AFFECT_BIPRODUCTS.get() || (DeadlyDinosCommonConfig.GENDERS_AFFECT_BIPRODUCTS.get() && this.isFemale()))) {
@@ -311,9 +292,7 @@ public class Amargasaurus extends AbstractDinoMount implements GeoEntity {
 	}
 
 	@Override
-	public float getStepHeight() {
-		return 1.6F;
-	}
+	public float getStepHeight() {return 1.6F;}
 
 	public final AnimatableInstanceCache geoCache = GeckoLibUtil.createInstanceCache(this);
 
@@ -328,23 +307,23 @@ public class Amargasaurus extends AbstractDinoMount implements GeoEntity {
 
 		if (isMoving) {
 			if (this.hasEffect(MobEffects.MOVEMENT_SPEED) && !this.getAttribute(Attributes.MOVEMENT_SPEED).hasModifier(WALK_SPEED_MOD)) {
-				controller.setAnimation(RawAnimation.begin().then("walk", Animation.LoopType.LOOP));
+				controller.setAnimation(DDDAnimations.WALK);
 				controller.setAnimationSpeed(3.2);
 			} else if (this.isVehicle() && !this.getAttribute(Attributes.MOVEMENT_SPEED).hasModifier(WALK_SPEED_MOD)) {
-				controller.setAnimation(RawAnimation.begin().then("walk", Animation.LoopType.LOOP));
+				controller.setAnimation(DDDAnimations.WALK);
 				controller.setAnimationSpeed(2.6);
 			} else if (this.isVehicle() && this.getAttribute(Attributes.MOVEMENT_SPEED).hasModifier(WALK_SPEED_MOD)) {
-				controller.setAnimation(RawAnimation.begin().then("walk", Animation.LoopType.LOOP));
+				controller.setAnimation(DDDAnimations.WALK);
 				controller.setAnimationSpeed(1.1);
 			} else {
-				controller.setAnimation(RawAnimation.begin().then("walk", Animation.LoopType.LOOP));
+				controller.setAnimation(DDDAnimations.WALK);
 				controller.setAnimationSpeed(1.5);
 			}
 		} else {
 			if (this.isSaddled() && !this.isVehicle() && DeadlyDinosCommonConfig.GROUND_TIE.get()) {
 				controller.setAnimation(RawAnimation.begin().then("ground_tied_idle", Animation.LoopType.LOOP));
 			} else {
-				controller.setAnimation(RawAnimation.begin().then("idle", Animation.LoopType.LOOP));
+				controller.setAnimation(DDDAnimations.IDLE);
 			}
 			controller.setAnimationSpeed(0.7);
 		}
@@ -353,14 +332,11 @@ public class Amargasaurus extends AbstractDinoMount implements GeoEntity {
 	}
 
 	public <T extends GeoAnimatable> PlayState eatingPredicate(software.bernie.geckolib.core.animation.AnimationState<T> tAnimationState) {
-
 		AnimationController<T> controller = tAnimationState.getController();
-
 		if (this.isEating()) {
 			controller.setAnimation(RawAnimation.begin().then("attack", Animation.LoopType.PLAY_ONCE));
 			controller.setAnimationSpeed(0.8);
 		}
-
 		return PlayState.CONTINUE;
 	}
 
@@ -372,9 +348,7 @@ public class Amargasaurus extends AbstractDinoMount implements GeoEntity {
 	}
 
 	@Override
-	public AnimatableInstanceCache getAnimatableInstanceCache() {
-		return this.geoCache;
-	}
+	public AnimatableInstanceCache getAnimatableInstanceCache() {return this.geoCache;}
 
 	public SoundEvent getAmbientSound() {
 		super.getAmbientSound();
@@ -399,59 +373,31 @@ public class Amargasaurus extends AbstractDinoMount implements GeoEntity {
 	@Override
 	public LivingEntity getControllingPassenger() {
 		LivingEntity firstPassenger = (LivingEntity) this.getFirstPassenger();
-		if (firstPassenger != null && this.isSaddled()) {
-			return firstPassenger;
-		}
+		if (firstPassenger != null && this.isSaddled()) return firstPassenger;
 		return null;
 	}
 
 	@Override
-	public boolean canAddPassenger(Entity entity) {
-		return this.getPassengers().size() < 3;
-	}
+	public boolean canAddPassenger(Entity entity) {return this.getPassengers().size() < 3;}
 
 	@Override
 	public void positionRider(Entity entity, MoveFunction moveFunction) {
-		if (this.hasPassenger(entity)) {
-			entity.setPos(this.calcOffset(0, 3.8, 0));
-		}
+		if (this.hasPassenger(entity)) entity.setPos(this.calcOffset(0, 3.8, 0));
 	}
 
 	// Generates the base texture
-	public ResourceLocation getFemaleTextureLocation() {
-		return AmargasaurusModel.FemaleVariant.variantFromOrdinal(getVariant()).resourceLocation;
-	}
-
-	public ResourceLocation getMaleTextureLocation() {
-		return AmargasaurusModel.MaleVariant.variantFromOrdinal(getVariant()).resourceLocation;
-	}
-
+	public ResourceLocation getFemaleTextureLocation() {return AmargasaurusModel.FemaleVariant.variantFromOrdinal(getVariant()).resourceLocation;}
+	public ResourceLocation getMaleTextureLocation() {return AmargasaurusModel.MaleVariant.variantFromOrdinal(getVariant()).resourceLocation;}
 	public static final EntityDataAccessor<Integer> VARIANT = SynchedEntityData.defineId(Amargasaurus.class, EntityDataSerializers.INT);
-
-	public int getVariant() {
-		return this.entityData.get(VARIANT);
-	}
-
-	public void setVariant(int variant) {
-		this.entityData.set(VARIANT, variant);
-	}
+	public int getVariant() {return this.entityData.get(VARIANT);}
+	public void setVariant(int variant) {this.entityData.set(VARIANT, variant);}
 
 	@Override
 	public void readAdditionalSaveData(CompoundTag tag) {
 		super.readAdditionalSaveData(tag);
-
-		if (tag.contains("Variant")) {
-			setVariant(tag.getInt("Variant"));
-		}
-
-		if (tag.contains("Gender")) {
-			setGender(tag.getInt("Gender"));
-		}
-
-		if (tag.contains("EggLayTime")) {
-			this.eggTime = tag.getInt("EggLayTime");
-		}
-
+		if (tag.contains("Variant")) setVariant(tag.getInt("Variant"));
+		if (tag.contains("Gender")) setGender(tag.getInt("Gender"));
+		if (tag.contains("EggLayTime")) this.eggTime = tag.getInt("EggLayTime");
 		this.entityData.set(MODE, tag.getInt("Mode"));
 	}
 
@@ -467,11 +413,8 @@ public class Amargasaurus extends AbstractDinoMount implements GeoEntity {
 	@Override
 	@Nullable
 	public SpawnGroupData finalizeSpawn(ServerLevelAccessor serverLevelAccessor, DifficultyInstance instance, MobSpawnType spawnType, @Nullable SpawnGroupData data, @Nullable CompoundTag tag) {
-		if (data == null) {
-			data = new AgeableMobGroupData(0.2F);
-		}
+		if (data == null) data = new AgeableMobGroupData(0.2F);
 		Random random = new Random();
-
 		setGender(random.nextInt(Gender.values().length));
 
 		if (this.isFemale()) {
@@ -483,9 +426,7 @@ public class Amargasaurus extends AbstractDinoMount implements GeoEntity {
 		return super.finalizeSpawn(serverLevelAccessor, instance, spawnType, data, tag);
 	}
 
-	public boolean canParent() {
-		return !this.isVehicle() && !this.isBaby() && this.isInLove();
-	}
+	public boolean canParent() {return !this.isVehicle() && !this.isBaby() && this.isInLove();}
 
 	public boolean canMate(Animal animal) {
 		if (animal == this) {
@@ -524,9 +465,7 @@ public class Amargasaurus extends AbstractDinoMount implements GeoEntity {
 	}
 
 	public void dropFertilizedEgg(ServerLevel serverLevel) {
-		if (!this.isFemale() || !DeadlyDinosCommonConfig.GENDERS_AFFECT_BREEDING.get()) {
-			return;
-		}
+		if (!this.isFemale() || !DeadlyDinosCommonConfig.GENDERS_AFFECT_BREEDING.get()) return;
 
 		if ((this.isFemale() && DeadlyDinosCommonConfig.GENDERS_AFFECT_BREEDING.get()) || !DeadlyDinosCommonConfig.GENDERS_AFFECT_BREEDING.get()) {
 			ItemStack fertilizedEgg = new ItemStack(DDDItems.FERTILIZED_AMARGASAURUS_EGG.get());
@@ -560,5 +499,4 @@ public class Amargasaurus extends AbstractDinoMount implements GeoEntity {
 			this.spawnAtLocation(DDDItems.AMARGASAURUS_TROPHY.get());
 		}
 	}
-
 }

@@ -10,23 +10,15 @@ import snownee.jade.api.ITooltip;
 import snownee.jade.api.config.IPluginConfig;
 
 public class TamableDinoGenderTooltip implements IEntityComponentProvider {
-
-    public TamableDinoGenderTooltip() {
-    }
+    public TamableDinoGenderTooltip() {}
 
     @Override
     public void appendTooltip(ITooltip tooltip, EntityAccessor entityAccessor, IPluginConfig iPluginConfig) {
         AbstractTamableDino animal = (AbstractTamableDino)entityAccessor.getEntity();
-        if (animal.isFemale()) {
-            tooltip.add(Component.translatable("tooltip.deadlydinos.jade.female.tooltip"));
-        } else if (animal.isMale()) {
-            tooltip.add(Component.translatable("tooltip.deadlydinos.jade.male.tooltip"));
-        }
+        if (animal.isFemale()) tooltip.add(Component.translatable("tooltip.deadlydinos.jade.female.tooltip"));
+        else if (animal.isMale()) tooltip.add(Component.translatable("tooltip.deadlydinos.jade.male.tooltip"));
     }
 
     @Override
-    public ResourceLocation getUid() {
-        return new ResourceLocation(DeadlyDinos.MODID, "ddd_tooltips");
-    }
-
+    public ResourceLocation getUid() {return new ResourceLocation(DeadlyDinos.MODID, "ddd_tooltips");}
 }

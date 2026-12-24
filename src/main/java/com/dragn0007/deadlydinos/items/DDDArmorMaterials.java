@@ -30,6 +30,7 @@ public enum DDDArmorMaterials implements ArmorMaterial {
         p_266653_.put(ArmorItem.Type.CHESTPLATE, 16);
         p_266653_.put(ArmorItem.Type.HELMET, 11);
     });
+
     private final String name;
     private final int durabilityMultiplier;
     private final EnumMap<ArmorItem.Type, Integer> protectionFunctionForType;
@@ -51,38 +52,13 @@ public enum DDDArmorMaterials implements ArmorMaterial {
         this.repairIngredient = repairMaterial;
     }
 
-    public int getDurabilityForType(ArmorItem.Type p_266745_) {
-        return HEALTH_FUNCTION_FOR_TYPE.get(p_266745_) * this.durabilityMultiplier;
-    }
-
-    public int getDefenseForType(ArmorItem.Type p_266752_) {
-        return this.protectionFunctionForType.get(p_266752_);
-    }
-
-    public int getEnchantmentValue() {
-        return this.enchantmentValue;
-    }
-
-    public SoundEvent getEquipSound() {
-        return this.sound;
-    }
-
-    public Ingredient getRepairIngredient() {
-        return this.repairIngredient.get();
-    }
-
-    public String getName() {
-        return DeadlyDinos.MODID + ":" + this.name;
-    }
-
-    public float getToughness() {
-        return this.toughness;
-    }
-    public float getKnockbackResistance() {
-        return this.knockbackResistance;
-    }
-
-    public String getSerializedName() {
-        return DeadlyDinos.MODID + ":" + this.name;
-    }
+    public int getDurabilityForType(ArmorItem.Type p_266745_) {return HEALTH_FUNCTION_FOR_TYPE.get(p_266745_) * this.durabilityMultiplier;}
+    public int getDefenseForType(ArmorItem.Type p_266752_) {return this.protectionFunctionForType.get(p_266752_);}
+    public int getEnchantmentValue() {return this.enchantmentValue;}
+    public SoundEvent getEquipSound() {return this.sound;}
+    public Ingredient getRepairIngredient() {return this.repairIngredient.get();}
+    public String getName() {return DeadlyDinos.MODID + ":" + this.name;}
+    public float getToughness() {return this.toughness;}
+    public float getKnockbackResistance() {return this.knockbackResistance;}
+    public String getSerializedName() {return DeadlyDinos.MODID + ":" + this.name;}
 }

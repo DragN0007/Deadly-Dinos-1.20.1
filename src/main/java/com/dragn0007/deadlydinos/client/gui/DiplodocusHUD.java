@@ -24,15 +24,11 @@ public class DiplodocusHUD {
             if(!minecraft.options.hideGui && player instanceof LocalPlayer && player.getVehicle() instanceof Diplodocus dinoMount) {
                 Diplodocus.Mode mode = Diplodocus.Mode.values()[dinoMount.mode()];
                 ResourceLocation texture = mode.texture;
-
                 int x = (screenWidth / 2) + 92;
                 int y = screenHeight - 32;
-
                 gui.setupOverlayRenderState(true, false);
                 guiGraphics.blit(texture, x, y, 0, 0, 32, 32);
-
             }
         });
-
     }
 }
