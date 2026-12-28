@@ -24,6 +24,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.tags.BiomeTags;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
@@ -50,6 +51,7 @@ import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
+import net.minecraftforge.common.Tags;
 import software.bernie.geckolib.animatable.GeoEntity;
 import software.bernie.geckolib.core.animatable.GeoAnimatable;
 import software.bernie.geckolib.core.animatable.instance.AnimatableInstanceCache;
@@ -365,7 +367,6 @@ public class Utahraptor extends AbstractDino implements GeoEntity {
     @Override
     public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
         controllers.add(new AnimationController<>(this, "controller", 2, this::predicate));
-        controllers.add(new AnimationController<>(this, "eatingController", 2, this::eatingPredicate));
         controllers.add(DDDAnimations.genericAttackAnimation(this, DDDAnimations.ATTACK));
     }
 
@@ -558,14 +559,22 @@ public class Utahraptor extends AbstractDino implements GeoEntity {
     }
 
     public void setColor() {
-        if (random.nextDouble() < 0.02) {
-            int[] variants = {4,5}; //melanistic & albino
+        if (random.nextDouble() <= 0.02) {
+            int[] variants = {4,5}; //pick between melanistic & albino 2% of the time
             int randomIndex = new Random().nextInt(variants.length);
             this.setVariant(variants[randomIndex]);
-        } else {
-            int[] variants = {0,1,2,3};
-            int randomIndex = new Random().nextInt(variants.length);
-            this.setVariant(variants[randomIndex]);
+        } else { //pick a biome-specific common skin 88% of the time
+            if (random.nextDouble() > 0.02 && random.nextDouble() <= 0.90) {
+                if (this.getBiomeIn(BiomeTags.IS_SAVANNA) || this.getBiomeIn(Tags.Biomes.IS_DESERT)) this.setVariant(0);
+                if (this.getBiomeIn(Tags.Biomes.IS_WET)) this.setVariant(1);
+                if (this.getBiomeIn(Tags.Biomes.IS_CONIFEROUS)) this.setVariant(4);
+                if (this.getBiomeIn(BiomeTags.IS_FOREST)) this.setVariant(2);
+                if (this.getBiomeIn(BiomeTags.IS_BADLANDS)) this.setVariant(3);
+            } else {
+                int[] variants = {0,1,2,3}; //pick a random common skin 10% of the time
+                int randomIndex = new Random().nextInt(variants.length);
+                this.setVariant(variants[randomIndex]);
+            }
         }
     }
 

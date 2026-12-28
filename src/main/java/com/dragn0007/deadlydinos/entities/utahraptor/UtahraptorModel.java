@@ -71,6 +71,7 @@ public class UtahraptorModel extends DefaultedEntityGeoModel<Utahraptor> {
         BLUE("blue.png"),
         GREEN("green.png"),
         PLUM("plum.png"),
+        GRACKLE("plum.png"),
         MELANISTIC("melanistic.png"),
         ALBINO("albino.png");
 

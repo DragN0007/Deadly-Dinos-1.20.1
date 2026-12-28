@@ -3,7 +3,6 @@ package com.dragn0007.deadlydinos.items.eggs;
 import com.dragn0007.deadlydinos.entities.AbstractDino;
 import com.dragn0007.deadlydinos.entities.EntityTypes;
 import com.dragn0007.deadlydinos.entities.acrocanthosaurus.Acrocanthosaurus;
-import com.dragn0007.deadlydinos.entities.acrocanthosaurus.AcrocanthosaurusModel;
 import com.dragn0007.deadlydinos.items.DDDItems;
 import net.minecraft.core.particles.ItemParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
@@ -60,19 +59,9 @@ public class ThrownAcrocanthosaurusEgg extends ThrowableItemProjectile {
                Acrocanthosaurus dino = EntityTypes.ACROCANTHOSAURUS.get().create(this.level());
                dino.setAge(-24000);
                dino.moveTo(this.getX(), this.getY(), this.getZ(), this.getYRot(), 0.0F);
-
                Random random = new Random();
-
                dino.setGender(random.nextInt(AbstractDino.Gender.values().length));
-
-               if (dino.isFemale()) {
-                  dino.setVariant(random.nextInt(AcrocanthosaurusModel.FemaleVariant.values().length));
-               } else if (dino.isMale()) {
-                  dino.setVariant(random.nextInt(AcrocanthosaurusModel.MaleVariant.values().length));
-               } else {
-                  dino.setVariant(0);
-               }
-
+               dino.setColor();
                this.level().addFreshEntity(dino);
             }
          }

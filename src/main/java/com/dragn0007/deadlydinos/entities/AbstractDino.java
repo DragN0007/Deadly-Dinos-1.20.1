@@ -7,6 +7,7 @@ import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.tags.TagKey;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.entity.ai.goal.MoveToBlockGoal;
@@ -36,6 +37,8 @@ public abstract class AbstractDino extends Animal {
     public boolean doneStalking = false;
     public boolean isDoneStalking() {return this.doneStalking;}
     public void setDoneStalking(boolean doneStalking) {this.doneStalking = doneStalking;}
+
+    public boolean getBiomeIn(TagKey tags) {return this.level().getBiome(this.getOnPos()).is(tags);}
 
     public boolean isOnSand() {
         BlockState blockState = this.level().getBlockState(this.blockPosition().below());

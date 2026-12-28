@@ -59,19 +59,9 @@ public class ThrownUtahraptorEgg extends ThrowableItemProjectile {
                Utahraptor dino = EntityTypes.UTAHRAPTOR.get().create(this.level());
                dino.setAge(-24000);
                dino.moveTo(this.getX(), this.getY(), this.getZ(), this.getYRot(), 0.0F);
-
                Random random = new Random();
-
                dino.setGender(random.nextInt(AbstractDino.Gender.values().length));
-
-//               if (dino.isFemale()) {
-//                  dino.setVariant(random.nextInt(UtahraptorModel.Variant.values().length));
-//               } else if (dino.isMale()) {
-//                  dino.setVariant(random.nextInt(UtahraptorModel.MaleVariant.values().length));
-//               } else {
-//                  dino.setVariant(0);
-//               }
-
+               dino.setColor(); //this is gonna be reworked to just take the parents' colors anyway
                this.level().addFreshEntity(dino);
             }
          }
