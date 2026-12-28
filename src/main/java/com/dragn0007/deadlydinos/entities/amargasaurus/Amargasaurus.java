@@ -312,11 +312,7 @@ public class Amargasaurus extends AbstractDinoMount implements GeoEntity {
 				controller.setAnimationSpeed(1.5);
 			}
 		} else {
-			if (this.isSaddled() && !this.isVehicle() && DeadlyDinosCommonConfig.GROUND_TIE.get()) {
-				controller.setAnimation(RawAnimation.begin().then("ground_tied_idle", Animation.LoopType.LOOP));
-			} else {
-				controller.setAnimation(DDDAnimations.IDLE);
-			}
+			controller.setAnimation(DDDAnimations.IDLE);
 			controller.setAnimationSpeed(0.7);
 		}
 
