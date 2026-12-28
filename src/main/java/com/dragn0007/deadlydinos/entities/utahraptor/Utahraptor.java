@@ -20,7 +20,6 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
@@ -83,8 +82,12 @@ public class Utahraptor extends AbstractDino implements GeoEntity {
         return levelAccessor.getBlockState(pos.below()).is(BlockTags.RABBITS_SPAWNABLE_ON) && isBrightEnoughToSpawn(levelAccessor, pos);
     }
 
-    public static final Ingredient FOOD_ITEMS = Ingredient.of(DDDTags.Items.CARNIVORE_EATS);
+    public float prevRot = 0;
+    public float prevYRot1 = 0;
+    public float prevYRot2 = 0;
+    public float prevYRot3 = 0;
 
+    public static final Ingredient FOOD_ITEMS = Ingredient.of(DDDTags.Items.CARNIVORE_EATS);
     public boolean isFood(ItemStack itemStack) {return FOOD_ITEMS.test(itemStack);}
 
     public void registerGoals() {
@@ -181,29 +184,16 @@ public class Utahraptor extends AbstractDino implements GeoEntity {
     }
 
     @Override
-    public int calculateFallDamage(float v, float v1) {
-        return super.calculateFallDamage(v, v1) - 10;
-    }
+    public int calculateFallDamage(float v, float v1) {return super.calculateFallDamage(v, v1) - 10;}
 
     public Utahraptor leader;
     public int packSize = 1;
-
-    public int getMaxHerdSize() {
-        return DeadlyDinosCommonConfig.UTAHRAPTOR_MAX_PACK_COUNT.get();
-    }
-
-    public boolean hasFollowers() {
-        return this.packSize > 1;
-    }
-
-    public boolean inRangeOfLeader() {
-        return this.distanceToSqr(this.leader) <= 121.0D;
-    }
+    public int getMaxHerdSize() {return DeadlyDinosCommonConfig.UTAHRAPTOR_MAX_PACK_COUNT.get();}
+    public boolean hasFollowers() {return this.packSize > 1;}
+    public boolean inRangeOfLeader() {return this.distanceToSqr(this.leader) <= 121.0D;}
 
     public void pathToLeader() {
-        if (this.isFollower()) {
-            this.getNavigation().moveTo(this.leader, 1.0D);
-        }
+        if (this.isFollower()) this.getNavigation().moveTo(this.leader, 1.0D);
     }
 
     public void addFollowers(Stream<? extends Utahraptor> p_27534_) {
@@ -246,15 +236,12 @@ public class Utahraptor extends AbstractDino implements GeoEntity {
 
     public void tick() {
         super.tick();
-
         if (!this.level().isClientSide && this.isAggressive()) this.setClimbing(this.horizontalCollision);
 
         if (this.hasFollowers() && this.level().random.nextInt(200) == 1) {
             List<? extends Utahraptor> list = this.level().getEntitiesOfClass(this.getClass(),
                     this.getBoundingBox().inflate(20.0D, 20.0D, 20.0D));
-            if (list.size() <= 1) {
-                this.packSize = 1;
-            }
+            if (list.size() <= 1) this.packSize = 1;
         }
 
         if (eggsLaid >= DeadlyDinosCommonConfig.DINO_EGG_LAY_AMOUNT.get() && eggLayCooldown >= 100) {
@@ -285,38 +272,22 @@ public class Utahraptor extends AbstractDino implements GeoEntity {
         MobEffectInstance effectInstance = new MobEffectInstance(MobEffects.DAMAGE_BOOST, 200, 1, false, false);
         this.addEffect(effectInstance);
     }
-
-    public boolean hasStrengthEffect() {
-        return this.hasEffect(MobEffects.DAMAGE_BOOST);
-    }
-
-    public void removeStrengthEffect() {
-        this.removeEffect(MobEffects.DAMAGE_BOOST);
-    }
+    public boolean hasStrengthEffect() {return this.hasEffect(MobEffects.DAMAGE_BOOST);}
+    public void removeStrengthEffect() {this.removeEffect(MobEffects.DAMAGE_BOOST);}
 
     public void applySpeedEffect() {
         MobEffectInstance effectInstance = new MobEffectInstance(MobEffects.MOVEMENT_SPEED, 200, 0, false, false);
         this.addEffect(effectInstance);
     }
-
-    public boolean hasSpeedEffect() {
-        return this.hasEffect(MobEffects.MOVEMENT_SPEED);
-    }
-
-    public void removeSpeedEffect() {
-        this.removeEffect(MobEffects.MOVEMENT_SPEED);
-    }
+    public boolean hasSpeedEffect() {return this.hasEffect(MobEffects.MOVEMENT_SPEED);}
+    public void removeSpeedEffect() {this.removeEffect(MobEffects.MOVEMENT_SPEED);}
 
     public int eggTime = this.random.nextInt(DeadlyDinosCommonConfig.DINO_EGG_LAY_TIME.get()) + 6000;
 
     @Override
     public void aiStep() {
         super.aiStep();
-
-        if (this.level().random.nextInt(400) == 0) {
-            imitateNearbyMobs(this.level(), this);
-        }
-
+        if (this.level().random.nextInt(400) == 0) {imitateNearbyMobs(this.level(), this);}
 
         if (DeadlyDinosCommonConfig.ALLOW_EGG_LAY.get()) {
             if (!this.level().isClientSide && this.isAlive() && !this.isBaby() && --this.eggTime <= 0 && (!DeadlyDinosCommonConfig.GENDERS_AFFECT_BIPRODUCTS.get() || (DeadlyDinosCommonConfig.GENDERS_AFFECT_BIPRODUCTS.get() && this.isFemale()))) {
@@ -340,13 +311,10 @@ public class Utahraptor extends AbstractDino implements GeoEntity {
                 }
             }
         }
-
     }
 
     @Override
-    public float getStepHeight() {
-        return 1.6F;
-    }
+    public float getStepHeight() {return 1.6F;}
 
     public final AnimatableInstanceCache geoCache = GeckoLibUtil.createInstanceCache(this);
 
@@ -368,14 +336,14 @@ public class Utahraptor extends AbstractDino implements GeoEntity {
                 controller.setAnimation(DDDAnimations.SPRINT);
                 controller.setAnimationSpeed(2.2);
             } else if (currentSpeed < stalkSpeedThreshold) {
-                controller.setAnimation(RawAnimation.begin().then("stalk", Animation.LoopType.LOOP));
+                controller.setAnimation(DDDAnimations.STALK);
                 controller.setAnimationSpeed(1.0);
             } else if (isClimbing() && !this.onGround()) {
                 controller.setAnimation(RawAnimation.begin().then("climb", Animation.LoopType.LOOP));
                 controller.setAnimationSpeed(1.0);
             } else {
                 controller.setAnimation(DDDAnimations.WALK);
-                controller.setAnimationSpeed(2.0);
+                controller.setAnimationSpeed(2.1);
             }
         } else {
             controller.setAnimation(DDDAnimations.IDLE);
@@ -386,14 +354,11 @@ public class Utahraptor extends AbstractDino implements GeoEntity {
     }
 
     public <T extends GeoAnimatable> PlayState eatingPredicate(software.bernie.geckolib.core.animation.AnimationState<T> tAnimationState) {
-
         AnimationController<T> controller = tAnimationState.getController();
-
         if (this.isEating()) {
             controller.setAnimation(RawAnimation.begin().then("attack", Animation.LoopType.PLAY_ONCE));
             controller.setAnimationSpeed(0.8);
         }
-
         return PlayState.CONTINUE;
     }
 
@@ -405,12 +370,9 @@ public class Utahraptor extends AbstractDino implements GeoEntity {
     }
 
     @Override
-    public AnimatableInstanceCache getAnimatableInstanceCache() {
-        return this.geoCache;
-    }
+    public AnimatableInstanceCache getAnimatableInstanceCache() {return this.geoCache;}
 
-    public static final Predicate<Mob> NOT_RAPTOR_PREDICATE =
-            mob -> mob != null && Utahraptor.MOB_SOUND_MAP.containsKey(mob.getType());
+    public static final Predicate<Mob> NOT_RAPTOR_PREDICATE = mob -> mob != null && Utahraptor.MOB_SOUND_MAP.containsKey(mob.getType());
 
     static final Map<EntityType<?>, SoundEvent> MOB_SOUND_MAP = Util.make(Maps.newHashMap(), (map) -> {
         map.put(EntityType.COW, SoundEvents.COW_AMBIENT);
@@ -481,18 +443,11 @@ public class Utahraptor extends AbstractDino implements GeoEntity {
         return false;
     }
 
-    public float getVoicePitch() {
-        return getPitch(this.random);
-    }
-
-    public static float getPitch(RandomSource source) {
-        return (source.nextFloat() - source.nextFloat()) * 0.2F + 1.0F;
-    }
+    public float getVoicePitch() {return getPitch(this.random);}
+    public static float getPitch(RandomSource source) {return (source.nextFloat() - source.nextFloat()) * 0.2F + 1.0F;}
 
     @Nullable
-    public SoundEvent getAmbientSound() {
-        return getAmbient(this.level(), this.level().random);
-    }
+    public SoundEvent getAmbientSound() {return getAmbient(this.level(), this.level().random);}
 
     public static SoundEvent getAmbient(Level level, RandomSource source) {
         if (level.getDifficulty() != Difficulty.PEACEFUL && source.nextInt(1000) == 0) {
@@ -503,9 +458,7 @@ public class Utahraptor extends AbstractDino implements GeoEntity {
         }
     }
 
-    public static SoundEvent getImitatedSound(EntityType<?> type) {
-        return MOB_SOUND_MAP.getOrDefault(type, DDDSoundEvents.RAPTOR_AMBIENT.get());
-    }
+    public static SoundEvent getImitatedSound(EntityType<?> type) {return MOB_SOUND_MAP.getOrDefault(type, DDDSoundEvents.RAPTOR_AMBIENT.get());}
 
     public SoundEvent getDeathSound() {
         super.getDeathSound();
@@ -517,29 +470,12 @@ public class Utahraptor extends AbstractDino implements GeoEntity {
         return SoundEvents.PHANTOM_DEATH;
     }
 
-    public void playStepSound(BlockPos p_28254_, BlockState p_28255_) {
-        this.playSound(SoundEvents.WOLF_STEP, 0.15F, 1.0F);
-    }
+    public void playStepSound(BlockPos p_28254_, BlockState p_28255_) {this.playSound(SoundEvents.WOLF_STEP, 0.15F, 1.0F);}
 
     // Generates the base texture
-    public ResourceLocation getFemaleTextureLocation() {
-        return UtahraptorModel.FemaleVariant.variantFromOrdinal(getVariant()).resourceLocation;
-    }
-
-    public ResourceLocation getMaleTextureLocation() {
-        return UtahraptorModel.MaleVariant.variantFromOrdinal(getVariant()).resourceLocation;
-    }
-
-    public static final EntityDataAccessor<Integer> VARIANT = SynchedEntityData.defineId(Utahraptor.class,
-            EntityDataSerializers.INT);
-
-    public int getVariant() {
-        return this.entityData.get(VARIANT);
-    }
-
-    public void setVariant(int variant) {
-        this.entityData.set(VARIANT, variant);
-    }
+    public static final EntityDataAccessor<Integer> VARIANT = SynchedEntityData.defineId(Utahraptor.class, EntityDataSerializers.INT);
+    public int getVariant() {return this.entityData.get(VARIANT);}
+    public void setVariant(int variant) {this.entityData.set(VARIANT, variant);}
 
     @Override
     public void readAdditionalSaveData(CompoundTag tag) {
@@ -562,15 +498,8 @@ public class Utahraptor extends AbstractDino implements GeoEntity {
     public SpawnGroupData finalizeSpawn(ServerLevelAccessor serverLevelAccessor, DifficultyInstance instance, MobSpawnType spawnType, @Nullable SpawnGroupData data, @Nullable CompoundTag tag) {
         if (data == null) data = new AgeableMobGroupData(0.2F);
         Random random = new Random();
-
         setGender(random.nextInt(Gender.values().length));
-
-        if (this.isFemale()) {
-            setVariant(random.nextInt(UtahraptorModel.FemaleVariant.values().length));
-        } else if (this.isMale()) {
-            setVariant(random.nextInt(UtahraptorModel.MaleVariant.values().length));
-        }
-
+        this.setColor();
         return super.finalizeSpawn(serverLevelAccessor, instance, spawnType, data, tag);
     }
 
@@ -628,13 +557,25 @@ public class Utahraptor extends AbstractDino implements GeoEntity {
         this.entityData.define(DATA_FLAGS_ID, (byte) 0);
     }
 
+    public void setColor() {
+        if (random.nextDouble() < 0.02) {
+            int[] variants = {4,5}; //melanistic & albino
+            int randomIndex = new Random().nextInt(variants.length);
+            this.setVariant(variants[randomIndex]);
+        } else {
+            int[] variants = {0,1,2,3};
+            int randomIndex = new Random().nextInt(variants.length);
+            this.setVariant(variants[randomIndex]);
+        }
+    }
+
     @Override
     public void dropCustomDeathLoot(DamageSource p_33574_, int p_33575_, boolean p_33576_) {
         super.dropCustomDeathLoot(p_33574_, p_33575_, p_33576_);
         Random random = new Random();
 
         int eggChance = random.nextInt(100);
-        if (this.isFemale() && this.isFemale() && eggChance <= DeadlyDinosCommonConfig.EGG_CHANCE.get()) {
+        if (this.isFemale() && eggChance <= DeadlyDinosCommonConfig.EGG_CHANCE.get()) {
             this.spawnAtLocation(DDDItems.FERTILIZED_UTAHRAPTOR_EGG.get());
         }
 

@@ -21,6 +21,7 @@ public class DDDAnimations {
     public static final RawAnimation WALK = RawAnimation.begin().then("walk", Animation.LoopType.LOOP);
     public static final RawAnimation RUN = RawAnimation.begin().then("run", Animation.LoopType.LOOP);
     public static final RawAnimation SPRINT = RawAnimation.begin().then("sprint", Animation.LoopType.LOOP);
+    public static final RawAnimation STALK = RawAnimation.begin().then("stalk", Animation.LoopType.LOOP);
     public static final RawAnimation JUMP = RawAnimation.begin().then("jump", Animation.LoopType.PLAY_ONCE);
     public static final RawAnimation SWIM = RawAnimation.begin().then("swim", Animation.LoopType.LOOP);
 }

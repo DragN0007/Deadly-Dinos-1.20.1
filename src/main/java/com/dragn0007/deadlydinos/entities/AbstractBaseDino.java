@@ -1,6 +1,5 @@
 package com.dragn0007.deadlydinos.entities;
 
-import net.minecraft.advancements.CriteriaTriggers;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ParticleOptions;
@@ -10,7 +9,6 @@ import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.players.OldUsersConverter;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
@@ -420,14 +418,6 @@ public abstract class AbstractBaseDino extends Animal implements ContainerListen
       }
    }
 
-   public boolean tameWithName(Player p_30638_) {
-      this.setOwnerUUID(p_30638_.getUUID());
-      this.setTamed(true);
-      if (p_30638_ instanceof ServerPlayer) CriteriaTriggers.TAME_ANIMAL.trigger((ServerPlayer)p_30638_, this);
-      this.level().broadcastEntityEvent(this, (byte)7);
-      return true;
-   }
-
    protected void tickRidden(Player p_278233_, Vec3 p_275693_) {
       super.tickRidden(p_278233_, p_275693_);
       Vec2 vec2 = this.getRiddenRotation(p_278233_);
@@ -495,7 +485,6 @@ public abstract class AbstractBaseDino extends Animal implements ContainerListen
       if (!this.inventory.getItem(0).isEmpty()) {
          p_30589_.put("SaddleItem", this.inventory.getItem(0).save(new CompoundTag()));
       }
-
    }
 
    public void readAdditionalSaveData(CompoundTag p_30565_) {

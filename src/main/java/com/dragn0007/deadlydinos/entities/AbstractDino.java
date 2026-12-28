@@ -60,9 +60,10 @@ public abstract class AbstractDino extends Animal {
 
     int eatingTick = 0;
     int doneStalkingTick = 0;
-
+    int huntCooldown = 0;
     public void tick() {
         super.tick();
+        if (huntCooldown > 0) huntCooldown--;
 
        if (eatingTick >= 20) {
            eatingTick = 0;
@@ -89,21 +90,18 @@ public abstract class AbstractDino extends Animal {
         if (tag.contains("Panicking")) this.setPanicking(tag.getBoolean("Panicking"));}
 
     public boolean isPanicking = false;
-
     public boolean isPanicking() {return this.getHealth() < this.getMaxHealth() / 3 && this.isAlive();}
     public boolean getPanicking() {return this.isPanicking;}
     public void setPanicking(boolean panicking) {this.isPanicking = panicking;}
 
     public class DinoPanicGoal extends PanicGoal {
         public DinoPanicGoal(double speedMod) {super(AbstractDino.this, speedMod);}
-
         public boolean shouldPanic() {
             return this.mob.isFreezing() || this.mob.isOnFire() || this.mob.getHealth() < this.mob.getMaxHealth() / 3 && this.mob.isAlive();
         }
     }
 
     int moreCropsTicks;
-
     static class PickCropsGoal extends MoveToBlockGoal {
         public final AbstractDino dino;
         public boolean wantsToPick;
@@ -120,7 +118,6 @@ public abstract class AbstractDino extends Animal {
                 this.canPick = false;
                 this.wantsToPick = true;
             }
-
             return super.canUse();
         }
 
@@ -157,7 +154,6 @@ public abstract class AbstractDino extends Animal {
                 this.canPick = false;
                 this.nextStartTick = 20;
             }
-
         }
 
         public boolean isValidTarget(LevelReader levelReader, BlockPos blockPos) {
@@ -174,13 +170,12 @@ public abstract class AbstractDino extends Animal {
     }
 
     static final Predicate<ItemEntity> DESIRABLE_CARNIVORE_LOOT = (itemEntity) -> !itemEntity.hasPickUpDelay() && itemEntity.isAlive() && itemEntity.getItem().is(DDDTags.Items.CARNIVORE_DESIRES);
-
     public class SearchForCarnivoreFoodGoal extends Goal {
         public SearchForCarnivoreFoodGoal() {this.setFlags(EnumSet.of(Flag.MOVE));}
 
         public boolean canUse() {
             List<ItemEntity> list = AbstractDino.this.level().getEntitiesOfClass(ItemEntity.class, AbstractDino.this.getBoundingBox().inflate(8.0D, 8.0D, 8.0D), AbstractDino.DESIRABLE_CARNIVORE_LOOT);
-            return !list.isEmpty();
+            return !list.isEmpty() && huntCooldown <= 0;
         }
 
         @Override
@@ -204,25 +199,23 @@ public abstract class AbstractDino extends Animal {
                 ItemStack itemStack = itemEntity.getItem();
                 itemStack.shrink(1);
                 if (itemStack.isEmpty()) {itemEntity.discard();}
+                huntCooldown = 1200;
             }
         }
     }
 
-
     static final Predicate<ItemEntity> DESIRABLE_HERBIVORE_LOOT = (itemEntity) -> !itemEntity.hasPickUpDelay() && itemEntity.isAlive() && itemEntity.getItem().is(DDDTags.Items.HERBIVORE_EATS);
-
     public class SearchForHerbivoreFoodGoal extends Goal {
         public SearchForHerbivoreFoodGoal() {this.setFlags(EnumSet.of(Flag.MOVE));}
 
         public boolean canUse() {
             List<ItemEntity> list = AbstractDino.this.level().getEntitiesOfClass(ItemEntity.class, AbstractDino.this.getBoundingBox().inflate(8.0D, 8.0D, 8.0D), AbstractDino.DESIRABLE_HERBIVORE_LOOT);
-            return !list.isEmpty();
+            return !list.isEmpty() && huntCooldown <= 0;
         }
 
         @Override
         public void tick() {
             List<ItemEntity> itemEntities = level().getEntitiesOfClass(ItemEntity.class, getBoundingBox().inflate(8.0D, 8.0D, 8.0D), AbstractDino.DESIRABLE_HERBIVORE_LOOT);
-
             if (!itemEntities.isEmpty()) {
                 ItemEntity itemEntity = itemEntities.get(0);
                 getNavigation().moveTo(itemEntity, 1.0D);
@@ -243,6 +236,7 @@ public abstract class AbstractDino extends Animal {
                 ItemStack itemStack = itemEntity.getItem();
                 itemStack.shrink(1);
                 if (itemStack.isEmpty()) itemEntity.discard();
+                huntCooldown = 1200;
             }
         }
     }
