@@ -71,8 +71,8 @@ public class EocarchariaModel extends DefaultedEntityGeoModel<Eocarcharia> {
         private final ResourceLocation male;
         private final ResourceLocation female;
         Variant(String name) {
-            this.male = new ResourceLocation(DeadlyDinos.MODID, "textures/entity/acrocanthosaurus/male/" + name);
-            this.female = new ResourceLocation(DeadlyDinos.MODID, "textures/entity/acrocanthosaurus/female/" + name);
+            this.male = new ResourceLocation(DeadlyDinos.MODID, "textures/entity/eocarcharia/male/" + name);
+            this.female = new ResourceLocation(DeadlyDinos.MODID, "textures/entity/eocarcharia/female/" + name);
         }
         public ResourceLocation getGenderLoc(boolean isMale) {return isMale ? male : female;}
         public static Variant variantFromOrdinal(int variant) {return Variant.values()[variant % Variant.values().length];}

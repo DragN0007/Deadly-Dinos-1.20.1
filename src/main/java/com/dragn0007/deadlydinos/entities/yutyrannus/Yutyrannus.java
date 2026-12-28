@@ -19,7 +19,6 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
@@ -76,6 +75,11 @@ public class Yutyrannus extends AbstractDinoMount implements GeoEntity {
 				.add(Attributes.ARMOR, 3D)
 				.add(Attributes.MOVEMENT_SPEED, 0.27F)
 				.add(Attributes.FOLLOW_RANGE, 48D);}
+
+	public float prevRot = 0;
+	public float prevYRot1 = 0;
+	public float prevYRot2 = 0;
+	public float prevYRot3 = 0;
 
 	public boolean canHoldBedroll() {return true;}
 
@@ -270,17 +274,13 @@ public class Yutyrannus extends AbstractDinoMount implements GeoEntity {
 				controller.setAnimationSpeed(2.0);
 			} else if (this.isVehicle() && this.getAttribute(Attributes.MOVEMENT_SPEED).hasModifier(WALK_SPEED_MOD)) {
 				controller.setAnimation(DDDAnimations.WALK);
-				controller.setAnimationSpeed(2.2);
+				controller.setAnimationSpeed(2.3);
 			} else {
 				controller.setAnimation(DDDAnimations.WALK);
-				controller.setAnimationSpeed(1.7);
+				controller.setAnimationSpeed(1.8);
 			}
 		} else {
-			if (this.isSaddled() && !this.isVehicle() && DeadlyDinosCommonConfig.GROUND_TIE.get()) {
-				controller.setAnimation(RawAnimation.begin().then("ground_tied_idle", Animation.LoopType.LOOP));
-			} else {
-				controller.setAnimation(DDDAnimations.IDLE);
-			}
+			controller.setAnimation(DDDAnimations.IDLE);
 			controller.setAnimationSpeed(0.8);
 		}
 
@@ -354,8 +354,6 @@ public class Yutyrannus extends AbstractDinoMount implements GeoEntity {
 		}}
 
 	// Generates the base texture
-	public ResourceLocation getFemaleTextureLocation() {return YutyrannusModel.FemaleVariant.variantFromOrdinal(getVariant()).resourceLocation;}
-	public ResourceLocation getMaleTextureLocation() {return YutyrannusModel.MaleVariant.variantFromOrdinal(getVariant()).resourceLocation;}
 	public static final EntityDataAccessor<Integer> VARIANT = SynchedEntityData.defineId(Yutyrannus.class, EntityDataSerializers.INT);
 	public int getVariant() {return this.entityData.get(VARIANT);}
 	public void setVariant(int variant) {this.entityData.set(VARIANT, variant);}
@@ -381,14 +379,8 @@ public class Yutyrannus extends AbstractDinoMount implements GeoEntity {
 	public SpawnGroupData finalizeSpawn(ServerLevelAccessor serverLevelAccessor, DifficultyInstance instance, MobSpawnType spawnType, @Nullable SpawnGroupData data, @Nullable CompoundTag tag) {
 		if (data == null) {data = new AgeableMobGroupData(0.2F);}
 		Random random = new Random();
-
 		setGender(random.nextInt(Gender.values().length));
-
-		if (this.isFemale()) {
-			setVariant(random.nextInt(YutyrannusModel.FemaleVariant.values().length));
-		} else if (this.isMale()) {
-			setVariant(random.nextInt(YutyrannusModel.MaleVariant.values().length));
-		}
+		setColor();
 		return super.finalizeSpawn(serverLevelAccessor, instance, spawnType, data, tag);
 	}
 
@@ -447,6 +439,18 @@ public class Yutyrannus extends AbstractDinoMount implements GeoEntity {
 		super.defineSynchedData();
 		this.entityData.define(VARIANT, 0);
 		this.entityData.define(GENDER, 0);
+	}
+
+	public void setColor() {
+		if (random.nextDouble() <= 0.02) {
+			int[] variants = {4,5}; //pick between rare melanistic & albino 2% of the time
+			int randomIndex = new Random().nextInt(variants.length);
+			this.setVariant(variants[randomIndex]);
+		} else {
+			int[] variants = {0,1,2,3};
+			int randomIndex = new Random().nextInt(variants.length);
+			this.setVariant(variants[randomIndex]);
+		}
 	}
 
 	@Override

@@ -14,7 +14,7 @@ public class DeadlyDinosCommonConfig {
     public static final ForgeConfigSpec.ConfigValue<Integer> TROPHY_CHANCE;
     public static final ForgeConfigSpec.ConfigValue<Integer> EGG_CHANCE;
     public static final ForgeConfigSpec.BooleanValue HYPER_AGGRESSION;
-    public static final ForgeConfigSpec.BooleanValue GROUND_TIE;
+    public static final ForgeConfigSpec.ConfigValue<Integer> HUNT_COOLDOWN;
     public static final ForgeConfigSpec.BooleanValue ALLOW_TAMING;
     public static final ForgeConfigSpec.BooleanValue ALLOW_EGG_LAY;
     public static final ForgeConfigSpec.ConfigValue<Integer> DINO_EGG_LAY_TIME;
@@ -62,8 +62,8 @@ public class DeadlyDinosCommonConfig {
                 .define("Fertilized Egg Drop Chance", 5);
         HYPER_AGGRESSION = BUILDER.comment("Should dinos ignore prey animals and prioritize targeting players instead?")
                 .define("Dino Hyper Aggression", true);
-        GROUND_TIE = BUILDER.comment("Should Ridable Dinos \"ground tie\", or stop moving around, when saddled & dismounted?")
-                .define("Ground Tie When Dismounted", true);
+        HUNT_COOLDOWN = BUILDER.comment("The amount of time, in ticks, a predator dino waits to target another prey animal after previously hunting. Default is 1200 ticks, or 1 minute.")
+                .define("", 1200);
         BUILDER.pop();
 
         BUILDER.push("Husbandry");

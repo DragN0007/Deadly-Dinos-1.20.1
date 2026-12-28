@@ -125,17 +125,17 @@ public class Eocarcharia extends AbstractDinoMount implements GeoEntity {
 		this.goalSelector.addGoal(1, new AvoidEntityGoal<>(this, LivingEntity.class, 15.0F, 2.0F, 1.8F,
 				entity -> entity.getType().is(DDDTags.Entity_Types.LARGE_DINOS_RUN_FROM) && !this.isTamed()));
 
-		this.goalSelector.addGoal(1, new DinoNearestAttackableTargetGoal<>(this, Player.class, 3, true, false,
+		this.goalSelector.addGoal(2, new DinoNearestAttackableTargetGoal<>(this, Player.class, 3, true, false,
 				entity -> entity instanceof Player && !this.isBaby() && !this.isTamed()));
 
 		this.goalSelector.addGoal(2, new DinoNearestAttackableTargetGoal<>(this, LivingEntity.class, 3, true, false,
-				entity -> entity.getType().is(DDDTags.Entity_Types.LARGE_PREDATOR_PREY) && !this.isBaby() && !this.isTamed()));
+				entity -> entity.getType().is(DDDTags.Entity_Types.LARGE_PREDATOR_PREY) && huntCooldown <= 0 && !this.isBaby() && !this.isTamed()));
 
 		this.goalSelector.addGoal(2, new DinoNearestAttackableTargetGoal<>(this, LivingEntity.class, 3, true, false,
 				entity -> entity.getType().is(DDDTags.Entity_Types.PREDATORS) && !entity.getType().is(DDDTags.Entity_Types.LARGE_PREDATORS) && !this.isBaby() && !(entity.getType() == (EntityTypes.EOCARCHARIA.get())) && !this.isTamed()));
 
 		this.goalSelector.addGoal(2, new DinoNearestAttackableTargetGoal<>(this, LivingEntity.class, 3, true, false,
-				entity -> entity.getType().is(DDDTags.Entity_Types.HERBIVORES) && !this.isBaby() && !this.isTamed()));
+				entity -> entity.getType().is(DDDTags.Entity_Types.HERBIVORES) && huntCooldown <= 0 && !this.isBaby() && !this.isTamed()));
 	}
 
 	public boolean doHurtTarget(Entity entity) {
@@ -187,7 +187,7 @@ public class Eocarcharia extends AbstractDinoMount implements GeoEntity {
 	}
 
 	public int regenHealthCounter = 0;
-
+	int huntCooldown;
 	public void tick() {
 		super.tick();
 		if (eggsLaid >= DeadlyDinosCommonConfig.DINO_EGG_LAY_AMOUNT.get() && eggLayCooldown >= 100) {
@@ -195,8 +195,11 @@ public class Eocarcharia extends AbstractDinoMount implements GeoEntity {
 			eggLayCooldown = 0;
 		}
 
-		regenHealthCounter++;
+		//TODO: place in all predatory dinos
+		if (huntCooldown > 0) huntCooldown--;
+		if (this.getTarget() != null && !this.getTarget().isAlive() && huntCooldown <= 0) huntCooldown = DeadlyDinosCommonConfig.HUNT_COOLDOWN.get();
 
+		regenHealthCounter++;
 		if (this.getHealth() < this.getMaxHealth() && regenHealthCounter >= 600 && this.isAlive()) {
 			this.setHealth(this.getHealth() + 2);
 			regenHealthCounter = 0;
@@ -259,7 +262,7 @@ public class Eocarcharia extends AbstractDinoMount implements GeoEntity {
 				controller.setAnimationSpeed(1.7);
 			} else {
 				controller.setAnimation(DDDAnimations.WALK);
-				controller.setAnimationSpeed(1.7);
+				controller.setAnimationSpeed(1.5);
 			}
 		} else {
 			if (this.isSaddled() && !this.isVehicle() && DeadlyDinosCommonConfig.GROUND_TIE.get()) {

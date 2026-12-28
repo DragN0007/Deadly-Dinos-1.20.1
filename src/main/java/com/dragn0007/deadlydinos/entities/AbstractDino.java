@@ -63,11 +63,8 @@ public abstract class AbstractDino extends Animal {
 
     int eatingTick = 0;
     int doneStalkingTick = 0;
-    int huntCooldown = 0;
     public void tick() {
         super.tick();
-        if (huntCooldown > 0) huntCooldown--;
-
        if (eatingTick >= 20) {
            eatingTick = 0;
            setEating(false);
@@ -178,7 +175,7 @@ public abstract class AbstractDino extends Animal {
 
         public boolean canUse() {
             List<ItemEntity> list = AbstractDino.this.level().getEntitiesOfClass(ItemEntity.class, AbstractDino.this.getBoundingBox().inflate(8.0D, 8.0D, 8.0D), AbstractDino.DESIRABLE_CARNIVORE_LOOT);
-            return !list.isEmpty() && huntCooldown <= 0;
+            return !list.isEmpty();
         }
 
         @Override
@@ -202,7 +199,6 @@ public abstract class AbstractDino extends Animal {
                 ItemStack itemStack = itemEntity.getItem();
                 itemStack.shrink(1);
                 if (itemStack.isEmpty()) {itemEntity.discard();}
-                huntCooldown = 1200;
             }
         }
     }
@@ -213,7 +209,7 @@ public abstract class AbstractDino extends Animal {
 
         public boolean canUse() {
             List<ItemEntity> list = AbstractDino.this.level().getEntitiesOfClass(ItemEntity.class, AbstractDino.this.getBoundingBox().inflate(8.0D, 8.0D, 8.0D), AbstractDino.DESIRABLE_HERBIVORE_LOOT);
-            return !list.isEmpty() && huntCooldown <= 0;
+            return !list.isEmpty();
         }
 
         @Override
@@ -239,7 +235,6 @@ public abstract class AbstractDino extends Animal {
                 ItemStack itemStack = itemEntity.getItem();
                 itemStack.shrink(1);
                 if (itemStack.isEmpty()) itemEntity.discard();
-                huntCooldown = 1200;
             }
         }
     }

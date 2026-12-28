@@ -22,7 +22,7 @@ public class DinoNearestAttackableTargetGoal<T extends LivingEntity> extends Tar
    public TargetingConditions targetConditions;
 
    public DinoNearestAttackableTargetGoal(Mob p_26060_, Class<T> p_26061_, boolean p_26062_) {
-      this(p_26060_, p_26061_, 10, p_26062_, false, (Predicate<LivingEntity>)null);
+      this(p_26060_, p_26061_, 10, p_26062_, false, null);
    }
 
    public DinoNearestAttackableTargetGoal(Mob p_199891_, Class<T> p_199892_, boolean p_199893_, Predicate<LivingEntity> p_199894_) {
@@ -30,7 +30,7 @@ public class DinoNearestAttackableTargetGoal<T extends LivingEntity> extends Tar
    }
 
    public DinoNearestAttackableTargetGoal(Mob p_26064_, Class<T> p_26065_, boolean p_26066_, boolean p_26067_) {
-      this(p_26064_, p_26065_, 10, p_26066_, p_26067_, (Predicate<LivingEntity>)null);
+      this(p_26064_, p_26065_, 10, p_26066_, p_26067_, null);
    }
 
    public DinoNearestAttackableTargetGoal(Mob p_26053_, Class<T> p_26054_, int p_26055_, boolean p_26056_, boolean p_26057_, @Nullable Predicate<LivingEntity> p_26058_) {
@@ -56,13 +56,10 @@ public class DinoNearestAttackableTargetGoal<T extends LivingEntity> extends Tar
 
    public void findTarget() {
       if (this.targetType != Player.class && this.targetType != ServerPlayer.class) {
-         this.target = this.mob.level().getNearestEntity(this.mob.level().getEntitiesOfClass(this.targetType, this.getTargetSearchArea(this.getFollowDistance()), (p_148152_) -> {
-            return true;
-         }), this.targetConditions, this.mob, this.mob.getX(), this.mob.getEyeY(), this.mob.getZ());
+         this.target = this.mob.level().getNearestEntity(this.mob.level().getEntitiesOfClass(this.targetType, this.getTargetSearchArea(this.getFollowDistance()), (p_148152_) -> true), this.targetConditions, this.mob, this.mob.getX(), this.mob.getEyeY(), this.mob.getZ());
       } else {
          this.target = this.mob.level().getNearestPlayer(this.targetConditions, this.mob, this.mob.getX(), this.mob.getEyeY(), this.mob.getZ());
       }
-
    }
 
    public void start() {
@@ -70,7 +67,5 @@ public class DinoNearestAttackableTargetGoal<T extends LivingEntity> extends Tar
       super.start();
    }
 
-   public void setTarget(@Nullable LivingEntity p_26071_) {
-      this.target = p_26071_;
-   }
+   public void setTarget(@Nullable LivingEntity p_26071_) {this.target = p_26071_;}
 }
