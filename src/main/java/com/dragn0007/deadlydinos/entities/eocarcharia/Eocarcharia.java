@@ -19,12 +19,12 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.tags.BiomeTags;
 import net.minecraft.util.Mth;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.DifficultyInstance;
@@ -48,6 +48,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
+import net.minecraftforge.common.Tags;
 import net.minecraftforge.network.NetworkHooks;
 import software.bernie.geckolib.animatable.GeoEntity;
 import software.bernie.geckolib.core.animatable.GeoAnimatable;
@@ -79,6 +80,11 @@ public class Eocarcharia extends AbstractDinoMount implements GeoEntity {
 				.add(Attributes.MOVEMENT_SPEED, 0.24F)
 				.add(Attributes.FOLLOW_RANGE, 48D);
 	}
+
+	public float prevRot = 0;
+	public float prevYRot1 = 0;
+	public float prevYRot2 = 0;
+	public float prevYRot3 = 0;
 
 	public float getRiddenSpeed(Player player) {return (float)this.getAttributeValue(Attributes.MOVEMENT_SPEED) / 1.5F;}
 
@@ -340,8 +346,6 @@ public class Eocarcharia extends AbstractDinoMount implements GeoEntity {
 	}
 
 	// Generates the base texture
-	public ResourceLocation getFemaleTextureLocation() {return EocarchariaModel.FemaleVariant.variantFromOrdinal(getVariant()).resourceLocation;}
-	public ResourceLocation getMaleTextureLocation() {return EocarchariaModel.MaleVariant.variantFromOrdinal(getVariant()).resourceLocation;}
 	public static final EntityDataAccessor<Integer> VARIANT = SynchedEntityData.defineId(Eocarcharia.class, EntityDataSerializers.INT);
 	public int getVariant() {return this.entityData.get(VARIANT);}
 	public void setVariant(int variant) {this.entityData.set(VARIANT, variant);}
@@ -367,13 +371,7 @@ public class Eocarcharia extends AbstractDinoMount implements GeoEntity {
 		if (data == null) data = new AgeableMobGroupData(0.2F);
 		Random random = new Random();
 		setGender(random.nextInt(Gender.values().length));
-
-		if (this.isFemale()) {
-			setVariant(random.nextInt(EocarchariaModel.FemaleVariant.values().length));
-		} else if (this.isMale()) {
-			setVariant(random.nextInt(EocarchariaModel.MaleVariant.values().length));
-		}
-
+		setColor();
 		return super.finalizeSpawn(serverLevelAccessor, instance, spawnType, data, tag);
 	}
 
@@ -432,6 +430,25 @@ public class Eocarcharia extends AbstractDinoMount implements GeoEntity {
 		super.defineSynchedData();
 		this.entityData.define(VARIANT, 0);
 		this.entityData.define(GENDER, 0);
+	}
+
+	public void setColor() {
+		if (random.nextDouble() <= 0.02) {
+			int[] variants = {6,7}; //pick between rare melanistic & albino 2% of the time
+			int randomIndex = new Random().nextInt(variants.length);
+			this.setVariant(variants[randomIndex]);
+		} else { //pick a biome-specific common skin 88% of the time
+			if (random.nextDouble() > 0.02 && random.nextDouble() <= 0.90) {
+				if (this.getBiomeIn(Tags.Biomes.IS_WET)) this.setVariant(0);
+				if (this.getBiomeIn(BiomeTags.IS_HILL)) this.setVariant(1);
+				if (this.getBiomeIn(Tags.Biomes.IS_DENSE)) this.setVariant(2);
+				if (this.getBiomeIn(BiomeTags.IS_SAVANNA)) this.setVariant(3);
+			} else {
+				int[] variants = {0,1,2,3,4,5}; //pick a random un/common skin 10% of the time
+				int randomIndex = new Random().nextInt(variants.length);
+				this.setVariant(variants[randomIndex]);
+			}
+		}
 	}
 
 	@Override

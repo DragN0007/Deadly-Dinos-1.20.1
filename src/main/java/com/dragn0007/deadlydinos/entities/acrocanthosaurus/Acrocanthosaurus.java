@@ -404,7 +404,7 @@ public class Acrocanthosaurus extends AbstractDino implements GeoEntity {
 
 	public void setColor() {
 		if (random.nextDouble() <= 0.02) {
-			int[] variants = {4,5}; //pick between melanistic & albino 2% of the time
+			int[] variants = {4,5}; //pick between rare melanistic & albino 2% of the time
 			int randomIndex = new Random().nextInt(variants.length);
 			this.setVariant(variants[randomIndex]);
 		} else { //pick a biome-specific common skin 88% of the time
@@ -414,7 +414,7 @@ public class Acrocanthosaurus extends AbstractDino implements GeoEntity {
 				if (this.getBiomeIn(Tags.Biomes.IS_WET)) this.setVariant(2);
 				if (this.getBiomeIn(BiomeTags.IS_HILL)) this.setVariant(3);
 			} else {
-				int[] variants = {0,1,2,3}; //pick a random common skin 10% of the time
+				int[] variants = {0,1,2,3}; //pick a random un/common skin 10% of the time
 				int randomIndex = new Random().nextInt(variants.length);
 				this.setVariant(variants[randomIndex]);
 			}

@@ -81,23 +81,15 @@ public class Amargasaurus extends AbstractDinoMount implements GeoEntity {
 				.add(Attributes.FOLLOW_RANGE, 48D);
 	}
 
-	public float getRiddenSpeed(Player player) {
-		return (float)this.getAttributeValue(Attributes.MOVEMENT_SPEED) / 1.8F;
-	}
+	public float getRiddenSpeed(Player player) {return (float)this.getAttributeValue(Attributes.MOVEMENT_SPEED) / 1.8F;}
 
 	@Override
-	public boolean canJump() {
-		return false;
-	}
+	public boolean canJump() {return false;}
 
 	@Override
-	public int getInventorySize() {
-		return 27;
-	}
+	public int getInventorySize() {return 27;}
 	public static final Ingredient FOOD_ITEMS = Ingredient.of(DDDTags.Items.HERBIVORE_EATS);
-	public boolean isFood(ItemStack itemStack) {
-		return FOOD_ITEMS.test(itemStack);
-	}
+	public boolean isFood(ItemStack itemStack) {return FOOD_ITEMS.test(itemStack);}
 
 	public void registerGoals() {
 		this.goalSelector.addGoal(0, new GroundTieGoal(this));

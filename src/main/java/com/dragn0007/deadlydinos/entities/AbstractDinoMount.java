@@ -15,6 +15,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.players.OldUsersConverter;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.tags.TagKey;
 import net.minecraft.util.Mth;
 import net.minecraft.world.*;
 import net.minecraft.world.entity.EntityType;
@@ -61,6 +62,8 @@ public abstract class AbstractDinoMount extends AbstractChestedAnimal {
     public static final float MAX_HEALTH = generateMaxHealth((p_272504_) -> {
         return p_272504_ - 1;
     });
+
+    public boolean getBiomeIn(TagKey tags) {return this.level().getBiome(this.getOnPos()).is(tags);}
 
     public float getRiddenSpeed(Player player) {
         return (float)this.getAttributeValue(Attributes.MOVEMENT_SPEED);
