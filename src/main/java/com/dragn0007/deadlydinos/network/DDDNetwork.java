@@ -1,17 +1,21 @@
-package com.dragn0007.deadlydinos.util;
+package com.dragn0007.deadlydinos.network;
 
 import com.dragn0007.deadlydinos.DeadlyDinos;
 import com.dragn0007.deadlydinos.entities.AbstractDinoMount;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.Entity;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.event.lifecycle.FMLCommonSetupEvent;
+import net.minecraftforge.network.NetworkDirection;
 import net.minecraftforge.network.NetworkEvent;
 import net.minecraftforge.network.NetworkRegistry;
+import net.minecraftforge.network.PacketDistributor;
 import net.minecraftforge.network.simple.SimpleChannel;
 
+import java.util.Optional;
 import java.util.function.Supplier;
 
 @Mod.EventBusSubscriber(modid = DeadlyDinos.MODID, bus = Mod.EventBusSubscriber.Bus.MOD)
@@ -84,6 +88,14 @@ public class DDDNetwork {
         }
     }
 
+    public static <MSG> void sendToPlayer(MSG message, ServerPlayer player) {
+        INSTANCE.send(PacketDistributor.PLAYER.with(() -> player), message);
+    }
+
+    public static <MSG> void sendToTracking(MSG message, Entity entity) {
+        INSTANCE.send(PacketDistributor.TRACKING_ENTITY.with(() -> entity), message);
+    }
+
     public static final String PROTOCOL_VERSION = "1";
     public static final SimpleChannel INSTANCE = NetworkRegistry.newSimpleChannel(
             new ResourceLocation(DeadlyDinos.MODID, "ddd_network"),
@@ -98,6 +110,8 @@ public class DDDNetwork {
             INSTANCE.registerMessage(0, HandleSpeedRequest.class, HandleSpeedRequest::encode, HandleSpeedRequest::decode, HandleSpeedRequest::handle);
             INSTANCE.registerMessage(1, ToggleTillerPowerRequest.class, ToggleTillerPowerRequest::encode, ToggleTillerPowerRequest::decode, ToggleTillerPowerRequest::handle);
             INSTANCE.registerMessage(2, ToggleBattlePowerRequest.class, ToggleBattlePowerRequest::encode, ToggleBattlePowerRequest::decode, ToggleBattlePowerRequest::handle);
+            INSTANCE.registerMessage(3, SyncReinsPacket.class, SyncReinsPacket::encode, SyncReinsPacket::decode, SyncReinsPacket::handle);
+            INSTANCE.registerMessage(4, ToggleReinsPacket.class, ToggleReinsPacket::encode, ToggleReinsPacket::decode, ToggleReinsPacket::handle, Optional.of(NetworkDirection.PLAY_TO_SERVER));
         });
     }
 }

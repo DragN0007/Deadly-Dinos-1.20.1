@@ -1,5 +1,6 @@
 package com.dragn0007.deadlydinos.entities.parasaurolophus;
 
+import com.dragn0007.deadlydinos.entities.reins.ReinsRenderHelper;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.minecraft.client.renderer.MultiBufferSource;
@@ -8,7 +9,6 @@ import software.bernie.geckolib.cache.object.BakedGeoModel;
 import software.bernie.geckolib.renderer.GeoEntityRenderer;
 
 public class ParasaurolophusRender extends GeoEntityRenderer<Parasaurolophus> {
-
     public ParasaurolophusRender(EntityRendererProvider.Context renderManager) {
         super(renderManager, new ParasaurolophusModel());
         this.addRenderLayer(new ParasaurolophusTackLayer(this));
@@ -16,7 +16,6 @@ public class ParasaurolophusRender extends GeoEntityRenderer<Parasaurolophus> {
 
     @Override
     public void preRender(PoseStack poseStack, Parasaurolophus entity, BakedGeoModel model, MultiBufferSource bufferSource, VertexConsumer buffer, boolean isReRender, float partialTick, int packedLight, int packedOverlay, float red, float green, float blue, float alpha) {
-
         if(entity.isBaby()) {
             poseStack.scale(0.3F, 0.3F, 0.3F);
             model.getBone("crest").ifPresent(b -> b.setScaleY(0.5F));
@@ -27,7 +26,6 @@ public class ParasaurolophusRender extends GeoEntityRenderer<Parasaurolophus> {
         }
 
         if (!entity.isBaby()) {
-
             if (entity.isFemale()) {
                 model.getBone("crest").ifPresent(b -> b.setScaleY(0.6F));
                 model.getBone("crest").ifPresent(b -> b.setScaleX(0.8F));
@@ -51,9 +49,9 @@ public class ParasaurolophusRender extends GeoEntityRenderer<Parasaurolophus> {
                 model.getBone("saddle").ifPresent(b -> b.setHidden(true));
                 model.getBone("reins").ifPresent(b -> b.setHidden(true));
             }
-
         }
 
+        ReinsRenderHelper.apply(model, animatable, isReRender);
         super.preRender(poseStack, animatable, model, bufferSource, buffer, isReRender, partialTick, packedLight, packedOverlay, red, green, blue, alpha);
     }
 

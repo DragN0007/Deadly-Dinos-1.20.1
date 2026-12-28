@@ -8,7 +8,6 @@ import com.dragn0007.deadlydinos.entities.EntityTypes;
 import com.dragn0007.deadlydinos.entities.ai.DinoNearestAttackableTargetGoal;
 import com.dragn0007.deadlydinos.entities.ai.DinoOwnerHurtByTargetGoal;
 import com.dragn0007.deadlydinos.entities.ai.DinoOwnerHurtTargetGoal;
-import com.dragn0007.deadlydinos.entities.ai.GroundTieGoal;
 import com.dragn0007.deadlydinos.items.DDDItems;
 import com.dragn0007.deadlydinos.util.DDDSoundEvents;
 import com.dragn0007.deadlydinos.util.DDDTags;
@@ -96,7 +95,6 @@ public class Yutyrannus extends AbstractDinoMount implements GeoEntity {
 	public boolean isFood(ItemStack itemStack) {return FOOD_ITEMS.test(itemStack);}
 
 	public void registerGoals() {
-		this.goalSelector.addGoal(0, new GroundTieGoal(this));
 		this.goalSelector.addGoal(0, new FloatGoal(this));
 		this.goalSelector.addGoal(4, new FollowParentGoal(this, 1.1D));
 		this.goalSelector.addGoal(1, new HurtByTargetGoal(this));

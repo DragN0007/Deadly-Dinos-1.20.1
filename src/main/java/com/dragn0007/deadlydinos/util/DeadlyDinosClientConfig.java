@@ -11,12 +11,11 @@ public class DeadlyDinosClientConfig {
 
     static {
         BUILDER.push("General");
-        PRED_EYE_EMISSION = BUILDER.comment("Should carnivorous dinosaurs have glowing (emission) eyes?")
+        PRED_EYE_EMISSION = BUILDER.comment("Should carnivorous dinosaurs have glowing (emissive) eyes?")
                 .define("Predator Eye Emission", true);
-        PREY_EYE_EMISSION = BUILDER.comment("Should herbivores dinosaurs have glowing (emission) eyes?")
+        PREY_EYE_EMISSION = BUILDER.comment("Should herbivorous dinosaurs have glowing (emissive) eyes?")
                 .define("Prey Eye Emission", false);
         BUILDER.pop();
         SPEC = BUILDER.build();
     }
-
 }

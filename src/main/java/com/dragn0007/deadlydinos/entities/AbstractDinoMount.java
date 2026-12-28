@@ -1,16 +1,21 @@
 package com.dragn0007.deadlydinos.entities;
 
 import com.dragn0007.deadlydinos.common.gui.MountMenu;
+import com.dragn0007.deadlydinos.entities.reins.ReinsRenderHelper;
+import com.dragn0007.deadlydinos.entities.reins.ReinsTieEntity;
 import com.dragn0007.deadlydinos.items.custom.DinosaurArmorItem;
+import com.dragn0007.deadlydinos.network.SyncReinsPacket;
 import com.dragn0007.deadlydinos.util.DDDTags;
 import com.dragn0007.deadlydinos.util.DeadlyDinosCommonConfig;
 import net.minecraft.advancements.CriteriaTriggers;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
+import net.minecraft.network.chat.Component;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.players.OldUsersConverter;
 import net.minecraft.sounds.SoundEvents;
@@ -18,10 +23,7 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.TagKey;
 import net.minecraft.util.Mth;
 import net.minecraft.world.*;
-import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.entity.EquipmentSlot;
-import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.TamableAnimal;
+import net.minecraft.world.entity.*;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
@@ -46,6 +48,7 @@ import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.phys.Vec2;
 import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.network.NetworkHooks;
+import org.spongepowered.asm.mixin.Unique;
 
 import javax.annotation.Nullable;
 import java.util.EnumSet;
@@ -59,9 +62,7 @@ public abstract class AbstractDinoMount extends AbstractChestedAnimal {
 
     public net.minecraftforge.common.util.LazyOptional<?> itemHandler = null;
 
-    public static final float MAX_HEALTH = generateMaxHealth((p_272504_) -> {
-        return p_272504_ - 1;
-    });
+    public static final float MAX_HEALTH = generateMaxHealth((p_272504_) -> p_272504_ - 1);
 
     public boolean getBiomeIn(TagKey tags) {return this.level().getBiome(this.getOnPos()).is(tags);}
 
@@ -176,6 +177,14 @@ public abstract class AbstractDinoMount extends AbstractChestedAnimal {
             List<? extends AbstractDinoMount> list = this.level().getEntitiesOfClass(this.getClass(), this.getBoundingBox().inflate(20.0D, 20.0D, 20.0D));
             if (list.size() <= 1) {
                 this.packSize = 1;
+            }
+        }
+
+        if (!this.level().isClientSide && heldByReins) {
+            if (!this.isLeashed()) {
+                if (pendingHolder == null) setHeldByReins(false);
+            } else if (!(this.isSaddled()) || this.isVehicle()) {
+                this.dropLeash(true, false);
             }
         }
     }
@@ -492,6 +501,17 @@ public abstract class AbstractDinoMount extends AbstractChestedAnimal {
         if (this.getOwnerUUID() != null) {
             compoundTag.putUUID("Owner", this.getOwnerUUID());
         }
+
+        compoundTag.putBoolean("HeldByReins", heldByReins);
+        if (!heldByReins) return;
+
+        Entity holder = this.getLeashHolder();
+        if (holder instanceof Player || holder instanceof ReinsTieEntity) {
+            compoundTag.remove("Leash");
+            compoundTag.putUUID("ReinsHolder", holder.getUUID());
+        } else if (holder == null && pendingHolder != null) {
+            compoundTag.putUUID("ReinsHolder", pendingHolder);
+        }
     }
 
     @Override
@@ -546,6 +566,9 @@ public abstract class AbstractDinoMount extends AbstractChestedAnimal {
                 this.setTamed(false);
             }
         }
+
+        heldByReins = compoundTag.getBoolean("HeldByReins");
+        pendingHolder = compoundTag.hasUUID("ReinsHolder") ? compoundTag.getUUID("ReinsHolder") : null;
     }
 
     @Nullable
@@ -827,4 +850,232 @@ public abstract class AbstractDinoMount extends AbstractChestedAnimal {
     }
 
 
+    //------------------- reins & leading code, authored by Mothfet -------------------//
+    @Unique private boolean heldByReins = false;
+    @Unique @org.jetbrains.annotations.Nullable
+    private UUID pendingHolder = null;
+    @Unique private double lastHolderX = Double.NaN;
+    @Unique private double lastHolderZ = Double.NaN;
+    @Unique private double leadVelX = 0;
+    @Unique private double leadVelZ = 0;
+    @Unique private float leadHeading = Float.NaN;
+    @Unique private boolean leadResting = false;
+    @Unique private double leadSpeed = 0;
+    @Unique private boolean leadGoingAround = false;
+
+    @Override
+    public void dropLeash(boolean broadcast, boolean dropItem) {
+        if (heldByReins && !this.level().isClientSide) {
+            setHeldByReins(false);
+            this.clearRestriction();
+            dropItem = false;
+            this.level().playSound(null, this.getX(), this.getY(), this.getZ(),
+                    SoundEvents.LEASH_KNOT_BREAK, SoundSource.NEUTRAL, 0.5F, 1.0F);
+        }
+        super.dropLeash(broadcast, dropItem);
+    }
+
+    public boolean isHeldByReins() {return heldByReins;}
+
+    public void setHeldByReins(boolean held) {
+        heldByReins = held;
+        if (!this.level().isClientSide) SyncReinsPacket.syncToTracking(this, held);
+    }
+
+    public boolean canTakeReins(Player player) {
+        boolean sneaking = player.isShiftKeyDown();
+        boolean emptyHand = player.getMainHandItem().isEmpty();
+        boolean saddled = this.isSaddled();
+        boolean tamed = this.isTamed();
+        boolean notRidden = !this.isVehicle();
+        boolean adult = !this.isBaby();
+        boolean owner = this.level().isClientSide || player.getUUID().equals(this.getOwnerUUID());
+        boolean leashOk = !this.isLeashed()
+                || (heldByReins && (this.getLeashHolder() == player || !(this.getLeashHolder() instanceof Player)));
+
+        return sneaking && emptyHand && saddled && tamed && notRidden && adult && owner && leashOk;
+    }
+
+    public void toggleReins(Player player) {
+        if (this.level().isClientSide || !canTakeReins(player)) return;
+        if (!player.getUUID().equals(this.getOwnerUUID())) {
+            player.displayClientMessage(Component.literal("This isn't your mount."), true);
+            return;
+        }
+
+        if (this.isLeashed() && this.getLeashHolder() == player) {
+            this.dropLeash(true, false);
+        } else {
+            setHeldByReins(true);
+            this.setLeashedTo(player, true);
+            this.level().playSound(null, this.getX(), this.getY(), this.getZ(),
+                    SoundEvents.LEASH_KNOT_PLACE, SoundSource.NEUTRAL, 0.5F, 1.0F);
+        }
+    }
+
+    @Override
+    protected void tickLeash() {
+        // just loaded: reconnect to the saved player or knot first
+        if (pendingHolder != null) {
+            restoreReins();
+            return;
+        }
+
+        Entity holder = this.getLeashHolder();
+        if (!heldByReins || holder == null) {
+            // not held by the reins: reset, and let vanilla handle normal leads and reloading
+            lastHolderX = Double.NaN;
+            leadHeading = Float.NaN;
+            leadResting = false;
+            leadSpeed = 0;
+            leadGoingAround = false;
+            leadVelX = 0;
+            leadVelZ = 0;
+            super.tickLeash();
+            return;
+        }
+        if (!this.isAlive() || !holder.isAlive() || holder.level() != this.level() || this.distanceTo(holder) > 10.0F) {
+            this.dropLeash(true, false);
+            return;
+        }
+
+        // tied to a knot or fence: stay within 3 blocks of it
+        if (!(holder instanceof Player)) {
+            this.restrictTo(holder.blockPosition(), 3);
+            if (this.distanceTo(holder) > 3.0F)
+                this.getNavigation().moveTo(holder.getX(), holder.getY(), holder.getZ(), speedModifier(0.1));
+            return;
+        }
+
+        // don't stop to graze while being led
+        if (this.isEating()) this.setEating(false);
+
+        // tuning
+        double behind = 3.0;     // horse's middle, blocks behind the player
+        double side = 3.0;       // blocks to the player's right (negative = left)
+        double lookAhead = 2.5;  // steer toward a point this far ahead of the spot while walking
+
+        // player speed & direction
+        if (Double.isNaN(lastHolderX)) {
+            lastHolderX = holder.getX();
+            lastHolderZ = holder.getZ();
+        }
+        double vx = holder.getX() - lastHolderX;
+        double vz = holder.getZ() - lastHolderZ;
+        lastHolderX = holder.getX();
+        lastHolderZ = holder.getZ();
+        leadVelX = leadVelX * 0.7 + vx * 0.3;
+        leadVelZ = leadVelZ * 0.7 + vz * 0.3;
+        double playerSpeed = Math.sqrt(leadVelX * leadVelX + leadVelZ * leadVelZ); // blocks per tick
+        boolean playerMoving = playerSpeed > 0.03;
+
+        // player heading
+        if (Float.isNaN(leadHeading)) {
+            leadHeading = holder.getYRot() * Mth.DEG_TO_RAD;
+        }
+        if (playerMoving) {
+            float targetHeading = (float) Math.atan2(-leadVelX, leadVelZ);
+            float diff = Mth.wrapDegrees((targetHeading - leadHeading) * Mth.RAD_TO_DEG) * Mth.DEG_TO_RAD;
+            float maxTurn = 10.0F * Mth.DEG_TO_RAD;
+            leadHeading += Mth.clamp(diff, -maxTurn, maxTurn);
+        }
+        float yaw = leadHeading;
+        Vec3 forward = new Vec3(-Mth.sin(yaw), 0, Mth.cos(yaw));
+        Vec3 right = new Vec3(-Mth.cos(yaw), 0, -Mth.sin(yaw));
+
+        // stay on player's right side
+        double lateral = (this.getX() - holder.getX()) * right.x + (this.getZ() - holder.getZ()) * right.z;
+        if (leadGoingAround) {
+            if (lateral > 0.2) {
+                leadGoingAround = false;
+            }
+        } else if (lateral < -0.5) {
+            leadGoingAround = true;
+        }
+        Vec3 spot = leadGoingAround
+                ? holder.position().add(forward.scale(-(behind + 1.0))).add(right.scale(0.5))
+                : holder.position().add(forward.scale(-behind)).add(right.scale(side));
+
+        double dx = spot.x - this.getX();
+        double dz = spot.z - this.getZ();
+        double distToSpot = Math.sqrt(dx * dx + dz * dz);
+        double behindBy = dx * forward.x + dz * forward.z;
+
+        if (distToSpot > 5.0 || (this.horizontalCollision && distToSpot > 1.5)) {
+            this.getNavigation().moveTo(spot.x, spot.y, spot.z, speedModifier(0.4));
+            return;
+        }
+        this.getNavigation().stop();
+
+        double correction = (playerMoving ? behindBy : distToSpot) * 0.08;
+
+        // speed limits based on distance from player
+        double walkSpeed = 0.13;
+        double maxSpeed = playerMoving ? Math.max(walkSpeed, playerSpeed * 1.25) : walkSpeed;
+        double target = Mth.clamp(playerSpeed + correction, 0.0, Math.min(maxSpeed, 0.45));
+
+        // speed up gently but slow down immediately
+        if (target > leadSpeed) {
+            leadSpeed = Math.min(target, leadSpeed + 0.015);
+        } else {
+            leadSpeed = target;
+        }
+        double wanted = leadSpeed;
+
+        // once resting / stopped, player must drift further before mount walks again
+        double restDistance = leadResting ? 1.6 : 1.0;
+        if ((!playerMoving && distToSpot < restDistance) || target < 0.03) {
+            leadResting = true;
+            leadSpeed = 0;
+            boolean lookGoalRunning = this.goalSelector.getRunningGoals()
+                    .anyMatch(goal -> goal.getFlags().contains(Goal.Flag.LOOK));
+            if (!lookGoalRunning) {
+                Vec3 ahead = this.position().add(forward.scale(5.0));
+                this.getLookControl().setLookAt(ahead.x, this.getEyeY(), ahead.z);
+            }
+            return;
+        }
+        leadResting = false;
+
+        // walk beside player smoothly
+        Vec3 aim = (playerMoving && !leadGoingAround) ? spot.add(forward.scale(lookAhead)) : spot;
+        this.getMoveControl().setWantedPosition(aim.x, spot.y, aim.z, speedModifier(wanted));
+    }
+
+    // turn off move goals while being led
+    @Override
+    protected void updateControlFlags() {
+        super.updateControlFlags();
+        if (heldByReins && this.getLeashHolder() instanceof Player) {
+            this.goalSelector.setControlFlag(Goal.Flag.MOVE, false);
+        }
+    }
+
+    @Unique
+    private void restoreReins() {
+        if (!(this.level() instanceof ServerLevel server)) return;
+        Entity holder = server.getEntity(pendingHolder);
+        if (holder != null && holder.isAlive()) {
+            pendingHolder = null;
+            this.setLeashedTo(holder, true);
+        } else if (this.tickCount > 200) {
+            pendingHolder = null;
+            setHeldByReins(false);
+        }
+    }
+
+    @Unique
+    private double speedModifier(double blocksPerTick) {
+        double attribute = Math.max(0.05, this.getAttributeValue(Attributes.MOVEMENT_SPEED));
+        return Math.sqrt(Math.max(0.0, blocksPerTick) / 1.6) / attribute;
+    }
+
+    @Override
+    public Vec3 getLeashOffset() {
+        if (this.level().isClientSide && this.isHeldByReins()) {
+            Vec3 anchor = ReinsRenderHelper.ropeAnchor(this);
+            if (anchor != null) return anchor;
+            else return super.getLeashOffset();
+        } else return super.getLeashOffset();
+    }
 }

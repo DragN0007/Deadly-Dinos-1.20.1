@@ -17,6 +17,7 @@ import com.dragn0007.deadlydinos.entities.mei_long.MeiLong;
 import com.dragn0007.deadlydinos.entities.olorotitan.Olorotitan;
 import com.dragn0007.deadlydinos.entities.oviraptor.Oviraptor;
 import com.dragn0007.deadlydinos.entities.parasaurolophus.Parasaurolophus;
+import com.dragn0007.deadlydinos.entities.reins.ReinsTieEntity;
 import com.dragn0007.deadlydinos.entities.spinosaurus.Spinosaurus;
 import com.dragn0007.deadlydinos.entities.tarbosaurus.Tarbosaurus;
 import com.dragn0007.deadlydinos.entities.triceratops.Triceratops;
@@ -162,5 +163,13 @@ public class EntityTypes {
             () -> EntityType.Builder.of(Anurognathus::new, MobCategory.CREATURE)
                     .sized(0.6f,0.6f)
                     .build(new ResourceLocation(MODID,"anurognathus").toString()));
+
+    //misc
+    public static final RegistryObject<EntityType<ReinsTieEntity>> REINS_TIE = ENTITY_TYPES.register("reins_tie",
+            () -> EntityType.Builder.<ReinsTieEntity>of(ReinsTieEntity::new, MobCategory.MISC)
+                    .sized(0.25f, 0.25f) // a bit bigger than the knot, so it's easier to click
+                    .clientTrackingRange(10)
+                    .updateInterval(Integer.MAX_VALUE) // no moving
+                    .build(new ResourceLocation(MODID, "reins_tie").toString()));
 }
 

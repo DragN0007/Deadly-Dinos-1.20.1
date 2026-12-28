@@ -63,7 +63,7 @@ public class DeadlyDinosCommonConfig {
         HYPER_AGGRESSION = BUILDER.comment("Should dinos ignore prey animals and prioritize targeting players instead?")
                 .define("Dino Hyper Aggression", true);
         HUNT_COOLDOWN = BUILDER.comment("The amount of time, in ticks, a predator dino waits to target another prey animal after previously hunting. Default is 1200 ticks, or 1 minute.")
-                .define("", 1200);
+                .define("Hunt Cooldown", 1200);
         BUILDER.pop();
 
         BUILDER.push("Husbandry");

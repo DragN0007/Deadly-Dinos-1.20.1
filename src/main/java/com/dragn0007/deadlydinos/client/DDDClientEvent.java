@@ -1,4 +1,4 @@
-package com.dragn0007.deadlydinos.event;
+package com.dragn0007.deadlydinos.client;
 
 import com.dragn0007.deadlydinos.DeadlyDinos;
 import com.dragn0007.deadlydinos.client.gui.MountScreen;
@@ -23,6 +23,7 @@ import com.dragn0007.deadlydinos.entities.mei_long.MeiLongRender;
 import com.dragn0007.deadlydinos.entities.olorotitan.OlorotitanRender;
 import com.dragn0007.deadlydinos.entities.oviraptor.OviraptorRender;
 import com.dragn0007.deadlydinos.entities.parasaurolophus.ParasaurolophusRender;
+import com.dragn0007.deadlydinos.entities.reins.ReinsTieRenderer;
 import com.dragn0007.deadlydinos.entities.spinosaurus.SpinosaurusRender;
 import com.dragn0007.deadlydinos.entities.tarbosaurus.TarbosaurusRender;
 import com.dragn0007.deadlydinos.entities.triceratops.TriceratopsRender;
@@ -68,6 +69,8 @@ public class DDDClientEvent {
         EntityRenderers.register(EntityTypes.MEGANEURA.get(), MeganeuraRender::new);
         EntityRenderers.register(EntityTypes.LIBANOCULEX.get(), LibanoculexRender::new);
         EntityRenderers.register(EntityTypes.SPINOSAURUS.get(), SpinosaurusRender::new);
+
+        EntityRenderers.register(EntityTypes.REINS_TIE.get(), ReinsTieRenderer::new);
 
         MenuScreens.register(DDDMenuTypes.MOUNT_MENU.get(), MountScreen::new);
         MenuScreens.register(DDDMenuTypes.SMALL_INV_MENU.get(), SmallInvScreen::new);

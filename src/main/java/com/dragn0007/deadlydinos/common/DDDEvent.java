@@ -1,4 +1,4 @@
-package com.dragn0007.deadlydinos.event;
+package com.dragn0007.deadlydinos.common;
 
 import com.dragn0007.deadlydinos.DeadlyDinos;
 import com.dragn0007.deadlydinos.entities.EntityTypes;

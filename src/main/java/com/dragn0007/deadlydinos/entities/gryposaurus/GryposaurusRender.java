@@ -1,5 +1,6 @@
 package com.dragn0007.deadlydinos.entities.gryposaurus;
 
+import com.dragn0007.deadlydinos.entities.reins.ReinsRenderHelper;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.minecraft.client.renderer.MultiBufferSource;
@@ -17,7 +18,6 @@ public class GryposaurusRender extends GeoEntityRenderer<Gryposaurus> {
 
     @Override
     public void preRender(PoseStack poseStack, Gryposaurus entity, BakedGeoModel model, MultiBufferSource bufferSource, VertexConsumer buffer, boolean isReRender, float partialTick, int packedLight, int packedOverlay, float red, float green, float blue, float alpha) {
-
         if(entity.isBaby()) {
             poseStack.scale(0.3F, 0.3F, 0.3F);
             model.getBone("crest").ifPresent(b -> b.setHidden(true));
@@ -26,7 +26,6 @@ public class GryposaurusRender extends GeoEntityRenderer<Gryposaurus> {
         }
 
         if (!entity.isBaby()) {
-
             if (entity.isFemale()) {
                 model.getBone("crest").ifPresent(b -> b.setHidden(true));
             } else if (entity.isMale()) {
@@ -49,6 +48,7 @@ public class GryposaurusRender extends GeoEntityRenderer<Gryposaurus> {
 
         }
 
+        ReinsRenderHelper.apply(model, animatable, isReRender);
         super.preRender(poseStack, animatable, model, bufferSource, buffer, isReRender, partialTick, packedLight, packedOverlay, red, green, blue, alpha);
     }
 

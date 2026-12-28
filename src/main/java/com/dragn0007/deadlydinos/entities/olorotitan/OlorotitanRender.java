@@ -1,5 +1,6 @@
 package com.dragn0007.deadlydinos.entities.olorotitan;
 
+import com.dragn0007.deadlydinos.entities.reins.ReinsRenderHelper;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.minecraft.client.renderer.MultiBufferSource;
@@ -8,7 +9,6 @@ import software.bernie.geckolib.cache.object.BakedGeoModel;
 import software.bernie.geckolib.renderer.GeoEntityRenderer;
 
 public class OlorotitanRender extends GeoEntityRenderer<Olorotitan> {
-
     public OlorotitanRender(EntityRendererProvider.Context renderManager) {
         super(renderManager, new OlorotitanModel());
         this.addRenderLayer(new OlorotitanTackLayer(this));
@@ -16,13 +16,9 @@ public class OlorotitanRender extends GeoEntityRenderer<Olorotitan> {
 
     @Override
     public void preRender(PoseStack poseStack, Olorotitan entity, BakedGeoModel model, MultiBufferSource bufferSource, VertexConsumer buffer, boolean isReRender, float partialTick, int packedLight, int packedOverlay, float red, float green, float blue, float alpha) {
-
-        if(entity.isBaby()) {
-            poseStack.scale(0.3F, 0.3F, 0.3F);
-        }
+        if(entity.isBaby()) poseStack.scale(0.3F, 0.3F, 0.3F);
 
         if (!entity.isBaby()) {
-
             if (entity.hasChest()) {
                 model.getBone("saddlebags").ifPresent(b -> b.setHidden(false));
             } else {
@@ -39,9 +35,9 @@ public class OlorotitanRender extends GeoEntityRenderer<Olorotitan> {
 
         }
 
+        ReinsRenderHelper.apply(model, animatable, isReRender);
         super.preRender(poseStack, animatable, model, bufferSource, buffer, isReRender, partialTick, packedLight, packedOverlay, red, green, blue, alpha);
     }
-
 }
 
 

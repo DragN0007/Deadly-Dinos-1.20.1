@@ -1,4 +1,4 @@
-package com.dragn0007.deadlydinos.event;
+package com.dragn0007.deadlydinos.common;
 
 import com.dragn0007.deadlydinos.effects.DDDEffects;
 import com.dragn0007.deadlydinos.items.DDDItems;
