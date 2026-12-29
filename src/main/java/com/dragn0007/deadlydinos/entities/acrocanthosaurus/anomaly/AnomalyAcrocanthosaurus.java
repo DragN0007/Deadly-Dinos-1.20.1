@@ -189,14 +189,14 @@ public class AnomalyAcrocanthosaurus extends AbstractDino implements GeoEntity {
 	}
 
 	public boolean hasStrengthEffect() {return this.hasEffect(MobEffects.DAMAGE_BOOST);}
-	public void removeStrengthEffect() {this.removeEffect(MobEffects.DAMAGE_BOOST);}
+	public void removeStrengthEffect() {DinoCare.removeOwnEffect(this, MobEffects.DAMAGE_BOOST);}
 	public void applySpeedEffect() {
 		MobEffectInstance effectInstance = new MobEffectInstance(MobEffects.MOVEMENT_SPEED, 200, 2, false, false);
 		this.addEffect(effectInstance);
 	}
 
 	public boolean hasSpeedEffect() {return this.hasEffect(MobEffects.MOVEMENT_SPEED);}
-	public void removeSpeedEffect() {this.removeEffect(MobEffects.MOVEMENT_SPEED);}
+	public void removeSpeedEffect() {DinoCare.removeOwnEffect(this, MobEffects.MOVEMENT_SPEED);}
 
 	public void applyAbsorptionEffect() {
 		MobEffectInstance effectInstance = new MobEffectInstance(MobEffects.ABSORPTION, 200, 2, false, false);
@@ -204,14 +204,13 @@ public class AnomalyAcrocanthosaurus extends AbstractDino implements GeoEntity {
 	}
 
 	public boolean hasAbsorptionEffect() {return this.hasEffect(MobEffects.ABSORPTION);}
-	public void removeAbsorptionEffect() {this.removeEffect(MobEffects.ABSORPTION);}
+	public void removeAbsorptionEffect() {DinoCare.removeOwnEffect(this, MobEffects.ABSORPTION);}
 
-	public boolean hurt(DamageSource source, float v) {
-		super.hurt(source, v);
-		Entity entity = source.getDirectEntity();
-		if (entity instanceof AbstractArrow) return false;
-        return !source.is(DamageTypes.ON_FIRE) && !source.is(DamageTypes.IN_FIRE);
-    }
+	// no arrow or fire damage
+	@Override
+	public boolean isInvulnerableTo(DamageSource source) {
+		return DinoCare.isArrow(source) || source.is(DamageTypes.ON_FIRE) || source.is(DamageTypes.IN_FIRE) || super.isInvulnerableTo(source);
+	}
 
 	@Override
 	public float getStepHeight() {return 1.6F;}
@@ -327,7 +326,7 @@ public class AnomalyAcrocanthosaurus extends AbstractDino implements GeoEntity {
 		Random random = new Random();
 
 		int eggChance = random.nextInt(100);
-		if (this.isFemale() && eggChance <= 15) {
+		if (this.isFemale() && eggChance < 15) {
 			this.spawnAtLocation(DDDItems.FERTILIZED_ACROCANTHOSAURUS_EGG.get());
 		}
 

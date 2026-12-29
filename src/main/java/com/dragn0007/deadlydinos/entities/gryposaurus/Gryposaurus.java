@@ -150,7 +150,7 @@ public class Gryposaurus extends AbstractDinoMount implements GeoEntity {
 	}
 
 	public boolean hasSpeedEffect() {return this.hasEffect(MobEffects.MOVEMENT_SPEED);}
-	public void removeSpeedEffect() {this.removeEffect(MobEffects.MOVEMENT_SPEED);}
+	public void removeSpeedEffect() {DinoCare.removeOwnEffect(this, MobEffects.MOVEMENT_SPEED);}
 	@Override
 	public float getStepHeight() {return 1F;}
 
@@ -296,18 +296,5 @@ public class Gryposaurus extends AbstractDinoMount implements GeoEntity {
 	}
 
 	@Override
-	public void dropCustomDeathLoot(DamageSource p_33574_, int p_33575_, boolean p_33576_) {
-		super.dropCustomDeathLoot(p_33574_, p_33575_, p_33576_);
-		Random random = new Random();
-
-		int eggChance = random.nextInt(100);
-		if (this.isFemale() && this.isFemale() && eggChance <= DeadlyDinosCommonConfig.EGG_CHANCE.get()) {
-			this.spawnAtLocation(DDDItems.FERTILIZED_GRYPOSAURUS_EGG.get());
-		}
-
-		int trophyChance = random.nextInt(100);
-		if (trophyChance <= DeadlyDinosCommonConfig.TROPHY_CHANCE.get()) {
-			this.spawnAtLocation(DDDItems.GRYPOSAURUS_TROPHY.get());
-		}
-	}
+	public Item trophy() {return DDDItems.GRYPOSAURUS_TROPHY.get();}
 }

@@ -12,6 +12,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.players.OldUsersConverter;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
+import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.AgeableMob;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.TamableAnimal;
@@ -98,6 +99,16 @@ public abstract class AbstractTamableDino extends TamableAnimal {
 
     @Nullable
     public DinoCare.BlockBreaking blockBreaking() {return null;}
+
+    // the trophy it sometimes drops on death; null means none
+    @Nullable
+    public Item trophy() {return null;}
+
+    @Override
+    protected void dropCustomDeathLoot(DamageSource source, int looting, boolean recentlyHit) {
+        super.dropCustomDeathLoot(source, looting, recentlyHit);
+        DinoCare.dropDeathLoot(this, this.isFemale(), this.fertilizedEgg(), this.trophy());
+    }
 
     public boolean canParent() {return !this.isBaby() && this.isInLove();}
 

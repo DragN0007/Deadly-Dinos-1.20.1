@@ -221,14 +221,14 @@ public class Megaraptor extends AbstractDino implements GeoEntity {
 	}
 
 	public boolean hasStrengthEffect() {return this.hasEffect(MobEffects.DAMAGE_BOOST);}
-	public void removeStrengthEffect() {this.removeEffect(MobEffects.DAMAGE_BOOST);}
+	public void removeStrengthEffect() {DinoCare.removeOwnEffect(this, MobEffects.DAMAGE_BOOST);}
 	public void applySpeedEffect() {
 		MobEffectInstance effectInstance = new MobEffectInstance(MobEffects.MOVEMENT_SPEED, 200, 0, false, false);
 		this.addEffect(effectInstance);
 	}
 
 	public boolean hasSpeedEffect() {return this.hasEffect(MobEffects.MOVEMENT_SPEED);}
-	public void removeSpeedEffect() {this.removeEffect(MobEffects.MOVEMENT_SPEED);}
+	public void removeSpeedEffect() {DinoCare.removeOwnEffect(this, MobEffects.MOVEMENT_SPEED);}
 
 	@Override
 	public float getStepHeight() {return 1.6F;}
@@ -380,18 +380,5 @@ public class Megaraptor extends AbstractDino implements GeoEntity {
 	}
 
 	@Override
-	public void dropCustomDeathLoot(DamageSource p_33574_, int p_33575_, boolean p_33576_) {
-		super.dropCustomDeathLoot(p_33574_, p_33575_, p_33576_);
-		Random random = new Random();
-
-		int eggChance = random.nextInt(100);
-		if (this.isFemale() && this.isFemale() && eggChance <= DeadlyDinosCommonConfig.EGG_CHANCE.get()) {
-			this.spawnAtLocation(DDDItems.FERTILIZED_MEGARAPTOR_EGG.get());
-		}
-
-		int trophyChance = random.nextInt(100);
-		if (trophyChance <= DeadlyDinosCommonConfig.TROPHY_CHANCE.get()) {
-			this.spawnAtLocation(DDDItems.MEGARAPTOR_TROPHY.get());
-		}
-	}
+	public Item trophy() {return DDDItems.MEGARAPTOR_TROPHY.get();}
 }

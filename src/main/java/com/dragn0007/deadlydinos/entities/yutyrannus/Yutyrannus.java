@@ -25,6 +25,7 @@ import net.minecraft.world.Difficulty;
 import net.minecraft.world.DifficultyInstance;
 import net.minecraft.world.SimpleMenuProvider;
 import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.damagesource.DamageTypes;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.*;
@@ -195,16 +196,12 @@ public class Yutyrannus extends AbstractDinoMount implements GeoEntity {
 
 	public boolean hasSpeedEffect() {return this.hasEffect(MobEffects.MOVEMENT_SPEED);}
 
-	public void removeSpeedEffect() {
-		this.removeEffect(MobEffects.MOVEMENT_SPEED);}
+	public void removeSpeedEffect() {DinoCare.removeOwnEffect(this, MobEffects.MOVEMENT_SPEED);}
 
-	public boolean hurt(DamageSource source, float v) {
-		super.hurt(source, v);
-		Entity entity = source.getDirectEntity();
-		if (entity instanceof AbstractArrow) {
-			return false;
-		}
-		return true;
+	// no arrow damage
+	@Override
+	public boolean isInvulnerableTo(DamageSource source) {
+		return DinoCare.isArrow(source) ||  super.isInvulnerableTo(source);
 	}
 
 	@Override
@@ -366,18 +363,5 @@ public class Yutyrannus extends AbstractDinoMount implements GeoEntity {
 	}
 
 	@Override
-	public void dropCustomDeathLoot(DamageSource p_33574_, int p_33575_, boolean p_33576_) {
-		super.dropCustomDeathLoot(p_33574_, p_33575_, p_33576_);
-		Random random = new Random();
-
-		int eggChance = random.nextInt(100);
-		if (this.isFemale() && eggChance <= DeadlyDinosCommonConfig.EGG_CHANCE.get()) {
-			this.spawnAtLocation(DDDItems.FERTILIZED_YUTYRANNUS_EGG.get());
-		}
-
-		int trophyChance = random.nextInt(100);
-		if (trophyChance <= DeadlyDinosCommonConfig.TROPHY_CHANCE.get()) {
-			this.spawnAtLocation(DDDItems.YUTYRANNUS_TROPHY.get());
-		}
-	}
+	public Item trophy() {return DDDItems.YUTYRANNUS_TROPHY.get();}
 }

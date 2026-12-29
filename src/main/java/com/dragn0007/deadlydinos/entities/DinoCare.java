@@ -9,10 +9,16 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.TagKey;
 import net.minecraft.util.Mth;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.effect.MobEffect;
+import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.AgeableMob;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.animal.Animal;
 import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.entity.projectile.AbstractArrow;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Block;
@@ -71,7 +77,8 @@ public final class DinoCare {
 
     // break blocks in the way while chasing something (server side only)
     public static void breakBlocks(Mob dino, @Nullable BlockBreaking breaking) {
-        if (breaking == null || !dino.horizontalCollision || !dino.isAggressive() || dino.level().isClientSide || !breaking.enabled.get()) return;
+        if (breaking == null || !dino.horizontalCollision || !dino.isAggressive() || dino.level().isClientSide || !breaking.enabled.get())
+            return;
         if (!ForgeEventFactory.getMobGriefingEvent(dino.level(), dino)) return;
 
         AABB aabb = dino.getBoundingBox().inflate(0.3D);
@@ -95,6 +102,29 @@ public final class DinoCare {
         if (partner instanceof Animal father) {
             father.setAge(6000);
             father.resetLove();
+        }
+    }
+
+    // arrows / "shot" entities; used by dinos that are immune
+    public static boolean isArrow(DamageSource source) {
+        return source.getDirectEntity() instanceof AbstractArrow;
+    }
+
+    // remove a boost a dino gave itself (without impacting potions and beacons)
+    public static void removeOwnEffect(LivingEntity dino, MobEffect effect) {
+        MobEffectInstance current = dino.getEffect(effect);
+        if (current != null && !current.isVisible() && !current.isAmbient()) dino.removeEffect(effect);
+    }
+
+    // on death: sometimes a fertilized egg (only females when genders affect biproducts) and sometimes a trophy
+    // chances are out of 100
+    public static void dropDeathLoot(Mob dino, boolean female, @Nullable Item egg, @Nullable Item trophy) {
+        RandomSource random = dino.getRandom();
+        if (egg != null && (female || !DeadlyDinosCommonConfig.GENDERS_AFFECT_BIPRODUCTS.get()) && random.nextInt(100) < DeadlyDinosCommonConfig.EGG_CHANCE.get()) {
+            dino.spawnAtLocation(egg);
+        }
+        if (trophy != null && random.nextInt(100) < DeadlyDinosCommonConfig.TROPHY_CHANCE.get()) {
+            dino.spawnAtLocation(trophy);
         }
     }
 }

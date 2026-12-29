@@ -168,15 +168,4 @@ public class Euphoberia extends AbstractDino implements GeoEntity {
 		this.entityData.define(VARIANT, 0);
 		this.entityData.define(GENDER, 0);
 	}
-
-	@Override
-	public void dropCustomDeathLoot(DamageSource p_33574_, int p_33575_, boolean p_33576_) {
-		super.dropCustomDeathLoot(p_33574_, p_33575_, p_33576_);
-		Random random = new Random();
-
-		int eggChance = random.nextInt(100);
-		if (this.isFemale() && this.isFemale() && eggChance <= DeadlyDinosCommonConfig.EGG_CHANCE.get()) {
-			this.spawnAtLocation(DDDItems.FERTILIZED_EUPHOBERIA_EGG.get());
-		}
-	}
 }

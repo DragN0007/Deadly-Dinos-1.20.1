@@ -196,16 +196,18 @@ public class Amargasaurus extends AbstractDinoMount implements GeoEntity {
 		}
 	}
 
+	// no arrow damage
+	@Override
+	public boolean isInvulnerableTo(DamageSource source) {
+		return DinoCare.isArrow(source) || super.isInvulnerableTo(source);
+	}
+
 	public boolean hurt(DamageSource source, float v) {
-		super.hurt(source, v);
-		Entity entity = source.getDirectEntity();
-		if (entity instanceof AbstractArrow) {
-			return false;
+		boolean hurt = super.hurt(source, v);
+		if (hurt && source.getDirectEntity() instanceof LivingEntity attacker && this.isInOffensive()) {
+			attacker.hurt(attacker.damageSources().thorns(this), 2F);
 		}
-		if (entity instanceof LivingEntity && this.isInOffensive()) {
-			entity.hurt(entity.damageSources().thorns(this), 2F);
-		}
-		return true;
+		return hurt;
 	}
 
 	public boolean isInOffensive() {return this.entityData.get(MODE) == 1;}
@@ -394,18 +396,5 @@ public class Amargasaurus extends AbstractDinoMount implements GeoEntity {
 	}
 
 	@Override
-	public void dropCustomDeathLoot(DamageSource p_33574_, int p_33575_, boolean p_33576_) {
-		super.dropCustomDeathLoot(p_33574_, p_33575_, p_33576_);
-		Random random = new Random();
-
-		int eggChance = random.nextInt(100);
-		if (this.isFemale() && this.isFemale() && eggChance <= DeadlyDinosCommonConfig.EGG_CHANCE.get()) {
-			this.spawnAtLocation(DDDItems.FERTILIZED_AMARGASAURUS_EGG.get());
-		}
-
-		int trophyChance = random.nextInt(100);
-		if (trophyChance <= DeadlyDinosCommonConfig.TROPHY_CHANCE.get()) {
-			this.spawnAtLocation(DDDItems.AMARGASAURUS_TROPHY.get());
-		}
-	}
+	public Item trophy() {return DDDItems.AMARGASAURUS_TROPHY.get();}
 }

@@ -2,6 +2,7 @@ package com.dragn0007.deadlydinos.entities.giant_crop_snail;
 
 import com.dragn0007.deadlydinos.entities.AbstractDino;
 import com.dragn0007.deadlydinos.entities.DDDAnimations;
+import com.dragn0007.deadlydinos.entities.DinoCare;
 import com.dragn0007.deadlydinos.items.DDDItems;
 import com.dragn0007.deadlydinos.util.DDDTags;
 import com.dragn0007.deadlydinos.util.DeadlyDinosCommonConfig;
@@ -81,11 +82,12 @@ public class CropSnail extends AbstractDino implements GeoEntity {
 				entity -> entity.getType().is(DDDTags.Entity_Types.PREDATORS)));
 	}
 
-	public boolean hurt(DamageSource source, float v) {
-		super.hurt(source, v);
-		Entity entity = source.getDirectEntity();
-        return !(entity instanceof AbstractArrow);
-    }
+	// no arrow damage
+	@Override
+	public boolean isInvulnerableTo(DamageSource source) {
+		return DinoCare.isArrow(source) || super.isInvulnerableTo(source);
+	}
+
 
 	@Override
 	public float getStepHeight() {return 1.6F;}
@@ -187,17 +189,6 @@ public class CropSnail extends AbstractDino implements GeoEntity {
 		super.defineSynchedData();
 		this.entityData.define(VARIANT, 0);
 		this.entityData.define(GENDER, 0);
-	}
-
-	@Override
-	public void dropCustomDeathLoot(DamageSource p_33574_, int p_33575_, boolean p_33576_) {
-		super.dropCustomDeathLoot(p_33574_, p_33575_, p_33576_);
-		Random random = new Random();
-
-		int eggChance = random.nextInt(100);
-		if (this.isFemale() && this.isFemale() && eggChance <= DeadlyDinosCommonConfig.EGG_CHANCE.get()) {
-			this.spawnAtLocation(DDDItems.FERTILIZED_GIANT_CROP_SNAIL_EGG.get());
-		}
 	}
 
 	public static class RaidGardenGoal extends MoveToBlockGoal {

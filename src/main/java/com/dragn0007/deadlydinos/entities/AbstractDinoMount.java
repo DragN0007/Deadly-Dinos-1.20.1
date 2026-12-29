@@ -24,6 +24,7 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.TagKey;
 import net.minecraft.util.Mth;
 import net.minecraft.world.*;
+import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.*;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
@@ -192,6 +193,16 @@ public abstract class AbstractDinoMount extends AbstractChestedAnimal {
 
     @Nullable
     public DinoCare.BlockBreaking blockBreaking() {return null;}
+
+    // the trophy it sometimes drops on death; null means none
+    @Nullable
+    public Item trophy() {return null;}
+
+    @Override
+    protected void dropCustomDeathLoot(DamageSource source, int looting, boolean recentlyHit) {
+        super.dropCustomDeathLoot(source, looting, recentlyHit);
+        DinoCare.dropDeathLoot(this, this.isFemale(), this.fertilizedEgg(), this.trophy());
+    }
 
     @Override
     public boolean canMate(Animal animal) {
