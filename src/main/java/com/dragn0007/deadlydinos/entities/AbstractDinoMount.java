@@ -1,6 +1,7 @@
 package com.dragn0007.deadlydinos.entities;
 
 import com.dragn0007.deadlydinos.common.gui.MountMenu;
+import com.dragn0007.deadlydinos.entities.ai.SeekItemGoal;
 import com.dragn0007.deadlydinos.entities.reins.ReinsRenderHelper;
 import com.dragn0007.deadlydinos.entities.reins.ReinsTieEntity;
 import com.dragn0007.deadlydinos.items.custom.DinosaurArmorItem;
@@ -736,119 +737,29 @@ public abstract class AbstractDinoMount extends AbstractChestedAnimal {
         }
     }
 
-    static final Predicate<ItemEntity> DESIRABLE_CARNIVORE_LOOT = (itemEntity) -> {
-        return !itemEntity.hasPickUpDelay() && itemEntity.isAlive() && itemEntity.getItem().is(DDDTags.Items.CARNIVORE_DESIRES);
-    };
-
-    public class SearchForCarnivoreFoodGoal extends Goal {
-
-        public SearchForCarnivoreFoodGoal() {
-            this.setFlags(EnumSet.of(Flag.MOVE));
-        }
-
-        public boolean canUse() {
-            if (isTamed()) {
-                return false;
-            } else if (isInPowderSnow) {
-                return false;
-            } else if (AbstractDinoMount.this.getTarget() == null && AbstractDinoMount.this.getLastHurtByMob() == null) {
-                if (AbstractDinoMount.this.getRandom().nextInt(reducedTickDelay(10)) != 0) {
-                    return false;
-                } else {
-                    List<ItemEntity> list = AbstractDinoMount.this.level().getEntitiesOfClass(ItemEntity.class, AbstractDinoMount.this.getBoundingBox().inflate(8.0D, 8.0D, 8.0D), AbstractDinoMount.DESIRABLE_CARNIVORE_LOOT);
-                    return !list.isEmpty();
-                }
-            } else {
-                return false;
-            }
-        }
+    // carnivore
+    static final Predicate<ItemEntity> DESIRABLE_CARNIVORE_LOOT = (itemEntity) ->
+            !itemEntity.hasPickUpDelay() && itemEntity.isAlive() && itemEntity.getItem().is(DDDTags.Items.CARNIVORE_DESIRES);
+    public class SearchForCarnivoreFoodGoal extends SeekItemGoal {
+        public SearchForCarnivoreFoodGoal() {super(AbstractDinoMount.this, DESIRABLE_CARNIVORE_LOOT, 1.0D, 10.0D);}
 
         @Override
-        public void tick() {
-            List<ItemEntity> itemEntities = level().getEntitiesOfClass(ItemEntity.class, getBoundingBox().inflate(8.0D, 8.0D, 8.0D), AbstractDinoMount.DESIRABLE_CARNIVORE_LOOT);
-
-            if (!itemEntities.isEmpty()) {
-                ItemEntity itemEntity = itemEntities.get(0);
-                getNavigation().moveTo(itemEntity, 1.0D);
-
-                if (distanceToSqr(itemEntity) < 10.0D && itemEntity.getItem().is(DDDTags.Items.CARNIVORE_DESIRES)) {
-                    pickUpItem(itemEntity);
-                }
-            }
-        }
-
-        @Override
-        public void start() {
-            List<ItemEntity> itemEntities = level().getEntitiesOfClass(ItemEntity.class, getBoundingBox().inflate(8.0D, 8.0D, 8.0D), AbstractDinoMount.DESIRABLE_CARNIVORE_LOOT);
-            if (!itemEntities.isEmpty()) {
-                getNavigation().moveTo(itemEntities.get(0), 1.0D);
-            }
-        }
-
-        public void pickUpItem(ItemEntity itemEntity) {
-            if (itemEntity.getItem().is(DDDTags.Items.CARNIVORE_DESIRES) && this.canUse() && !isTamed()) {
-                ItemStack itemStack = itemEntity.getItem();
-                itemStack.shrink(1);
-
-                if (itemStack.isEmpty()) {
-                    itemEntity.discard();
-                }
-            }
+        protected boolean canSeek() {
+            return !isTamed() && !isInPowderSnow && getTarget() == null && getLastHurtByMob() == null;
         }
     }
 
-    static final Predicate<ItemEntity> DESIRABLE_HERBIVORE_LOOT = (itemEntity) -> {
-        return !itemEntity.hasPickUpDelay() && itemEntity.isAlive() && itemEntity.getItem().is(DDDTags.Items.HERBIVORE_EATS);
-    };
-
-    public class SearchForHerbivoreFoodGoal extends Goal {
-
-        public SearchForHerbivoreFoodGoal() {
-            this.setFlags(EnumSet.of(Flag.MOVE));
-        }
-
-        public boolean canUse() {
-            if (isTamed()) {
-                return false;
-            }
-            List<ItemEntity> list = AbstractDinoMount.this.level().getEntitiesOfClass(ItemEntity.class, AbstractDinoMount.this.getBoundingBox().inflate(8.0D, 8.0D, 8.0D), AbstractDino.DESIRABLE_HERBIVORE_LOOT);
-            return !list.isEmpty();
-        }
+    // herbivore
+    static final Predicate<ItemEntity> DESIRABLE_HERBIVORE_LOOT = (itemEntity) ->
+            !itemEntity.hasPickUpDelay() && itemEntity.isAlive() && itemEntity.getItem().is(DDDTags.Items.HERBIVORE_EATS);
+    public class SearchForHerbivoreFoodGoal extends SeekItemGoal {
+        public SearchForHerbivoreFoodGoal() {super(AbstractDinoMount.this, AbstractDino.DESIRABLE_HERBIVORE_LOOT, 1.0D, 20.0D);}
 
         @Override
-        public void tick() {
-            List<ItemEntity> itemEntities = level().getEntitiesOfClass(ItemEntity.class, getBoundingBox().inflate(8.0D, 8.0D, 8.0D), AbstractDino.DESIRABLE_HERBIVORE_LOOT);
-
-            if (!itemEntities.isEmpty()) {
-                ItemEntity itemEntity = itemEntities.get(0);
-                getNavigation().moveTo(itemEntity, 1.0D);
-
-                if (distanceToSqr(itemEntity) < 20.0D && itemEntity.getItem().is(DDDTags.Items.HERBIVORE_EATS)) {
-                    pickUpItem(itemEntity);
-                }
-            }
-        }
-
-        @Override
-        public void start() {
-            List<ItemEntity> itemEntities = level().getEntitiesOfClass(ItemEntity.class, getBoundingBox().inflate(8.0D, 8.0D, 8.0D), AbstractDino.DESIRABLE_HERBIVORE_LOOT);
-            if (!itemEntities.isEmpty()) {
-                getNavigation().moveTo(itemEntities.get(0), 1.0D);
-            }
-        }
-
-        public void pickUpItem(ItemEntity itemEntity) {
-            if (itemEntity.getItem().is(DDDTags.Items.HERBIVORE_EATS) && this.canUse() && !isTamed()) {
-                ItemStack itemStack = itemEntity.getItem();
-                itemStack.shrink(1);
-
-                if (itemStack.isEmpty()) {
-                    itemEntity.discard();
-                }
-            }
+        protected boolean canSeek() {
+            return !isTamed();
         }
     }
-
 
     //------------------- reins & leading code, authored by Mothfet -------------------//
     @Unique private boolean heldByReins = false;
