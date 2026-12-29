@@ -158,9 +158,6 @@ public class Olorotitan extends AbstractDinoMount implements GeoEntity {
 		public Mode next() {return Mode.values()[(this.ordinal() + 1) % Mode.values().length];}
 	}
 
-	public int mode() {return this.entityData.get(MODE);}
-	public void cycleMode() {this.entityData.set(MODE, (this.entityData.get(MODE) +1) % 2);}
-
 	protected Vec3 calcOffset(double x, double y, double z) {
 		double rad = this.getYRot() * Math.PI / 180;
 

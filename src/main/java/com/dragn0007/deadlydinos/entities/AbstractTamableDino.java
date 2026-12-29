@@ -59,6 +59,15 @@ public abstract class AbstractTamableDino extends TamableAnimal {
     public int getVariant() {return this.entityData.get(VARIANT);}
     public void setVariant(int variant) {this.entityData.set(VARIANT, variant);}
 
+
+    // gender and variant are registered, saved and loaded here for every species
+    @Override
+    protected void defineSynchedData() {
+        super.defineSynchedData();
+        this.entityData.define(GENDER, 0);
+        this.entityData.define(VARIANT, 0);
+    }
+
     public boolean eat = false;
     public boolean isEating() {return this.eat;}
     public void setEating(boolean eating) {this.eat = eating;}

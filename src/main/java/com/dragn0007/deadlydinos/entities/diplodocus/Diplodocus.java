@@ -141,8 +141,6 @@ public class Diplodocus extends AbstractDinoMount implements GeoEntity {
 		}
 	}
 
-	public static final EntityDataAccessor<Integer> MODE = SynchedEntityData.defineId(Diplodocus.class, EntityDataSerializers.INT);
-
 	public Vec3 lastServerPos = Vec3.ZERO;
 
 	public enum Mode {
@@ -152,9 +150,6 @@ public class Diplodocus extends AbstractDinoMount implements GeoEntity {
 		Mode(ResourceLocation texture) {this.texture = texture;}
 		public Mode next() {return Mode.values()[(this.ordinal() + 1) % Mode.values().length];}
 	}
-
-	public int mode() {return this.entityData.get(MODE);}
-	public void cycleMode() {this.entityData.set(MODE, (this.entityData.get(MODE) +1) % 2);}
 
 	protected Vec3 calcOffset(double x, double y, double z) {
 		double rad = this.getYRot() * Math.PI / 180;
@@ -405,25 +400,6 @@ public class Diplodocus extends AbstractDinoMount implements GeoEntity {
 	// Generates the base texture
 	public ResourceLocation getFemaleTextureLocation() {return DiplodocusModel.FemaleVariant.variantFromOrdinal(getVariant()).resourceLocation;}
 	public ResourceLocation getMaleTextureLocation() {return DiplodocusModel.MaleVariant.variantFromOrdinal(getVariant()).resourceLocation;}
-	public static final EntityDataAccessor<Integer> VARIANT = SynchedEntityData.defineId(Diplodocus.class, EntityDataSerializers.INT);
-	public int getVariant() {return this.entityData.get(VARIANT);}
-	public void setVariant(int variant) {this.entityData.set(VARIANT, variant);}
-
-	@Override
-	public void readAdditionalSaveData(CompoundTag tag) {
-		super.readAdditionalSaveData(tag);
-		if (tag.contains("Variant")) setVariant(tag.getInt("Variant"));
-		if (tag.contains("Gender")) setGender(tag.getInt("Gender"));
-		this.entityData.set(MODE, tag.getInt("Mode"));
-	}
-
-	@Override
-	public void addAdditionalSaveData(CompoundTag tag) {
-		super.addAdditionalSaveData(tag);
-		tag.putInt("Variant", getVariant());
-		tag.putInt("Gender", getGender());
-		tag.putInt("Mode", this.entityData.get(MODE));
-	}
 
 	@Override
 	@Nullable
@@ -449,14 +425,6 @@ public class Diplodocus extends AbstractDinoMount implements GeoEntity {
 
 	@Override
 	public DinoCare.BlockBreaking blockBreaking() {return DinoCare.BlockBreaking.LARGE;}
-
-	@Override
-	public void defineSynchedData() {
-		super.defineSynchedData();
-		this.entityData.define(VARIANT, 0);
-		this.entityData.define(GENDER, 0);
-		this.entityData.define(MODE, 0);
-	}
 
 	@Override
 	public Item trophy() {return DDDItems.DIPLODOCUS_TROPHY.get();}

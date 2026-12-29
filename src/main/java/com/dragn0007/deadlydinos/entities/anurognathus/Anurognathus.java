@@ -324,4 +324,10 @@ public class Anurognathus extends AbstractTamableDino implements GeoEntity, Flyi
 	}
 
 	protected static final EntityDataAccessor<Byte> DATA_FLAGS_ID = SynchedEntityData.defineId(Anurognathus.class, EntityDataSerializers.BYTE);
+
+	@Override
+	public void defineSynchedData() {
+		super.defineSynchedData();
+		this.entityData.define(DATA_FLAGS_ID, (byte) 0);
+	}
 }
