@@ -11,6 +11,7 @@ import software.bernie.geckolib.renderer.GeoEntityRenderer;
 public class OlorotitanRender extends GeoEntityRenderer<Olorotitan> {
     public OlorotitanRender(EntityRendererProvider.Context renderManager) {
         super(renderManager, new OlorotitanModel());
+        //this.addRenderLayer(DinoEyesLayer.prey(this, "olorotitan"));
         this.addRenderLayer(new OlorotitanTackLayer(this));
     }
 

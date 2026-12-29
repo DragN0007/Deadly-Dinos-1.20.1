@@ -11,6 +11,7 @@ import software.bernie.geckolib.renderer.GeoEntityRenderer;
 public class TriceratopsRender extends GeoEntityRenderer<Triceratops> {
     public TriceratopsRender(EntityRendererProvider.Context renderManager) {
         super(renderManager, new TriceratopsModel());
+        //this.addRenderLayer(DinoEyesLayer.prey(this, "triceratops"));
         this.addRenderLayer(new TriceratopsTackLayer(this));
     }
 

@@ -8,7 +8,10 @@ import software.bernie.geckolib.cache.object.BakedGeoModel;
 import software.bernie.geckolib.renderer.GeoEntityRenderer;
 
 public class EuphoberiaRender extends GeoEntityRenderer<Euphoberia> {
-    public EuphoberiaRender(EntityRendererProvider.Context renderManager) {super(renderManager, new EuphoberiaModel());}
+    public EuphoberiaRender(EntityRendererProvider.Context renderManager) {
+        super(renderManager, new EuphoberiaModel());
+        //this.addRenderLayer(DinoEyesLayer.prey(this, "Euphoberia"));
+    }
 
     @Override
     public void preRender(PoseStack poseStack, Euphoberia entity, BakedGeoModel model, MultiBufferSource bufferSource, VertexConsumer buffer, boolean isReRender, float partialTick, int packedLight, int packedOverlay, float red, float green, float blue, float alpha) {

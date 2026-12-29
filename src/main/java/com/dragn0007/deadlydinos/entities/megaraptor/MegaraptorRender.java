@@ -1,5 +1,6 @@
 package com.dragn0007.deadlydinos.entities.megaraptor;
 
+import com.dragn0007.deadlydinos.client.DinoEyesLayer;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.minecraft.client.renderer.MultiBufferSource;
@@ -10,7 +11,7 @@ import software.bernie.geckolib.renderer.GeoEntityRenderer;
 public class MegaraptorRender extends GeoEntityRenderer<Megaraptor> {
     public MegaraptorRender(EntityRendererProvider.Context renderManager) {
         super(renderManager, new MegaraptorModel());
-        this.addRenderLayer(new MegaraptorRenderLayer(this));
+        this.addRenderLayer(DinoEyesLayer.predator(this, "megaraptor"));
     }
 
     @Override

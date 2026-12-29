@@ -1,5 +1,6 @@
 package com.dragn0007.deadlydinos.entities.oviraptor;
 
+import com.dragn0007.deadlydinos.client.DinoEyesLayer;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.minecraft.client.renderer.MultiBufferSource;
@@ -10,7 +11,7 @@ import software.bernie.geckolib.renderer.GeoEntityRenderer;
 public class OviraptorRender extends GeoEntityRenderer<Oviraptor> {
     public OviraptorRender(EntityRendererProvider.Context renderManager) {
         super(renderManager, new OviraptorModel());
-        this.addRenderLayer(new OviraptorRenderLayer(this));
+        this.addRenderLayer(DinoEyesLayer.predator(this, "oviraptor"));
     }
 
     @Override

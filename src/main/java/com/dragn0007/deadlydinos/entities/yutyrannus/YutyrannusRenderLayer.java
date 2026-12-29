@@ -21,16 +21,6 @@ public class YutyrannusRenderLayer extends GeoRenderLayer<Yutyrannus> {
     @Override
     public void render(PoseStack poseStack, Yutyrannus animatable, BakedGeoModel bakedModel, RenderType renderType, MultiBufferSource bufferSource, VertexConsumer buffer, float partialTick, int packedLight, int packedOverlay) {
         ResourceLocation resourceLocation;
-        if (DeadlyDinosClientConfig.PRED_EYE_EMISSION.get() && (animatable.level().getDayTime() > 13000 && animatable.level().getDayTime() < 23000)) {
-            resourceLocation = new ResourceLocation(DeadlyDinos.MODID, "textures/entity/yutyrannus/eyes.png");
-            RenderType type = RenderType.eyes(resourceLocation);
-            getRenderer().reRender(getDefaultBakedModel(animatable),
-                    poseStack, bufferSource, animatable, type, bufferSource.getBuffer(type),
-                    partialTick, 15728880, OverlayTexture.NO_OVERLAY,
-                    1.0F, 1.0F, 1.0F, 1.0F
-            );
-        }
-
         if (animatable.isSaddled() || animatable.hasChest()) {
             resourceLocation = new ResourceLocation(DeadlyDinos.MODID, "textures/entity/yutyrannus/tack/saddle.png");
         } else return;

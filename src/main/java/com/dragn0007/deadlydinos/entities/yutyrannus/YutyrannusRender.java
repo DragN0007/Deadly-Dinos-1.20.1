@@ -1,5 +1,6 @@
 package com.dragn0007.deadlydinos.entities.yutyrannus;
 
+import com.dragn0007.deadlydinos.client.DinoEyesLayer;
 import com.dragn0007.deadlydinos.entities.reins.ReinsRenderHelper;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
@@ -11,6 +12,7 @@ import software.bernie.geckolib.renderer.GeoEntityRenderer;
 public class YutyrannusRender extends GeoEntityRenderer<Yutyrannus> {
     public YutyrannusRender(EntityRendererProvider.Context renderManager) {
         super(renderManager, new YutyrannusModel());
+        this.addRenderLayer(DinoEyesLayer.predator(this, "yutyrannus"));
         this.addRenderLayer(new YutyrannusRenderLayer(this));
     }
 

@@ -12,6 +12,7 @@ public class GryposaurusRender extends GeoEntityRenderer<Gryposaurus> {
 
     public GryposaurusRender(EntityRendererProvider.Context renderManager) {
         super(renderManager, new GryposaurusModel());
+        //this.addRenderLayer(DinoEyesLayer.prey(this, "gryposaurus"));
         this.addRenderLayer(new GryposaurusCarpetLayer(this));
         this.addRenderLayer(new GryposaurusTackLayer(this));
     }

@@ -1,5 +1,6 @@
 package com.dragn0007.deadlydinos.entities.mei_long;
 
+import com.dragn0007.deadlydinos.client.DinoEyesLayer;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.minecraft.client.renderer.MultiBufferSource;
@@ -10,7 +11,7 @@ import software.bernie.geckolib.renderer.GeoEntityRenderer;
 public class MeiLongRender extends GeoEntityRenderer<MeiLong> {
     public MeiLongRender(EntityRendererProvider.Context renderManager) {
         super(renderManager, new MeiLongModel());
-        this.addRenderLayer(new MeiLongRenderLayer(this));
+        this.addRenderLayer(DinoEyesLayer.predator(this, "mei_long"));
     }
 
     @Override

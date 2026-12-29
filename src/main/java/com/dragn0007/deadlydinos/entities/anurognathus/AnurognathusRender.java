@@ -1,5 +1,6 @@
 package com.dragn0007.deadlydinos.entities.anurognathus;
 
+import com.dragn0007.deadlydinos.client.DinoEyesLayer;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.minecraft.client.renderer.MultiBufferSource;
@@ -8,7 +9,10 @@ import software.bernie.geckolib.cache.object.BakedGeoModel;
 import software.bernie.geckolib.renderer.GeoEntityRenderer;
 
 public class AnurognathusRender extends GeoEntityRenderer<Anurognathus> {
-    public AnurognathusRender(EntityRendererProvider.Context renderManager) {super(renderManager, new AnurognathusModel());}
+    public AnurognathusRender(EntityRendererProvider.Context renderManager) {
+        super(renderManager, new AnurognathusModel());
+        //this.addRenderLayer(DinoEyesLayer.prey(this, "anurognathus"));
+    }
 
     @Override
     public void preRender(PoseStack poseStack, Anurognathus entity, BakedGeoModel model, MultiBufferSource bufferSource, VertexConsumer buffer, boolean isReRender, float partialTick, int packedLight, int packedOverlay, float red, float green, float blue, float alpha) {

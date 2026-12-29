@@ -1,5 +1,6 @@
 package com.dragn0007.deadlydinos.entities.tarbosaurus;
 
+import com.dragn0007.deadlydinos.client.DinoEyesLayer;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.minecraft.client.renderer.MultiBufferSource;
@@ -10,7 +11,7 @@ import software.bernie.geckolib.renderer.GeoEntityRenderer;
 public class TarbosaurusRender extends GeoEntityRenderer<Tarbosaurus> {
     public TarbosaurusRender(EntityRendererProvider.Context renderManager) {
         super(renderManager, new TarbosaurusModel());
-        this.addRenderLayer(new TarbosaurusRenderLayer(this));
+        this.addRenderLayer(DinoEyesLayer.predator(this, "tarbosaurus"));
     }
 
     @Override
