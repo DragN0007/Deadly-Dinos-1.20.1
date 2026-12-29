@@ -10,10 +10,7 @@ import software.bernie.geckolib.model.DefaultedEntityGeoModel;
 import software.bernie.geckolib.model.data.EntityModelData;
 
 public class OviraptorModel extends DefaultedEntityGeoModel<Oviraptor> {
-
-    public OviraptorModel() {
-        super(new ResourceLocation(DeadlyDinos.MODID, "oviraptor"), true);
-    }
+    public OviraptorModel() {super(new ResourceLocation(DeadlyDinos.MODID, "oviraptor"), true);}
 
     @Override
     public void setCustomAnimations(Oviraptor animatable, long instanceId, AnimationState<Oviraptor> animationState) {

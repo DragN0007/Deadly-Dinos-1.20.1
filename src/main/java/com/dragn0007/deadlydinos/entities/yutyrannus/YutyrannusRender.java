@@ -9,10 +9,9 @@ import software.bernie.geckolib.cache.object.BakedGeoModel;
 import software.bernie.geckolib.renderer.GeoEntityRenderer;
 
 public class YutyrannusRender extends GeoEntityRenderer<Yutyrannus> {
-
     public YutyrannusRender(EntityRendererProvider.Context renderManager) {
         super(renderManager, new YutyrannusModel());
-        this.addRenderLayer(new YutyrannusTackLayer(this));
+        this.addRenderLayer(new YutyrannusRenderLayer(this));
     }
 
     @Override

@@ -324,6 +324,7 @@ public class Yutyrannus extends AbstractDinoMount implements GeoEntity {
 		super.readAdditionalSaveData(tag);
 		if (tag.contains("Variant")) {setVariant(tag.getInt("Variant"));}
 		if (tag.contains("Gender")) {setGender(tag.getInt("Gender"));}
+		if (tag.contains("EggLayTime")) {this.eggTime = tag.getInt("EggLayTime");}
 	}
 
 	@Override
@@ -331,6 +332,7 @@ public class Yutyrannus extends AbstractDinoMount implements GeoEntity {
 		super.addAdditionalSaveData(tag);
 		tag.putInt("Variant", getVariant());
 		tag.putInt("Gender", getGender());
+		tag.putInt("EggLayTime", this.eggTime);
 	}
 
 	@Override

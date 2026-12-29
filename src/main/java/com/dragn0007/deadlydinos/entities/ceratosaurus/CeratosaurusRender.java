@@ -11,7 +11,7 @@ import software.bernie.geckolib.renderer.GeoEntityRenderer;
 public class CeratosaurusRender extends GeoEntityRenderer<Ceratosaurus> {
     public CeratosaurusRender(EntityRendererProvider.Context renderManager) {
         super(renderManager, new CeratosaurusModel());
-        this.addRenderLayer(new CeratosaurusTackLayer(this));
+        this.addRenderLayer(new CeratosaurusRenderLayer(this));
     }
 
     @Override
