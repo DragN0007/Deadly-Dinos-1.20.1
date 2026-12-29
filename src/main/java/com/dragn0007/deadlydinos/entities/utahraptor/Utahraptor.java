@@ -7,7 +7,9 @@ import com.dragn0007.deadlydinos.entities.DinoCare;
 import com.dragn0007.deadlydinos.entities.EntityTypes;
 import com.dragn0007.deadlydinos.entities.ai.DinoNearestAttackableTargetGoal;
 import com.dragn0007.deadlydinos.entities.ai.StalkMeleeAttackGoal;
-import com.dragn0007.deadlydinos.entities.ai.herd.UtahraptorFollowPackLeaderGoal;
+import com.dragn0007.deadlydinos.entities.ai.herd.FollowPackLeaderGoal;
+import com.dragn0007.deadlydinos.entities.ai.herd.Pack;
+import com.dragn0007.deadlydinos.entities.ai.herd.PackDino;
 import com.dragn0007.deadlydinos.items.DDDItems;
 import com.dragn0007.deadlydinos.util.DDDSoundEvents;
 import com.dragn0007.deadlydinos.util.DDDTags;
@@ -64,7 +66,7 @@ import java.util.Random;
 import java.util.function.Predicate;
 import java.util.stream.Stream;
 
-public class Utahraptor extends AbstractDino implements GeoEntity {
+public class Utahraptor extends AbstractDino implements GeoEntity, PackDino<Utahraptor> {
 
     public Utahraptor(EntityType<? extends Utahraptor> type, Level level) {
         super(type, level);
@@ -99,7 +101,7 @@ public class Utahraptor extends AbstractDino implements GeoEntity {
         this.goalSelector.addGoal(1, new DinoNearestAttackableTargetGoal<>(this, Monster.class, false));
 
         this.goalSelector.addGoal(1, new StalkMeleeAttackGoal(this, 2.0D, true));
-        this.goalSelector.addGoal(3, new UtahraptorFollowPackLeaderGoal(this));
+        this.goalSelector.addGoal(3, new FollowPackLeaderGoal<>(this));
         this.goalSelector.addGoal(3, new SearchForCarnivoreFoodGoal());
         this.goalSelector.addGoal(3, new DinoPanicGoal(2.0D));
 
@@ -183,38 +185,9 @@ public class Utahraptor extends AbstractDino implements GeoEntity {
     @Override
     public int calculateFallDamage(float v, float v1) {return super.calculateFallDamage(v, v1) - 10;}
 
-    public Utahraptor leader;
-    public int packSize = 1;
-    public int getMaxHerdSize() {return DeadlyDinosCommonConfig.UTAHRAPTOR_MAX_PACK_COUNT.get();}
-    public boolean hasFollowers() {return this.packSize > 1;}
-    public boolean inRangeOfLeader() {return this.distanceToSqr(this.leader) <= 121.0D;}
-
-    public void pathToLeader() {
-        if (this.isFollower()) this.getNavigation().moveTo(this.leader, 1.0D);
-    }
-
-    public void addFollowers(Stream<? extends Utahraptor> p_27534_) {
-        p_27534_.limit(this.getMaxHerdSize() - this.packSize).filter((mob) -> mob != this).forEach((mob) -> mob.startFollowing(this));
-    }
-
-    public boolean isFollower() {
-        return this.leader != null && this.leader.isAlive();
-    }
-
-    public Utahraptor startFollowing(Utahraptor mob) {
-        this.leader = mob;
-        mob.addFollower();
-        return mob;
-    }
-
-    public void stopFollowing() {
-        this.leader.removeFollower();
-        this.leader = null;
-    }
-
-    public void addFollower() {++this.packSize;}
-    public void removeFollower() {--this.packSize;}
-    public boolean canBeFollowed() {return this.hasFollowers() && this.packSize < this.getMaxHerdSize();}
+    private final Pack<Utahraptor> pack = new Pack<>(this, DeadlyDinosCommonConfig.UTAHRAPTOR_MAX_PACK_COUNT);
+    @Override
+    public Pack<Utahraptor> pack() {return this.pack;}
 
     protected PathNavigation createNavigation(Level level) {return new WallClimberNavigation(this, level);}
     private static final EntityDataAccessor<Byte> DATA_FLAGS_ID = SynchedEntityData.defineId(Utahraptor.class, EntityDataSerializers.BYTE);
@@ -239,11 +212,7 @@ public class Utahraptor extends AbstractDino implements GeoEntity {
         super.tick();
         if (!this.level().isClientSide && this.isAggressive()) this.setClimbing(this.horizontalCollision);
 
-        if (this.hasFollowers() && this.level().random.nextInt(200) == 1) {
-            List<? extends Utahraptor> list = this.level().getEntitiesOfClass(this.getClass(),
-                    this.getBoundingBox().inflate(20.0D, 20.0D, 20.0D));
-            if (list.size() <= 1) this.packSize = 1;
-        }
+        this.pack.tick();
 
         if (this.isDoneStalking()) {
             if (!this.hasStrengthEffect()) this.applyStrengthEffect();

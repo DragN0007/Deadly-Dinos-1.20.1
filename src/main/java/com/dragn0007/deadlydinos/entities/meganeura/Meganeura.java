@@ -4,7 +4,9 @@ import com.dragn0007.deadlydinos.effects.DDDEffects;
 import com.dragn0007.deadlydinos.entities.AbstractDino;
 import com.dragn0007.deadlydinos.entities.DDDAnimations;
 import com.dragn0007.deadlydinos.entities.ai.DinoNearestAttackableTargetGoal;
-import com.dragn0007.deadlydinos.entities.ai.herd.MeganeuraFollowPackLeaderGoal;
+import com.dragn0007.deadlydinos.entities.ai.herd.FollowPackLeaderGoal;
+import com.dragn0007.deadlydinos.entities.ai.herd.Pack;
+import com.dragn0007.deadlydinos.entities.ai.herd.PackDino;
 import com.dragn0007.deadlydinos.items.DDDItems;
 import com.dragn0007.deadlydinos.util.DDDTags;
 import com.dragn0007.deadlydinos.util.DeadlyDinosCommonConfig;
@@ -52,7 +54,7 @@ import java.util.List;
 import java.util.Random;
 import java.util.stream.Stream;
 
-public class Meganeura extends AbstractDino implements GeoEntity, FlyingAnimal {
+public class Meganeura extends AbstractDino implements GeoEntity, FlyingAnimal, PackDino<Meganeura> {
 
 	public Meganeura(EntityType<? extends Meganeura> type, Level level) {
 		super(type, level);
@@ -82,7 +84,7 @@ public class Meganeura extends AbstractDino implements GeoEntity, FlyingAnimal {
 		this.goalSelector.addGoal(7, new RandomLookAroundGoal(this));
 		this.goalSelector.addGoal(7, new LookAtPlayerGoal(this, Player.class, 8.0F));
 		this.goalSelector.addGoal(3, new DinoPanicGoal(2.0D));
-		this.goalSelector.addGoal(3, new MeganeuraFollowPackLeaderGoal(this));
+		this.goalSelector.addGoal(3, new FollowPackLeaderGoal<>(this));
 
 		this.goalSelector.addGoal(1, new AvoidEntityGoal<>(this, Player.class, 15.0F, 1.3F, 1.3F,
 				entity -> entity instanceof Player && this.isBaby()));
@@ -121,40 +123,9 @@ public class Meganeura extends AbstractDino implements GeoEntity, FlyingAnimal {
 		}
 	}
 
-	public Meganeura leader;
-	public int packSize = 1;
-
-	public int getMaxHerdSize() {return DeadlyDinosCommonConfig.MEGANEURA_MAX_SWARM_COUNT.get();}
-	public boolean hasFollowers() {return this.packSize > 1;}
-	public boolean inRangeOfLeader() {return this.distanceToSqr(this.leader) <= 121.0D;}
-
-	public void pathToLeader() {
-		if (this.isFollower()) {
-			this.getNavigation().moveTo(this.leader, 1.0D);
-		}
-
-	}
-
-	public void addFollowers(Stream<? extends Meganeura> p_27534_) {
-		p_27534_.limit((long)(this.getMaxHerdSize() - this.packSize)).filter((mob) -> mob != this).forEach((mob) -> mob.startFollowing(this));
-	}
-
-	public boolean isFollower() {return this.leader != null && this.leader.isAlive();}
-
-	public Meganeura startFollowing(Meganeura mob) {
-		this.leader = mob;
-		mob.addFollower();
-		return mob;
-	}
-
-	public void stopFollowing() {
-		this.leader.removeFollower();
-		this.leader = null;
-	}
-
-	public void addFollower() {++this.packSize;}
-	public void removeFollower() {--this.packSize;}
-	public boolean canBeFollowed() {return this.hasFollowers() && this.packSize < this.getMaxHerdSize();}
+	private final Pack<Meganeura> pack = new Pack<>(this, DeadlyDinosCommonConfig.MEGANEURA_MAX_SWARM_COUNT);
+	@Override
+	public Pack<Meganeura> pack() {return this.pack;}
 
 	protected PathNavigation createNavigation(Level p_29417_) {
 		FlyingPathNavigation flyingpathnavigation = new FlyingPathNavigation(this, p_29417_);
@@ -172,10 +143,7 @@ public class Meganeura extends AbstractDino implements GeoEntity, FlyingAnimal {
 	@Override
 	public void tick() {
 		super.tick();
-		if (this.hasFollowers() && this.level().random.nextInt(200) == 1) {
-			List<? extends Meganeura> list = this.level().getEntitiesOfClass(this.getClass(), this.getBoundingBox().inflate(20.0D, 20.0D, 20.0D));
-			if (list.size() <= 1) this.packSize = 1;
-		}
+		this.pack.tick();
 	}
 
 	@Override

@@ -7,7 +7,9 @@ import com.dragn0007.deadlydinos.entities.DinoCare;
 import com.dragn0007.deadlydinos.entities.EntityTypes;
 import com.dragn0007.deadlydinos.entities.ai.DinoNearestAttackableTargetGoal;
 import com.dragn0007.deadlydinos.entities.ai.StalkMeleeAttackGoal;
-import com.dragn0007.deadlydinos.entities.ai.herd.MegaraptorFollowPackLeaderGoal;
+import com.dragn0007.deadlydinos.entities.ai.herd.FollowPackLeaderGoal;
+import com.dragn0007.deadlydinos.entities.ai.herd.Pack;
+import com.dragn0007.deadlydinos.entities.ai.herd.PackDino;
 import com.dragn0007.deadlydinos.items.DDDItems;
 import com.dragn0007.deadlydinos.util.DDDSoundEvents;
 import com.dragn0007.deadlydinos.util.DDDTags;
@@ -51,7 +53,7 @@ import java.util.List;
 import java.util.Random;
 import java.util.stream.Stream;
 
-public class Megaraptor extends AbstractDino implements GeoEntity {
+public class Megaraptor extends AbstractDino implements GeoEntity, PackDino<Megaraptor> {
 	public Megaraptor(EntityType<? extends Megaraptor> type, Level level) {
 		super(type, level);
 		noCulling = false;
@@ -82,7 +84,7 @@ public class Megaraptor extends AbstractDino implements GeoEntity {
 		this.goalSelector.addGoal(1, new DinoNearestAttackableTargetGoal<>(this, Monster.class, false));
 
 		this.goalSelector.addGoal(1, new StalkMeleeAttackGoal(this, 2.0D, true));
-		this.goalSelector.addGoal(3, new MegaraptorFollowPackLeaderGoal(this));
+		this.goalSelector.addGoal(3, new FollowPackLeaderGoal<>(this));
 		this.goalSelector.addGoal(3, new SearchForCarnivoreFoodGoal());
 		this.goalSelector.addGoal(3, new DinoPanicGoal(2.0D));
 
@@ -158,35 +160,9 @@ public class Megaraptor extends AbstractDino implements GeoEntity {
 	@Override
 	public int calculateFallDamage(float v, float v1) {return super.calculateFallDamage(v, v1) - 10;}
 
-	public Megaraptor leader;
-	public int packSize = 1;
-	public int getMaxHerdSize() {return DeadlyDinosCommonConfig.MEGARAPTOR_MAX_PACK_COUNT.get();}
-	public boolean hasFollowers() {return this.packSize > 1;}
-	public boolean inRangeOfLeader() {return this.distanceToSqr(this.leader) <= 121.0D;}
-	public void pathToLeader() {
-		if (this.isFollower()) this.getNavigation().moveTo(this.leader, 1.0D);
-	}
-
-	public void addFollowers(Stream<? extends Megaraptor> p_27534_) {
-		p_27534_.limit(this.getMaxHerdSize() - this.packSize).filter((mob) -> mob != this).forEach((mob) -> mob.startFollowing(this));
-	}
-
-	public boolean isFollower() {return this.leader != null && this.leader.isAlive();}
-
-	public Megaraptor startFollowing(Megaraptor mob) {
-		this.leader = mob;
-		mob.addFollower();
-		return mob;
-	}
-
-	public void stopFollowing() {
-		this.leader.removeFollower();
-		this.leader = null;
-	}
-
-	public void addFollower() {++this.packSize;}
-	public void removeFollower() {--this.packSize;}
-	public boolean canBeFollowed() {return this.hasFollowers() && this.packSize < this.getMaxHerdSize();}
+	private final Pack<Megaraptor> pack = new Pack<>(this, DeadlyDinosCommonConfig.MEGARAPTOR_MAX_PACK_COUNT);
+	@Override
+	public Pack<Megaraptor> pack() {return this.pack;}
 
 	@Override
 	public int regenInterval() {return 600;}
@@ -196,12 +172,8 @@ public class Megaraptor extends AbstractDino implements GeoEntity {
 
 	public void tick() {
 		super.tick();
-		if (this.hasFollowers() && this.level().random.nextInt(200) == 1) {
-			List<? extends Megaraptor> list = this.level().getEntitiesOfClass(this.getClass(), this.getBoundingBox().inflate(20.0D, 20.0D, 20.0D));
-			if (list.size() <= 1) {
-				this.packSize = 1;
-			}
-		}
+
+		this.pack.tick();
 
 		if (this.isDoneStalking()) {
 			if (!this.hasStrengthEffect()) this.applyStrengthEffect();
