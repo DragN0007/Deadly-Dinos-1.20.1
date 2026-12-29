@@ -49,9 +49,7 @@ import software.bernie.geckolib.core.object.PlayState;
 import software.bernie.geckolib.util.GeckoLibUtil;
 
 import javax.annotation.Nullable;
-import java.util.List;
 import java.util.Random;
-import java.util.stream.Stream;
 
 public class Megaraptor extends AbstractDino implements GeoEntity, PackDino<Megaraptor> {
 	public Megaraptor(EntityType<? extends Megaraptor> type, Level level) {
