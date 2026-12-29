@@ -37,7 +37,6 @@ import software.bernie.geckolib.core.object.PlayState;
 import software.bernie.geckolib.util.GeckoLibUtil;
 
 import javax.annotation.Nullable;
-import java.util.Random;
 
 public class AnomalyAcrocanthosaurus extends AbstractDino implements GeoEntity {
 
@@ -239,7 +238,6 @@ public class AnomalyAcrocanthosaurus extends AbstractDino implements GeoEntity {
 	@Nullable
 	public SpawnGroupData finalizeSpawn(ServerLevelAccessor serverLevelAccessor, DifficultyInstance instance, MobSpawnType spawnType, @Nullable SpawnGroupData data, @Nullable CompoundTag tag) {
 		if (data == null) data = new AgeableMobGroupData(0.2F);
-		Random random = new Random();
 		setGender(random.nextInt(Gender.values().length));
 		this.setVariant(0);
 		return super.finalizeSpawn(serverLevelAccessor, instance, spawnType, data, tag);
@@ -253,7 +251,6 @@ public class AnomalyAcrocanthosaurus extends AbstractDino implements GeoEntity {
 	@Override
 	public void dropCustomDeathLoot(DamageSource p_33574_, int p_33575_, boolean p_33576_) {
 		super.dropCustomDeathLoot(p_33574_, p_33575_, p_33576_);
-		Random random = new Random();
 
 		int eggChance = random.nextInt(100);
 		if (this.isFemale() && eggChance < 15) {

@@ -41,7 +41,6 @@ import software.bernie.geckolib.core.object.PlayState;
 import software.bernie.geckolib.util.GeckoLibUtil;
 
 import javax.annotation.Nullable;
-import java.util.Random;
 
 public class Tarbosaurus extends AbstractTamableDino implements GeoEntity {
 	public Tarbosaurus(EntityType<? extends Tarbosaurus> type, Level level) {
@@ -211,7 +210,6 @@ public class Tarbosaurus extends AbstractTamableDino implements GeoEntity {
 	@Nullable
 	public SpawnGroupData finalizeSpawn(ServerLevelAccessor serverLevelAccessor, DifficultyInstance instance, MobSpawnType spawnType, @Nullable SpawnGroupData data, @Nullable CompoundTag tag) {
 		if (data == null) data = new AgeableMobGroupData(0.2F);
-		Random random = new Random();
 		setGender(random.nextInt(Gender.values().length));
 
 		if (this.isFemale()) {

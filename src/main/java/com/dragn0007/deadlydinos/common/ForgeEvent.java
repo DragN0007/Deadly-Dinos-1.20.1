@@ -4,6 +4,7 @@ import com.dragn0007.deadlydinos.effects.DDDEffects;
 import com.dragn0007.deadlydinos.items.DDDItems;
 import com.dragn0007.deadlydinos.util.DDDTags;
 import com.dragn0007.deadlydinos.util.DeadlyDinosCommonConfig;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.damagesource.DamageTypes;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
@@ -18,7 +19,6 @@ import net.minecraftforge.event.entity.player.PlayerWakeUpEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 
-import java.util.Random;
 
 
 @Mod.EventBusSubscriber(bus = Mod.EventBusSubscriber.Bus.FORGE)
@@ -26,7 +26,7 @@ public class ForgeEvent {
 
     @SubscribeEvent
     public static void onLivingEntityUseItem(LivingEntityUseItemEvent.Finish event) {
-        Random random = new Random();
+        RandomSource random = event.getEntity().getRandom();
         Level level = event.getEntity().level();
         LivingEntity entity = event.getEntity();
         ItemStack stack = event.getItem();
@@ -177,7 +177,7 @@ public class ForgeEvent {
 
     @SubscribeEvent
     public static void onLivingEntityTakeFallDamage(LivingDamageEvent event) {
-        Random random = new Random();
+        RandomSource random = event.getEntity().getRandom();
         Level level = event.getEntity().level();
         LivingEntity entity = event.getEntity();
         if (!level.isClientSide) {

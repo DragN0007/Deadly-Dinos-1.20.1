@@ -14,7 +14,6 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.HitResult;
 
-import java.util.Random;
 
 public class ThrownEocarchariaEgg extends ThrowableItemProjectile {
    public ThrownEocarchariaEgg(EntityType<? extends ThrownEocarchariaEgg> p_37473_, Level p_37474_) {
@@ -59,7 +58,6 @@ public class ThrownEocarchariaEgg extends ThrowableItemProjectile {
                Eocarcharia dino = EntityTypes.EOCARCHARIA.get().create(this.level());
                dino.setAge(-24000);
                dino.moveTo(this.getX(), this.getY(), this.getZ(), this.getYRot(), 0.0F);
-               Random random = new Random();
                dino.setGender(random.nextInt(AbstractDino.Gender.values().length));
                dino.setColor();
                this.level().addFreshEntity(dino);

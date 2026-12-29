@@ -55,7 +55,6 @@ import software.bernie.geckolib.util.GeckoLibUtil;
 import javax.annotation.Nullable;
 import java.lang.reflect.Field;
 import java.util.List;
-import java.util.Random;
 
 public class Olorotitan extends AbstractDinoMount implements GeoEntity {
 
@@ -404,7 +403,6 @@ public class Olorotitan extends AbstractDinoMount implements GeoEntity {
 	@Nullable
 	public SpawnGroupData finalizeSpawn(ServerLevelAccessor serverLevelAccessor, DifficultyInstance instance, MobSpawnType spawnType, @Nullable SpawnGroupData data, @Nullable CompoundTag tag) {
 		if (data == null) data = new AgeableMobGroupData(0.2F);
-		Random random = new Random();
 
 		setGender(random.nextInt(Gender.values().length));
 

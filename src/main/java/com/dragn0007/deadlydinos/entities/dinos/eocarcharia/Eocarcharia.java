@@ -43,7 +43,6 @@ import software.bernie.geckolib.core.object.PlayState;
 import software.bernie.geckolib.util.GeckoLibUtil;
 
 import javax.annotation.Nullable;
-import java.util.Random;
 
 public class Eocarcharia extends AbstractDinoMount implements GeoEntity {
 
@@ -259,7 +258,6 @@ public class Eocarcharia extends AbstractDinoMount implements GeoEntity {
 	@Nullable
 	public SpawnGroupData finalizeSpawn(ServerLevelAccessor serverLevelAccessor, DifficultyInstance instance, MobSpawnType spawnType, @Nullable SpawnGroupData data, @Nullable CompoundTag tag) {
 		if (data == null) data = new AgeableMobGroupData(0.2F);
-		Random random = new Random();
 		setGender(random.nextInt(Gender.values().length));
 		setColor();
 		return super.finalizeSpawn(serverLevelAccessor, instance, spawnType, data, tag);
@@ -276,7 +274,7 @@ public class Eocarcharia extends AbstractDinoMount implements GeoEntity {
 	public void setColor() {
 		if (random.nextDouble() <= 0.02) {
 			int[] variants = {6,7}; //pick between rare melanistic & albino 2% of the time
-			int randomIndex = new Random().nextInt(variants.length);
+			int randomIndex = this.random.nextInt(variants.length);
 			this.setVariant(variants[randomIndex]);
 		} else { //pick a biome-specific common skin 88% of the time
 			if (random.nextDouble() > 0.02 && random.nextDouble() <= 0.90) {
@@ -286,7 +284,7 @@ public class Eocarcharia extends AbstractDinoMount implements GeoEntity {
 				if (this.getBiomeIn(BiomeTags.IS_SAVANNA)) this.setVariant(3);
 			} else {
 				int[] variants = {0,1,2,3,4,5}; //pick a random un/common skin 10% of the time
-				int randomIndex = new Random().nextInt(variants.length);
+				int randomIndex = this.random.nextInt(variants.length);
 				this.setVariant(variants[randomIndex]);
 			}
 		}

@@ -15,7 +15,6 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.HitResult;
 
-import java.util.Random;
 
 public class ThrownEuphoberiaEgg extends ThrowableItemProjectile {
    public ThrownEuphoberiaEgg(EntityType<? extends ThrownEuphoberiaEgg> p_37473_, Level p_37474_) {
@@ -60,8 +59,6 @@ public class ThrownEuphoberiaEgg extends ThrowableItemProjectile {
                Euphoberia dino = EntityTypes.EUPHOBERIA.get().create(this.level());
                dino.setAge(-24000);
                dino.moveTo(this.getX(), this.getY(), this.getZ(), this.getYRot(), 0.0F);
-
-               Random random = new Random();
 
                dino.setGender(random.nextInt(AbstractDino.Gender.values().length));
 
