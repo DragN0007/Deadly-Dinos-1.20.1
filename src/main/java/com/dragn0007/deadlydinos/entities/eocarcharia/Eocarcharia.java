@@ -193,7 +193,6 @@ public class Eocarcharia extends AbstractDinoMount implements GeoEntity {
 			eggLayCooldown = 0;
 		}
 
-		//TODO: place in all predatory dinos
 		if (huntCooldown > 0) huntCooldown--;
 		if (this.getTarget() != null && !this.getTarget().isAlive() && huntCooldown <= 0) huntCooldown = DeadlyDinosCommonConfig.HUNT_COOLDOWN.get();
 

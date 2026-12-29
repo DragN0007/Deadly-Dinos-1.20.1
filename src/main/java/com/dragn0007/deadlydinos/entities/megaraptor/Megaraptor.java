@@ -107,7 +107,7 @@ public class Megaraptor extends AbstractDino implements GeoEntity {
 				entity -> entity instanceof Player && !this.isBaby()));
 
 		this.goalSelector.addGoal(2, new DinoNearestAttackableTargetGoal<>(this, LivingEntity.class, 2, true, false,
-				entity -> entity.getType().is(DDDTags.Entity_Types.MEDIUM_PREDATOR_PREY) && !this.isBaby()));
+				entity -> entity.getType().is(DDDTags.Entity_Types.MEDIUM_PREDATOR_PREY) && huntCooldown <= 0 && !this.isBaby()));
 
 		this.goalSelector.addGoal(2, new DinoNearestAttackableTargetGoal<>(this, LivingEntity.class, 2, true, false,
 				entity -> entity.getType().is(DDDTags.Entity_Types.LARGE_PREDATORS) && !this.isBaby() && (this.isFollower() || this.hasFollowers())));
@@ -119,10 +119,10 @@ public class Megaraptor extends AbstractDino implements GeoEntity {
 				entity -> entity.getType().is(DDDTags.Entity_Types.SMALL_PREDATORS) && !this.isBaby()));
 
 		this.goalSelector.addGoal(2, new DinoNearestAttackableTargetGoal<>(this, LivingEntity.class, 2, true, false,
-				entity -> entity.getType().is(DDDTags.Entity_Types.HERBIVORES) && !this.isBaby() && (this.isFollower() || this.hasFollowers())));
+				entity -> entity.getType().is(DDDTags.Entity_Types.HERBIVORES) && huntCooldown <= 0 && !this.isBaby() && (this.isFollower() || this.hasFollowers())));
 
 		this.goalSelector.addGoal(2, new DinoNearestAttackableTargetGoal<>(this, LivingEntity.class, 2, true, false,
-				entity -> (entity.getType().is(DDDTags.Entity_Types.SMALL_HERBIVORES) || entity.getType().is(DDDTags.Entity_Types.MEDIUM_HERBIVORES)) && !this.isBaby()));
+				entity -> (entity.getType().is(DDDTags.Entity_Types.SMALL_HERBIVORES) || entity.getType().is(DDDTags.Entity_Types.MEDIUM_HERBIVORES)) && huntCooldown <= 0 && !this.isBaby()));
 	}
 
 	public boolean doHurtTarget(Entity entity) {
@@ -195,12 +195,11 @@ public class Megaraptor extends AbstractDino implements GeoEntity {
 	public void addFollower() {++this.packSize;}
 	public void removeFollower() {--this.packSize;}
 	public boolean canBeFollowed() {return this.hasFollowers() && this.packSize < this.getMaxHerdSize();}
+
 	public int regenHealthCounter = 0;
-
-
+	int huntCooldown;
 	public void tick() {
 		super.tick();
-
 		if (this.hasFollowers() && this.level().random.nextInt(200) == 1) {
 			List<? extends Megaraptor> list = this.level().getEntitiesOfClass(this.getClass(), this.getBoundingBox().inflate(20.0D, 20.0D, 20.0D));
 			if (list.size() <= 1) {
@@ -213,8 +212,10 @@ public class Megaraptor extends AbstractDino implements GeoEntity {
 			eggLayCooldown = 0;
 		}
 
-		regenHealthCounter++;
+		if (huntCooldown > 0) huntCooldown--;
+		if (this.getTarget() != null && !this.getTarget().isAlive() && huntCooldown <= 0) huntCooldown = DeadlyDinosCommonConfig.HUNT_COOLDOWN.get();
 
+		regenHealthCounter++;
 		if (this.getHealth() < this.getMaxHealth() && regenHealthCounter >= 600 && this.isAlive()) {
 			this.setHealth(this.getHealth() + 2);
 			regenHealthCounter = 0;

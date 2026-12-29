@@ -109,13 +109,13 @@ public class Acrocanthosaurus extends AbstractDino implements GeoEntity {
 				entity -> entity instanceof Player && !this.isBaby()));
 
 		this.goalSelector.addGoal(2, new NearestAttackableTargetGoal<>(this, LivingEntity.class, 4, true, false,
-				entity -> entity.getType().is(DDDTags.Entity_Types.LARGE_PREDATOR_PREY) && !this.isBaby()));
+				entity -> entity.getType().is(DDDTags.Entity_Types.LARGE_PREDATOR_PREY) && huntCooldown <= 0 && !this.isBaby()));
 
 		this.goalSelector.addGoal(2, new NearestAttackableTargetGoal<>(this, LivingEntity.class, 4, true, false,
 				entity -> entity.getType().is(DDDTags.Entity_Types.PREDATORS) && !entity.getType().is(DDDTags.Entity_Types.LARGE_PREDATORS) && !this.isBaby() && !(entity.getType() == (EntityTypes.ACROCANTHOSAURUS.get()))));
 
 		this.goalSelector.addGoal(2, new NearestAttackableTargetGoal<>(this, LivingEntity.class, 4, true, false,
-				entity -> entity.getType().is(DDDTags.Entity_Types.HERBIVORES) && !this.isBaby()));
+				entity -> entity.getType().is(DDDTags.Entity_Types.HERBIVORES) && huntCooldown <= 0 && !this.isBaby()));
 	}
 
 	public boolean doHurtTarget(Entity entity) {
@@ -167,7 +167,7 @@ public class Acrocanthosaurus extends AbstractDino implements GeoEntity {
 	}
 
 	public int regenHealthCounter = 0;
-
+	int huntCooldown;
 	public void tick() {
 		super.tick();
 		if (eggsLaid >= DeadlyDinosCommonConfig.DINO_EGG_LAY_AMOUNT.get() && eggLayCooldown >= 100) {
@@ -176,12 +176,14 @@ public class Acrocanthosaurus extends AbstractDino implements GeoEntity {
 		}
 
 		regenHealthCounter++;
-
 		if (this.getHealth() < this.getMaxHealth() && regenHealthCounter >= 600 && this.isAlive()) {
 			this.setHealth(this.getHealth() + 2);
 			regenHealthCounter = 0;
 			this.level().addParticle(ParticleTypes.HEART, this.getRandomX(0.6D), this.getRandomY(), this.getRandomZ(0.6D), 0.7D, 0.7D, 0.7D);
 		}
+
+		if (huntCooldown > 0) huntCooldown--;
+		if (this.getTarget() != null && !this.getTarget().isAlive() && huntCooldown <= 0) huntCooldown = DeadlyDinosCommonConfig.HUNT_COOLDOWN.get();
 
 		if (this.getHealth() < this.getMaxHealth() / 3) {
 			if (!this.hasStrengthEffect()) this.applyStrengthEffect();

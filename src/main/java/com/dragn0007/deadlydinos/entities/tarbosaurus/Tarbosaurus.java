@@ -105,13 +105,13 @@ public class Tarbosaurus extends AbstractTamableDino implements GeoEntity {
 				entity -> entity instanceof Player && !this.isBaby() && !this.isTame()));
 
 		this.goalSelector.addGoal(2, new DinoNearestAttackableTargetGoal<>(this, LivingEntity.class, 3, true, false,
-				entity -> entity.getType().is(DDDTags.Entity_Types.LARGE_PREDATOR_PREY) && !this.isBaby() && !this.isTame()));
+				entity -> entity.getType().is(DDDTags.Entity_Types.LARGE_PREDATOR_PREY) && huntCooldown <= 0 && !this.isBaby() && !this.isTame()));
 
 		this.goalSelector.addGoal(2, new DinoNearestAttackableTargetGoal<>(this, LivingEntity.class, 3, true, false,
 				entity -> entity.getType().is(DDDTags.Entity_Types.PREDATORS) && !entity.getType().is(DDDTags.Entity_Types.LARGE_PREDATORS) && !this.isBaby() && !(entity.getType() == (EntityTypes.TARBOSAURUS.get())) && !this.isTame()));
 
 		this.goalSelector.addGoal(2, new DinoNearestAttackableTargetGoal<>(this, LivingEntity.class, 3, true, false,
-				entity -> entity.getType().is(DDDTags.Entity_Types.HERBIVORES) && !this.isBaby() && !this.isTame()));
+				entity -> entity.getType().is(DDDTags.Entity_Types.HERBIVORES) && huntCooldown <= 0 && !this.isBaby() && !this.isTame()));
 	}
 
 	public boolean doHurtTarget(Entity entity) {
@@ -163,7 +163,7 @@ public class Tarbosaurus extends AbstractTamableDino implements GeoEntity {
 	}
 
 	public int regenHealthCounter = 0;
-
+	int huntCooldown;
 	public void tick() {
 		super.tick();
 		if (eggsLaid >= DeadlyDinosCommonConfig.DINO_EGG_LAY_AMOUNT.get() && eggLayCooldown >= 100) {
@@ -171,8 +171,10 @@ public class Tarbosaurus extends AbstractTamableDino implements GeoEntity {
 			eggLayCooldown = 0;
 		}
 
-		regenHealthCounter++;
+		if (huntCooldown > 0) huntCooldown--;
+		if (this.getTarget() != null && !this.getTarget().isAlive() && huntCooldown <= 0) huntCooldown = DeadlyDinosCommonConfig.HUNT_COOLDOWN.get();
 
+		regenHealthCounter++;
 		if (this.getHealth() < this.getMaxHealth() && regenHealthCounter >= 600 && this.isAlive()) {
 			this.setHealth(this.getHealth() + 2);
 			regenHealthCounter = 0;
