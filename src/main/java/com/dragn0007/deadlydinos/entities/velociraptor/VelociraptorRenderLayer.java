@@ -22,7 +22,7 @@ public class VelociraptorRenderLayer extends GeoRenderLayer<Velociraptor> {
     public void render(PoseStack poseStack, Velociraptor animatable, BakedGeoModel bakedModel, RenderType renderType, MultiBufferSource bufferSource, VertexConsumer buffer, float partialTick, int packedLight, int packedOverlay) {
         ResourceLocation resourceLocation;
         if (DeadlyDinosClientConfig.PRED_EYE_EMISSION.get() && (animatable.level().getDayTime() > 13000 && animatable.level().getDayTime() < 23000)) {
-            resourceLocation = new ResourceLocation(DeadlyDinos.MODID, "textures/entity/glowmask/velociraptor.png");
+            resourceLocation = new ResourceLocation(DeadlyDinos.MODID, "textures/entity/velociraptor/eyes.png");
             RenderType type = RenderType.eyes(resourceLocation);
             getRenderer().reRender(getDefaultBakedModel(animatable),
                     poseStack, bufferSource, animatable, type, bufferSource.getBuffer(type),
