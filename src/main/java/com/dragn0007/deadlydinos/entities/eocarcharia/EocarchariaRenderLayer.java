@@ -25,20 +25,12 @@ public class EocarchariaRenderLayer extends GeoRenderLayer<Eocarcharia> {
     @Override
     public void render(PoseStack poseStack, Eocarcharia animatable, BakedGeoModel bakedModel, RenderType renderType, MultiBufferSource bufferSource, VertexConsumer buffer, float partialTick, int packedLight, int packedOverlay) {
         ResourceLocation resourceLocation;
-
-        if (DeadlyDinosClientConfig.PRED_EYE_EMISSION.get()) {
+        if (DeadlyDinosClientConfig.PRED_EYE_EMISSION.get() && (animatable.level().getDayTime() > 13000 && animatable.level().getDayTime() < 23000)) {
             resourceLocation = new ResourceLocation(DeadlyDinos.MODID, "textures/entity/glowmask/eocarcharia_eyes_glowmask.png");
             RenderType type = RenderType.eyes(resourceLocation);
-            getRenderer().reRender(
-                    getDefaultBakedModel(animatable),
-                    poseStack,
-                    bufferSource,
-                    animatable,
-                    type,
-                    bufferSource.getBuffer(type),
-                    partialTick,
-                    15728880,
-                    OverlayTexture.NO_OVERLAY,
+            getRenderer().reRender(getDefaultBakedModel(animatable),
+                    poseStack, bufferSource, animatable, type, bufferSource.getBuffer(type),
+                    partialTick, 15728880, OverlayTexture.NO_OVERLAY,
                     1.0F, 1.0F, 1.0F, 1.0F
             );
         }
@@ -47,25 +39,18 @@ public class EocarchariaRenderLayer extends GeoRenderLayer<Eocarcharia> {
             resourceLocation = new ResourceLocation(DeadlyDinos.MODID, "textures/entity/eocarcharia/tack/saddle.png");
             RenderType renderType1 = RenderType.entityCutout(resourceLocation);
             getRenderer().reRender(getDefaultBakedModel(animatable),
-                    poseStack,
-                    bufferSource,
-                    animatable,
-                    renderType1,
+                    poseStack, bufferSource, animatable, renderType1,
                     bufferSource.getBuffer(renderType1), partialTick, packedLight, OverlayTexture.NO_OVERLAY,
                     1, 1, 1, 1);
         }
 
         List<ItemStack> armorSlots = (List<ItemStack>) animatable.getArmorSlots();
         ItemStack armorItemStack = armorSlots.get(2);
-
         if(animatable.isWearingArmor() && armorItemStack.is(DDDItems.EOCARCHARIA_ARMOR.get())) {
             resourceLocation = new ResourceLocation(DeadlyDinos.MODID, "textures/entity/eocarcharia/tack/armor.png");
             RenderType renderType1 = RenderType.entityCutout(resourceLocation);
             getRenderer().reRender(getDefaultBakedModel(animatable),
-                    poseStack,
-                    bufferSource,
-                    animatable,
-                    renderType1,
+                    poseStack, bufferSource, animatable, renderType1,
                     bufferSource.getBuffer(renderType1), partialTick, packedLight, OverlayTexture.NO_OVERLAY,
                     1, 1, 1, 1);
         }
