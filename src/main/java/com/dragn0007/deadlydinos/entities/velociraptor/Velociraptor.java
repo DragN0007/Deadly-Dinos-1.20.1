@@ -4,10 +4,7 @@ import com.dragn0007.deadlydinos.common.gui.TinyInvMenu;
 import com.dragn0007.deadlydinos.effects.DDDEffects;
 import com.dragn0007.deadlydinos.entities.AbstractTamableDino;
 import com.dragn0007.deadlydinos.entities.DDDAnimations;
-import com.dragn0007.deadlydinos.entities.ai.DinoFollowOwnerGoal;
-import com.dragn0007.deadlydinos.entities.ai.DinoNearestAttackableTargetGoal;
-import com.dragn0007.deadlydinos.entities.ai.DinoSitOnOwnersShoulderGoal;
-import com.dragn0007.deadlydinos.entities.ai.TamableStalkMeleeAttackGoal;
+import com.dragn0007.deadlydinos.entities.ai.*;
 import com.dragn0007.deadlydinos.entities.ai.herd.VelociraptorFollowPackLeaderGoal;
 import com.dragn0007.deadlydinos.items.DDDItems;
 import com.dragn0007.deadlydinos.util.DDDSoundEvents;
@@ -738,57 +735,20 @@ public class Velociraptor extends AbstractTamableDino implements InventoryCarrie
 		return true;
 	}
 
-	static final Predicate<ItemEntity> ANIMAL_LOOT = (itemEntity) -> {
-		return !itemEntity.hasPickUpDelay() && itemEntity.isAlive() && itemEntity.getItem().is(DDDTags.Items.CARNIVORE_DESIRES);
-	};
-	
-	public class TamedSearchForItemsGoal extends Goal {
+	static final Predicate<ItemEntity> ANIMAL_LOOT = (itemEntity) ->
+			!itemEntity.hasPickUpDelay() && itemEntity.isAlive() && itemEntity.getItem().is(DDDTags.Items.CARNIVORE_DESIRES);
 
-		public TamedSearchForItemsGoal() {
-			this.setFlags(EnumSet.of(Goal.Flag.MOVE));
-		}
+	public class TamedSearchForItemsGoal extends SeekItemGoal {
+		public TamedSearchForItemsGoal() {super(Velociraptor.this, ANIMAL_LOOT, 1.2D, 2.0D);}
 
-		public boolean canUse() {
-			if (isOrderedToSit()) {
-				return false;
-			} else if (isInventoryFull()) {
-				return false;
-			} else if (Velociraptor.this.getTarget() == null && Velociraptor.this.getLastHurtByMob() == null) {
-				if (Velociraptor.this.getRandom().nextInt(reducedTickDelay(10)) != 0) {
-					return false;
-				} else {
-					List<ItemEntity> list = Velociraptor.this.level().getEntitiesOfClass(ItemEntity.class, Velociraptor.this.getBoundingBox().inflate(8.0D, 8.0D, 8.0D), Velociraptor.ANIMAL_LOOT);
-					return !list.isEmpty();
-				}
-			} else {
-				return false;
-			}
+		@Override
+		protected boolean canSeek() {
+			return !isOrderedToSit() && !isInventoryFull() && getTarget() == null && getLastHurtByMob() == null;
 		}
 
 		@Override
-		public void tick() {
-			List<ItemEntity> itemEntities = level().getEntitiesOfClass(ItemEntity.class, getBoundingBox().inflate(8.0D, 8.0D, 8.0D), Velociraptor.ANIMAL_LOOT);
-
-			if (!itemEntities.isEmpty() && !isInventoryFull()) {
-				ItemEntity itemEntity = itemEntities.get(0);
-				getNavigation().moveTo(itemEntity, 1.2D);
-
-				if (distanceToSqr(itemEntity) < 2.0D && itemEntity.getItem().is(DDDTags.Items.CARNIVORE_DESIRES)) {
-					pickUpItem(itemEntity);
-				}
-			}
-		}
-
-		@Override
-		public void start() {
-			List<ItemEntity> itemEntities = level().getEntitiesOfClass(ItemEntity.class, getBoundingBox().inflate(8.0D, 8.0D, 8.0D), Velociraptor.ANIMAL_LOOT);
-			if (!itemEntities.isEmpty()) {
-				getNavigation().moveTo(itemEntities.get(0), 1.2D);
-			}
-		}
-
-		private void pickUpItem(ItemEntity itemEntity) {
-			if (!isInventoryFull() && itemEntity.getItem().is(DDDTags.Items.CARNIVORE_DESIRES) && this.canUse()) {
+		protected void onReach(ItemEntity itemEntity) {
+			if (!isInventoryFull() && itemEntity.getItem().is(DDDTags.Items.CARNIVORE_DESIRES)) {
 				ItemStack itemStack = itemEntity.getItem();
 
 				for (int i = 0; i < getInventory().getContainerSize(); i++) {
@@ -807,7 +767,7 @@ public class Velociraptor extends AbstractTamableDino implements InventoryCarrie
 					}
 				}
 
-				if (!itemStack.isEmpty() && itemStack.is(DDDTags.Items.CARNIVORE_DESIRES) && this.canUse()) {
+				if (!itemStack.isEmpty() && itemStack.is(DDDTags.Items.CARNIVORE_DESIRES)) {
 					for (int i = 0; i < getInventory().getContainerSize(); i++) {
 						if (getInventory().getItem(i).isEmpty()) {
 							getInventory().setItem(i, itemStack);

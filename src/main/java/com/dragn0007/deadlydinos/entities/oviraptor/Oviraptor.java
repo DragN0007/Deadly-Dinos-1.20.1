@@ -4,6 +4,7 @@ import com.dragn0007.deadlydinos.common.gui.TinyInvMenu;
 import com.dragn0007.deadlydinos.entities.AbstractTamableDino;
 import com.dragn0007.deadlydinos.entities.DDDAnimations;
 import com.dragn0007.deadlydinos.entities.ai.DinoFollowOwnerGoal;
+import com.dragn0007.deadlydinos.entities.ai.SeekItemGoal;
 import com.dragn0007.deadlydinos.items.DDDItems;
 import com.dragn0007.deadlydinos.util.DDDSoundEvents;
 import com.dragn0007.deadlydinos.util.DDDTags;
@@ -542,44 +543,17 @@ public class Oviraptor extends AbstractTamableDino implements InventoryCarrier, 
 	@Override
 	public void containerChanged(Container p_18983_) {}
 
-	public class SearchForItemsGoal extends Goal {
-		public SearchForItemsGoal() {this.setFlags(EnumSet.of(Flag.MOVE));}
+	public class SearchForItemsGoal extends SeekItemGoal {
+		public SearchForItemsGoal() {super(Oviraptor.this, EGGS, 1.2D, 2.0D);}
 
-		public boolean canUse() {
-			if (isOrderedToSit()) {
-				return false;
-			} else if (isInventoryFull()) {
-				return false;
-			} else if (Oviraptor.this.getTarget() == null && Oviraptor.this.getLastHurtByMob() == null) {
-				if (Oviraptor.this.getRandom().nextInt(reducedTickDelay(10)) != 0) {
-					return false;
-				} else {
-					List<ItemEntity> list = Oviraptor.this.level().getEntitiesOfClass(ItemEntity.class, Oviraptor.this.getBoundingBox().inflate(8.0D, 8.0D, 8.0D), Oviraptor.EGGS);
-					return !list.isEmpty();
-				}
-			} else {
-				return false;
-			}
+		@Override
+		protected boolean canSeek() {
+			return !isOrderedToSit() && !isInventoryFull() && getTarget() == null && getLastHurtByMob() == null;
 		}
 
 		@Override
-		public void tick() {
-			List<ItemEntity> itemEntities = level().getEntitiesOfClass(ItemEntity.class, getBoundingBox().inflate(8.0D, 8.0D, 8.0D), Oviraptor.EGGS);
-			if (!itemEntities.isEmpty() && !isInventoryFull()) {
-				ItemEntity itemEntity = itemEntities.get(0);
-				getNavigation().moveTo(itemEntity, 1.2D);
-				if (distanceToSqr(itemEntity) < 2.0D && itemEntity.getItem().is(DDDTags.Items.EGGS)) pickUpItem(itemEntity);
-			}
-		}
-
-		@Override
-		public void start() {
-			List<ItemEntity> itemEntities = level().getEntitiesOfClass(ItemEntity.class, getBoundingBox().inflate(8.0D, 8.0D, 8.0D), Oviraptor.EGGS);
-			if (!itemEntities.isEmpty()) getNavigation().moveTo(itemEntities.get(0), 1.2D);
-		}
-
-		private void pickUpItem(ItemEntity itemEntity) {
-			if (!isInventoryFull() && itemEntity.getItem().is(DDDTags.Items.EGGS) && this.canUse()) {
+		protected void onReach(ItemEntity itemEntity) {
+			if (!isInventoryFull() && itemEntity.getItem().is(DDDTags.Items.EGGS)) {
 				ItemStack itemStack = itemEntity.getItem();
 
 				for (int i = 0; i < getInventory().getContainerSize(); i++) {
@@ -598,7 +572,7 @@ public class Oviraptor extends AbstractTamableDino implements InventoryCarrier, 
 					}
 				}
 
-				if (!itemStack.isEmpty() && itemStack.is(DDDTags.Items.EGGS) && this.canUse()) {
+				if (!itemStack.isEmpty() && itemStack.is(DDDTags.Items.EGGS)) {
 					for (int i = 0; i < getInventory().getContainerSize(); i++) {
 						if (getInventory().getItem(i).isEmpty()) {
 							getInventory().setItem(i, itemStack);
