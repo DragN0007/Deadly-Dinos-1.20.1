@@ -8,7 +8,10 @@ import software.bernie.geckolib.cache.object.BakedGeoModel;
 import software.bernie.geckolib.renderer.GeoEntityRenderer;
 
 public class MeiLongRender extends GeoEntityRenderer<MeiLong> {
-    public MeiLongRender(EntityRendererProvider.Context renderManager) {super(renderManager, new MeiLongModel());}
+    public MeiLongRender(EntityRendererProvider.Context renderManager) {
+        super(renderManager, new MeiLongModel());
+        this.addRenderLayer(new MeiLongRenderLayer(this));
+    }
 
     @Override
     public void preRender(PoseStack poseStack, MeiLong entity, BakedGeoModel model, MultiBufferSource bufferSource, VertexConsumer buffer, boolean isReRender, float partialTick, int packedLight, int packedOverlay, float red, float green, float blue, float alpha) {

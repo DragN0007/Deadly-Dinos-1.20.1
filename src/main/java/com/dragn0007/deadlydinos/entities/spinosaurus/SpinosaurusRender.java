@@ -8,7 +8,10 @@ import software.bernie.geckolib.cache.object.BakedGeoModel;
 import software.bernie.geckolib.renderer.GeoEntityRenderer;
 
 public class SpinosaurusRender extends GeoEntityRenderer<Spinosaurus> {
-    public SpinosaurusRender(EntityRendererProvider.Context renderManager) {super(renderManager, new SpinosaurusModel());}
+    public SpinosaurusRender(EntityRendererProvider.Context renderManager) {
+        super(renderManager, new SpinosaurusModel());
+        this.addRenderLayer(new SpinosaurusRenderLayer(this));
+    }
 
     @Override
     public void preRender(PoseStack poseStack, Spinosaurus entity, BakedGeoModel model, MultiBufferSource bufferSource, VertexConsumer buffer, boolean isReRender, float partialTick, int packedLight, int packedOverlay, float red, float green, float blue, float alpha) {

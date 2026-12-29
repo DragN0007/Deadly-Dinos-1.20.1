@@ -229,7 +229,7 @@ public class Yutyrannus extends AbstractDinoMount implements GeoEntity {
 				}
 			}
 		}
-}
+	}
 
 	public void applySpeedEffect() {
 		MobEffectInstance effectInstance = new MobEffectInstance(MobEffects.MOVEMENT_SPEED, 200, 0, false, false);
@@ -350,7 +350,8 @@ public class Yutyrannus extends AbstractDinoMount implements GeoEntity {
 				data.writeInt(this.getInventorySize());
 				data.writeInt(this.getId());
 			});
-		}}
+		}
+	}
 
 	// Generates the base texture
 	public static final EntityDataAccessor<Integer> VARIANT = SynchedEntityData.defineId(Yutyrannus.class, EntityDataSerializers.INT);

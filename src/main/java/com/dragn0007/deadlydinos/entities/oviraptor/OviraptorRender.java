@@ -8,7 +8,10 @@ import software.bernie.geckolib.cache.object.BakedGeoModel;
 import software.bernie.geckolib.renderer.GeoEntityRenderer;
 
 public class OviraptorRender extends GeoEntityRenderer<Oviraptor> {
-    public OviraptorRender(EntityRendererProvider.Context renderManager) {super(renderManager, new OviraptorModel());}
+    public OviraptorRender(EntityRendererProvider.Context renderManager) {
+        super(renderManager, new OviraptorModel());
+        this.addRenderLayer(new OviraptorRenderLayer(this));
+    }
 
     @Override
     public void preRender(PoseStack poseStack, Oviraptor entity, BakedGeoModel model, MultiBufferSource bufferSource, VertexConsumer buffer, boolean isReRender, float partialTick, int packedLight, int packedOverlay, float red, float green, float blue, float alpha) {

@@ -60,7 +60,7 @@ public class EocarchariaModel extends DefaultedEntityGeoModel<Eocarcharia> {
 
     public enum Variant {
         BLUE("blue.png"), //common
-        LILAC("brown.png"), //common
+        LILAC("lilac.png"), //common
         SEAL("seal.png"), //common
         TAN("tan.png"), //common
         PIGEON("pigeon.png"), //uncommon
