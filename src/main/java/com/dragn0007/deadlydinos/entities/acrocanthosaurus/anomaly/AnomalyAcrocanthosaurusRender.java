@@ -1,5 +1,6 @@
 package com.dragn0007.deadlydinos.entities.acrocanthosaurus.anomaly;
 
+import com.dragn0007.deadlydinos.client.DinoEyesLayer;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.minecraft.client.renderer.MultiBufferSource;
@@ -10,7 +11,7 @@ import software.bernie.geckolib.renderer.GeoEntityRenderer;
 public class AnomalyAcrocanthosaurusRender extends GeoEntityRenderer<AnomalyAcrocanthosaurus> {
     public AnomalyAcrocanthosaurusRender(EntityRendererProvider.Context renderManager) {
         super(renderManager, new AnomalyAcrocanthosaurusModel());
-        this.addRenderLayer(new AnomalyAcrocanthosaurusRenderLayer(this));
+        this.addRenderLayer(DinoEyesLayer.predator(this, "anomaly_acrocanthosaurus"));
     }
 
     @Override

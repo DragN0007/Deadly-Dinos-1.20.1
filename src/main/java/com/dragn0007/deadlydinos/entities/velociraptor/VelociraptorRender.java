@@ -1,5 +1,6 @@
 package com.dragn0007.deadlydinos.entities.velociraptor;
 
+import com.dragn0007.deadlydinos.client.DinoEyesLayer;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.minecraft.client.renderer.MultiBufferSource;
@@ -10,7 +11,7 @@ import software.bernie.geckolib.renderer.GeoEntityRenderer;
 public class VelociraptorRender extends GeoEntityRenderer<Velociraptor> {
     public VelociraptorRender(EntityRendererProvider.Context renderManager) {
         super(renderManager, new VelociraptorModel());
-        this.addRenderLayer(new VelociraptorRenderLayer(this));
+        this.addRenderLayer(DinoEyesLayer.predator(this, "velociraptor"));
     }
 
     @Override

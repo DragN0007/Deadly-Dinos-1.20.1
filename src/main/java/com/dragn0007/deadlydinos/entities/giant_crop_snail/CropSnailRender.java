@@ -8,7 +8,10 @@ import software.bernie.geckolib.cache.object.BakedGeoModel;
 import software.bernie.geckolib.renderer.GeoEntityRenderer;
 
 public class CropSnailRender extends GeoEntityRenderer<CropSnail> {
-    public CropSnailRender(EntityRendererProvider.Context renderManager) {super(renderManager, new CropSnailModel());}
+    public CropSnailRender(EntityRendererProvider.Context renderManager) {
+        super(renderManager, new CropSnailModel());
+        //this.addRenderLayer(DinoEyesLayer.prey(this, "giant_crop_snail"));
+    }
 
     @Override
     public void preRender(PoseStack poseStack, CropSnail entity, BakedGeoModel model, MultiBufferSource bufferSource, VertexConsumer buffer, boolean isReRender, float partialTick, int packedLight, int packedOverlay, float red, float green, float blue, float alpha) {

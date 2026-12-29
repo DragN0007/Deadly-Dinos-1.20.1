@@ -1,5 +1,6 @@
 package com.dragn0007.deadlydinos.entities.spinosaurus;
 
+import com.dragn0007.deadlydinos.client.DinoEyesLayer;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.minecraft.client.renderer.MultiBufferSource;
@@ -10,7 +11,7 @@ import software.bernie.geckolib.renderer.GeoEntityRenderer;
 public class SpinosaurusRender extends GeoEntityRenderer<Spinosaurus> {
     public SpinosaurusRender(EntityRendererProvider.Context renderManager) {
         super(renderManager, new SpinosaurusModel());
-        this.addRenderLayer(new SpinosaurusRenderLayer(this));
+        this.addRenderLayer(DinoEyesLayer.predator(this, "spinosaurus"));
     }
 
     @Override

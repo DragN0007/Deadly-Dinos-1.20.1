@@ -1,5 +1,6 @@
 package com.dragn0007.deadlydinos.entities.amargasaurus;
 
+import com.dragn0007.deadlydinos.client.DinoEyesLayer;
 import com.dragn0007.deadlydinos.entities.reins.ReinsRenderHelper;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
@@ -11,6 +12,7 @@ import software.bernie.geckolib.renderer.GeoEntityRenderer;
 public class AmargasaurusRender extends GeoEntityRenderer<Amargasaurus> {
     public AmargasaurusRender(EntityRendererProvider.Context renderManager) {
         super(renderManager, new AmargasaurusModel());
+        //this.addRenderLayer(DinoEyesLayer.prey(this, "amargasaurus"));
         this.addRenderLayer(new AmargasaurusTackLayer(this));
     }
 

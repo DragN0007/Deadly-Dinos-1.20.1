@@ -11,6 +11,7 @@ import software.bernie.geckolib.renderer.GeoEntityRenderer;
 public class ParasaurolophusRender extends GeoEntityRenderer<Parasaurolophus> {
     public ParasaurolophusRender(EntityRendererProvider.Context renderManager) {
         super(renderManager, new ParasaurolophusModel());
+        //this.addRenderLayer(DinoEyesLayer.prey(this, "parasaurolophus"));
         this.addRenderLayer(new ParasaurolophusTackLayer(this));
     }
 

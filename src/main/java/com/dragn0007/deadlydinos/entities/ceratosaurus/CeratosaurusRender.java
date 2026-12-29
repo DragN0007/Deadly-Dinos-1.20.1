@@ -1,5 +1,7 @@
 package com.dragn0007.deadlydinos.entities.ceratosaurus;
 
+import com.dragn0007.deadlydinos.client.DinoEyesLayer;
+import com.dragn0007.deadlydinos.entities.eocarcharia.EocarchariaRenderLayer;
 import com.dragn0007.deadlydinos.entities.reins.ReinsRenderHelper;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
@@ -11,6 +13,7 @@ import software.bernie.geckolib.renderer.GeoEntityRenderer;
 public class CeratosaurusRender extends GeoEntityRenderer<Ceratosaurus> {
     public CeratosaurusRender(EntityRendererProvider.Context renderManager) {
         super(renderManager, new CeratosaurusModel());
+        this.addRenderLayer(DinoEyesLayer.predator(this, "ceratosaurus"));
         this.addRenderLayer(new CeratosaurusRenderLayer(this));
     }
 

@@ -8,7 +8,10 @@ import software.bernie.geckolib.cache.object.BakedGeoModel;
 import software.bernie.geckolib.renderer.GeoEntityRenderer;
 
 public class LibanoculexRender extends GeoEntityRenderer<Libanoculex> {
-    public LibanoculexRender(EntityRendererProvider.Context renderManager) {super(renderManager, new LibanoculexModel());}
+    public LibanoculexRender(EntityRendererProvider.Context renderManager) {
+        super(renderManager, new LibanoculexModel());
+        //this.addRenderLayer(DinoEyesLayer.prey(this, "libanoculex"));
+    }
 
     @Override
     public void preRender(PoseStack poseStack, Libanoculex entity, BakedGeoModel model, MultiBufferSource bufferSource, VertexConsumer buffer, boolean isReRender, float partialTick, int packedLight, int packedOverlay, float red, float green, float blue, float alpha) {

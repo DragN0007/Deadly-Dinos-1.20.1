@@ -1,5 +1,6 @@
 package com.dragn0007.deadlydinos.entities.diplodocus;
 
+import com.dragn0007.deadlydinos.client.DinoEyesLayer;
 import com.dragn0007.deadlydinos.entities.reins.ReinsRenderHelper;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
@@ -11,6 +12,7 @@ import software.bernie.geckolib.renderer.GeoEntityRenderer;
 public class DiplodocusRender extends GeoEntityRenderer<Diplodocus> {
     public DiplodocusRender(EntityRendererProvider.Context renderManager) {
         super(renderManager, new DiplodocusModel());
+        //this.addRenderLayer(DinoEyesLayer.prey(this, "diplodocus"));
         this.addRenderLayer(new DiplodocusTackLayer(this));
     }
 

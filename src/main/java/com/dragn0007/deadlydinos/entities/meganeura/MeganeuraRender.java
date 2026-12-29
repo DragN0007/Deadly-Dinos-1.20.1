@@ -8,7 +8,10 @@ import software.bernie.geckolib.cache.object.BakedGeoModel;
 import software.bernie.geckolib.renderer.GeoEntityRenderer;
 
 public class MeganeuraRender extends GeoEntityRenderer<Meganeura> {
-    public MeganeuraRender(EntityRendererProvider.Context renderManager) {super(renderManager, new MeganeuraModel());}
+    public MeganeuraRender(EntityRendererProvider.Context renderManager) {
+        super(renderManager, new MeganeuraModel());
+        //this.addRenderLayer(DinoEyesLayer.prey(this, "meganeura"));
+    }
 
     @Override
     public void preRender(PoseStack poseStack, Meganeura entity, BakedGeoModel model, MultiBufferSource bufferSource, VertexConsumer buffer, boolean isReRender, float partialTick, int packedLight, int packedOverlay, float red, float green, float blue, float alpha) {
