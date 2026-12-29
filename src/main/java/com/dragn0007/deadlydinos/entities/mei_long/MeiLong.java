@@ -483,15 +483,10 @@ public class MeiLong extends AbstractTamableDino implements InventoryCarrier, Ge
 	// Generates the base texture
 	public ResourceLocation getFemaleTextureLocation() {return MeiLongModel.FemaleVariant.variantFromOrdinal(getVariant()).resourceLocation;}
 	public ResourceLocation getMaleTextureLocation() {return MeiLongModel.MaleVariant.variantFromOrdinal(getVariant()).resourceLocation;}
-	public static final EntityDataAccessor<Integer> VARIANT = SynchedEntityData.defineId(MeiLong.class, EntityDataSerializers.INT);
-	public int getVariant() {return this.entityData.get(VARIANT);}
-	public void setVariant(int variant) {this.entityData.set(VARIANT, variant);}
 
 	@Override
 	public void readAdditionalSaveData(CompoundTag tag) {
 		super.readAdditionalSaveData(tag);
-		if (tag.contains("Variant")) setVariant(tag.getInt("Variant"));
-		if (tag.contains("Gender")) setGender(tag.getInt("Gender"));
 		this.updateInventory();
 
 		if(this.isTame()) {
@@ -512,8 +507,6 @@ public class MeiLong extends AbstractTamableDino implements InventoryCarrier, Ge
 	@Override
 	public void addAdditionalSaveData(CompoundTag tag) {
 		super.addAdditionalSaveData(tag);
-		tag.putInt("Variant", getVariant());
-		tag.putInt("Gender", getGender());
 
 		if(this.isTame()) {
 			ListTag listTag = new ListTag();
@@ -559,8 +552,6 @@ public class MeiLong extends AbstractTamableDino implements InventoryCarrier, Ge
 	@Override
 	public void defineSynchedData() {
 		super.defineSynchedData();
-		this.entityData.define(VARIANT, 0);
-		this.entityData.define(GENDER, 0);
 		this.entityData.define(DATA_FLAGS_ID, (byte)0);
 	}
 

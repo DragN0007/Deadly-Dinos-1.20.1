@@ -54,6 +54,7 @@ public abstract class AbstractDino extends Animal {
         return blockState.is(Blocks.SNOW) || blockState.is(Blocks.SNOW_BLOCK) || blockState.is(Blocks.POWDER_SNOW);
     }
 
+    // gender handling
     public enum Gender {FEMALE, MALE}
 
     public boolean isFemale() {
@@ -72,6 +73,19 @@ public abstract class AbstractDino extends Animal {
 
     public void setGender(int gender) {
         this.entityData.set(GENDER, gender);
+    }
+
+    // texture variant handling
+    public static final EntityDataAccessor<Integer> VARIANT = SynchedEntityData.defineId(AbstractDino.class, EntityDataSerializers.INT);
+    public int getVariant() {return this.entityData.get(VARIANT);}
+    public void setVariant(int variant) {this.entityData.set(VARIANT, variant);}
+
+    // gender & variant registration/saving/loading
+    @Override
+    protected void defineSynchedData() {
+        super.defineSynchedData();
+        this.entityData.define(GENDER, 0);
+        this.entityData.define(VARIANT, 0);
     }
 
     public boolean eat = false;
@@ -166,12 +180,16 @@ public abstract class AbstractDino extends Animal {
         super.addAdditionalSaveData(tag);
         tag.putBoolean("Panicking", this.getPanicking());
         tag.putInt("EggLayTime", this.eggTime);
+        tag.putInt("Variant", this.getVariant());
+        tag.putInt("Gender", this.getGender());
     }
 
     public void readAdditionalSaveData(CompoundTag tag) {
         super.readAdditionalSaveData(tag);
         if (tag.contains("Panicking")) this.setPanicking(tag.getBoolean("Panicking"));
         if (tag.contains("EggLayTime")) this.eggTime = tag.getInt("EggLayTime");
+        if (tag.contains("Variant")) this.setVariant(tag.getInt("Variant"));
+        if (tag.contains("Gender")) this.setGender(tag.getInt("Gender"));
     }
 
     public boolean isPanicking = false;

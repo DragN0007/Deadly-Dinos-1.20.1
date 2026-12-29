@@ -333,16 +333,6 @@ public abstract class AbstractDinoMount extends AbstractChestedAnimal {
     }
 
     @Override
-    public boolean hasChest() {
-        return this.entityData.get(DATA_ID_CHEST);
-    }
-
-    @Override
-    public void setChest(boolean p_30505_) {
-        this.entityData.set(DATA_ID_CHEST, p_30505_);
-    }
-
-    @Override
     public boolean isSaddled() {
         return this.getFlag(4);
     }
@@ -379,6 +369,10 @@ public abstract class AbstractDinoMount extends AbstractChestedAnimal {
     public void setGender(int gender) {
         this.entityData.set(GENDER, gender);
     }
+
+    public static final EntityDataAccessor<Integer> VARIANT = SynchedEntityData.defineId(AbstractDinoMount.class, EntityDataSerializers.INT);
+    public int getVariant() {return this.entityData.get(VARIANT);}
+    public void setVariant(int variant) {this.entityData.set(VARIANT, variant);}
 
     @Nullable
     public LivingEntity getControllingPassenger() {
@@ -513,7 +507,6 @@ public abstract class AbstractDinoMount extends AbstractChestedAnimal {
 //        return false;
 //    }
 
-    public static final EntityDataAccessor<Boolean> DATA_ID_CHEST = SynchedEntityData.defineId(AbstractDinoMount.class, EntityDataSerializers.BOOLEAN);
     public ItemStack getDecorItem() {
         return this.entityData.get(DECOR_ITEM);
     }
@@ -526,9 +519,11 @@ public abstract class AbstractDinoMount extends AbstractChestedAnimal {
     public void defineSynchedData() {
         super.defineSynchedData();
         this.entityData.define(MODE, 0);
+        this.entityData.define(GENDER, 0);
+        this.entityData.define(VARIANT, 0);
         this.entityData.define(DECOR_ITEM, ItemStack.EMPTY);
-        this.entityData.define(DATA_ID_CHEST, false);
         this.entityData.define(DATA_OWNERUUID_ID, Optional.empty());
+
     }
 
     @Override
@@ -561,6 +556,8 @@ public abstract class AbstractDinoMount extends AbstractChestedAnimal {
             tag.putUUID("ReinsHolder", pendingHolder);
         }
         tag.putInt("EggLayTime", this.eggTime);
+        tag.putInt("Variant", this.getVariant());
+        tag.putInt("Gender", this.getGender());
     }
 
     @Override
@@ -611,6 +608,8 @@ public abstract class AbstractDinoMount extends AbstractChestedAnimal {
         if (tag.contains("EggLayTime")) this.eggTime = tag.getInt("EggLayTime");
         heldByReins = tag.getBoolean("HeldByReins");
         pendingHolder = tag.hasUUID("ReinsHolder") ? tag.getUUID("ReinsHolder") : null;
+        if (tag.contains("Variant")) this.setVariant(tag.getInt("Variant"));
+        if (tag.contains("Gender")) this.setGender(tag.getInt("Gender"));
     }
 
     @Nullable

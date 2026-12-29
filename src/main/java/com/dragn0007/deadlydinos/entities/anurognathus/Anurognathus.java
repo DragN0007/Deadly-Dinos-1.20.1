@@ -297,30 +297,6 @@ public class Anurognathus extends AbstractTamableDino implements GeoEntity, Flyi
 		return AnurognathusModel.MaleVariant.variantFromOrdinal(getVariant()).resourceLocation;
 	}
 
-	public static final EntityDataAccessor<Integer> VARIANT = SynchedEntityData.defineId(Anurognathus.class, EntityDataSerializers.INT);
-
-	public int getVariant() {
-		return this.entityData.get(VARIANT);
-	}
-
-	public void setVariant(int variant) {
-		this.entityData.set(VARIANT, variant);
-	}
-
-	@Override
-	public void readAdditionalSaveData(CompoundTag tag) {
-		super.readAdditionalSaveData(tag);
-		if (tag.contains("Variant")) setVariant(tag.getInt("Variant"));
-		if (tag.contains("Gender")) setGender(tag.getInt("Gender"));
-	}
-
-	@Override
-	public void addAdditionalSaveData(CompoundTag tag) {
-		super.addAdditionalSaveData(tag);
-		tag.putInt("Variant", getVariant());
-		tag.putInt("Gender", getGender());
-	}
-
 	@Override
 	@Nullable
 	public SpawnGroupData finalizeSpawn(ServerLevelAccessor serverLevelAccessor, DifficultyInstance instance, MobSpawnType spawnType, @Nullable SpawnGroupData data, @Nullable CompoundTag tag) {
@@ -348,12 +324,4 @@ public class Anurognathus extends AbstractTamableDino implements GeoEntity, Flyi
 	}
 
 	protected static final EntityDataAccessor<Byte> DATA_FLAGS_ID = SynchedEntityData.defineId(Anurognathus.class, EntityDataSerializers.BYTE);
-
-	@Override
-	public void defineSynchedData() {
-		super.defineSynchedData();
-		this.entityData.define(VARIANT, 0);
-		this.entityData.define(GENDER, 0);
-		this.entityData.define(DATA_FLAGS_ID, (byte) 0);
-	}
 }

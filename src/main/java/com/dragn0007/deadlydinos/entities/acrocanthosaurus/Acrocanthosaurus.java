@@ -12,9 +12,6 @@ import com.dragn0007.deadlydinos.util.DeadlyDinosCommonConfig;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.network.syncher.EntityDataAccessor;
-import net.minecraft.network.syncher.EntityDataSerializers;
-import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.tags.BiomeTags;
@@ -32,7 +29,6 @@ import net.minecraft.world.entity.ai.goal.target.HurtByTargetGoal;
 import net.minecraft.world.entity.ai.goal.target.NearestAttackableTargetGoal;
 import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.entity.projectile.AbstractArrow;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.Ingredient;
@@ -277,25 +273,6 @@ public class Acrocanthosaurus extends AbstractDino implements GeoEntity {
 		this.playSound(SoundEvents.POLAR_BEAR_STEP, 0.15F, 1.0F);
 	}
 
-	// Generates the base texture
-	public static final EntityDataAccessor<Integer> VARIANT = SynchedEntityData.defineId(Acrocanthosaurus.class, EntityDataSerializers.INT);
-	public int getVariant() {return this.entityData.get(VARIANT);}
-	public void setVariant(int variant) {this.entityData.set(VARIANT, variant);}
-
-	@Override
-	public void readAdditionalSaveData(CompoundTag tag) {
-		super.readAdditionalSaveData(tag);
-		if (tag.contains("Variant")) setVariant(tag.getInt("Variant"));
-		if (tag.contains("Gender")) setGender(tag.getInt("Gender"));
-	}
-
-	@Override
-	public void addAdditionalSaveData(CompoundTag tag) {
-		super.addAdditionalSaveData(tag);
-		tag.putInt("Variant", getVariant());
-		tag.putInt("Gender", getGender());
-	}
-
 	@Override
 	@Nullable
 	public SpawnGroupData finalizeSpawn(ServerLevelAccessor serverLevelAccessor, DifficultyInstance instance, MobSpawnType spawnType, @Nullable SpawnGroupData data, @Nullable CompoundTag tag) {
@@ -313,13 +290,6 @@ public class Acrocanthosaurus extends AbstractDino implements GeoEntity {
 
 	@Override
 	public DinoCare.BlockBreaking blockBreaking() {return DinoCare.BlockBreaking.LARGE;}
-
-	@Override
-	public void defineSynchedData() {
-		super.defineSynchedData();
-		this.entityData.define(VARIANT, 0);
-		this.entityData.define(GENDER, 0);
-	}
 
 	public void setColor() {
 		if (random.nextDouble() <= 0.02) {

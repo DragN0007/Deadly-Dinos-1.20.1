@@ -291,15 +291,10 @@ public class Oviraptor extends AbstractTamableDino implements InventoryCarrier, 
 	// Generates the base texture
 	public ResourceLocation getFemaleTextureLocation() {return OviraptorModel.FemaleVariant.variantFromOrdinal(getVariant()).resourceLocation;}
 	public ResourceLocation getMaleTextureLocation() {return OviraptorModel.MaleVariant.variantFromOrdinal(getVariant()).resourceLocation;}
-	public static final EntityDataAccessor<Integer> VARIANT = SynchedEntityData.defineId(Oviraptor.class, EntityDataSerializers.INT);
-	public int getVariant() {return this.entityData.get(VARIANT);}
-	public void setVariant(int variant) {this.entityData.set(VARIANT, variant);}
 
 	@Override
 	public void readAdditionalSaveData(CompoundTag tag) {
 		super.readAdditionalSaveData(tag);
-		if (tag.contains("Variant")) setVariant(tag.getInt("Variant"));
-		if (tag.contains("Gender")) setGender(tag.getInt("Gender"));
 		this.updateInventory();
 
 		if(this.isTame()) {
@@ -320,8 +315,6 @@ public class Oviraptor extends AbstractTamableDino implements InventoryCarrier, 
 	@Override
 	public void addAdditionalSaveData(CompoundTag tag) {
 		super.addAdditionalSaveData(tag);
-		tag.putInt("Variant", getVariant());
-		tag.putInt("Gender", getGender());
 
 		if(this.isTame()) {
 			ListTag listTag = new ListTag();
@@ -370,8 +363,6 @@ public class Oviraptor extends AbstractTamableDino implements InventoryCarrier, 
 	@Override
 	public void defineSynchedData() {
 		super.defineSynchedData();
-		this.entityData.define(VARIANT, 0);
-		this.entityData.define(GENDER, 0);
 		this.entityData.define(DATA_FLAGS_ID, (byte)0);
 	}
 

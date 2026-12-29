@@ -197,22 +197,6 @@ public class Libanoculex extends AbstractDino implements GeoEntity, FlyingAnimal
 	// Generates the base texture
 	public ResourceLocation getFemaleTextureLocation() {return LibanoculexModel.FemaleVariant.variantFromOrdinal(getVariant()).resourceLocation;}
 	public ResourceLocation getMaleTextureLocation() {return LibanoculexModel.MaleVariant.variantFromOrdinal(getVariant()).resourceLocation;}
-	public static final EntityDataAccessor<Integer> VARIANT = SynchedEntityData.defineId(Libanoculex.class, EntityDataSerializers.INT);
-	public int getVariant() {return this.entityData.get(VARIANT);}
-	public void setVariant(int variant) {this.entityData.set(VARIANT, variant);}
-
-	@Override
-	public void readAdditionalSaveData(CompoundTag tag) {
-		super.readAdditionalSaveData(tag);
-		if (tag.contains("Variant")) setVariant(tag.getInt("Variant"));
-		if (tag.contains("Gender")) setGender(tag.getInt("Gender"));}
-
-	@Override
-	public void addAdditionalSaveData(CompoundTag tag) {
-		super.addAdditionalSaveData(tag);
-		tag.putInt("Variant", getVariant());
-		tag.putInt("Gender", getGender());
-	}
 
 	@Override
 	@Nullable
@@ -240,8 +224,6 @@ public class Libanoculex extends AbstractDino implements GeoEntity, FlyingAnimal
 	@Override
 	public void defineSynchedData() {
 		super.defineSynchedData();
-		this.entityData.define(VARIANT, 0);
-		this.entityData.define(GENDER, 0);
 		this.entityData.define(DATA_FLAGS_ID, (byte)0);
 	}
 }

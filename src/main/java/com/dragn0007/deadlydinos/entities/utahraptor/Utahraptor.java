@@ -435,25 +435,6 @@ public class Utahraptor extends AbstractDino implements GeoEntity {
 
     public void playStepSound(BlockPos p_28254_, BlockState p_28255_) {this.playSound(SoundEvents.WOLF_STEP, 0.15F, 1.0F);}
 
-    // Generates the base texture
-    public static final EntityDataAccessor<Integer> VARIANT = SynchedEntityData.defineId(Utahraptor.class, EntityDataSerializers.INT);
-    public int getVariant() {return this.entityData.get(VARIANT);}
-    public void setVariant(int variant) {this.entityData.set(VARIANT, variant);}
-
-    @Override
-    public void readAdditionalSaveData(CompoundTag tag) {
-        super.readAdditionalSaveData(tag);
-        if (tag.contains("Variant")) {setVariant(tag.getInt("Variant"));}
-        if (tag.contains("Gender")) {setGender(tag.getInt("Gender"));}
-    }
-
-    @Override
-    public void addAdditionalSaveData(CompoundTag tag) {
-        super.addAdditionalSaveData(tag);
-        tag.putInt("Variant", getVariant());
-        tag.putInt("Gender", getGender());
-    }
-
     @Override
     @Nullable
     public SpawnGroupData finalizeSpawn(ServerLevelAccessor serverLevelAccessor, DifficultyInstance instance, MobSpawnType spawnType, @Nullable SpawnGroupData data, @Nullable CompoundTag tag) {
@@ -475,8 +456,6 @@ public class Utahraptor extends AbstractDino implements GeoEntity {
     @Override
     public void defineSynchedData() {
         super.defineSynchedData();
-        this.entityData.define(VARIANT, 0);
-        this.entityData.define(GENDER, 0);
         this.entityData.define(DATA_FLAGS_ID, (byte) 0);
     }
 

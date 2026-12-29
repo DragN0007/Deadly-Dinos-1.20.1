@@ -13,9 +13,6 @@ import com.dragn0007.deadlydinos.util.DDDTags;
 import com.dragn0007.deadlydinos.util.DeadlyDinosCommonConfig;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.network.syncher.EntityDataAccessor;
-import net.minecraft.network.syncher.EntityDataSerializers;
-import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
@@ -29,7 +26,6 @@ import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.goal.*;
 import net.minecraft.world.entity.ai.goal.target.HurtByTargetGoal;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.entity.projectile.AbstractArrow;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.Ingredient;
@@ -266,23 +262,6 @@ public class Parasaurolophus extends AbstractDinoMount implements GeoEntity {
 	// Generates the base texture
 	public ResourceLocation getFemaleTextureLocation() {return ParasaurolophusModel.FemaleVariant.variantFromOrdinal(getVariant()).resourceLocation;}
 	public ResourceLocation getMaleTextureLocation() {return ParasaurolophusModel.MaleVariant.variantFromOrdinal(getVariant()).resourceLocation;}
-	public static final EntityDataAccessor<Integer> VARIANT = SynchedEntityData.defineId(Parasaurolophus.class, EntityDataSerializers.INT);
-	public int getVariant() {return this.entityData.get(VARIANT);}
-	public void setVariant(int variant) {this.entityData.set(VARIANT, variant);}
-
-	@Override
-	public void readAdditionalSaveData(CompoundTag tag) {
-		super.readAdditionalSaveData(tag);
-		if (tag.contains("Variant")) setVariant(tag.getInt("Variant"));
-		if (tag.contains("Gender")) setGender(tag.getInt("Gender"));
-	}
-
-	@Override
-	public void addAdditionalSaveData(CompoundTag tag) {
-		super.addAdditionalSaveData(tag);
-		tag.putInt("Variant", getVariant());
-		tag.putInt("Gender", getGender());
-	}
 
 	@Override
 	@Nullable
@@ -308,13 +287,6 @@ public class Parasaurolophus extends AbstractDinoMount implements GeoEntity {
 
 	@Override
 	public DinoCare.BlockBreaking blockBreaking() {return DinoCare.BlockBreaking.MEDIUM;}
-
-	@Override
-	public void defineSynchedData() {
-		super.defineSynchedData();
-		this.entityData.define(VARIANT, 0);
-		this.entityData.define(GENDER, 0);
-	}
 
 	@Override
 	public Item trophy() {return DDDItems.PARASAUROLOPHUS_TROPHY.get();}

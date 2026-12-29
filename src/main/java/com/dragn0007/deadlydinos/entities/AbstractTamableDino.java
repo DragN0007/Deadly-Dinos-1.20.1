@@ -55,6 +55,10 @@ public abstract class AbstractTamableDino extends TamableAnimal {
     public int getGender() {return this.entityData.get(GENDER);}
     public void setGender(int gender) {this.entityData.set(GENDER, gender);}
 
+    public static final EntityDataAccessor<Integer> VARIANT = SynchedEntityData.defineId(AbstractTamableDino.class, EntityDataSerializers.INT);
+    public int getVariant() {return this.entityData.get(VARIANT);}
+    public void setVariant(int variant) {this.entityData.set(VARIANT, variant);}
+
     public boolean eat = false;
     public boolean isEating() {return this.eat;}
     public void setEating(boolean eating) {this.eat = eating;}
@@ -214,6 +218,8 @@ public abstract class AbstractTamableDino extends TamableAnimal {
         tag.putBoolean("Sitting", this.orderedToSit);
         if (this.getOwnerUUID() != null) tag.putUUID("Owner", this.getOwnerUUID());
         tag.putInt("EggLayTime", this.eggTime);
+        tag.putInt("Variant", this.getVariant());
+        tag.putInt("Gender", this.getGender());
     }
 
     public void readAdditionalSaveData(CompoundTag tag) {
@@ -239,6 +245,8 @@ public abstract class AbstractTamableDino extends TamableAnimal {
             }
         }
         if (tag.contains("EggLayTime")) this.eggTime = tag.getInt("EggLayTime");
+        if (tag.contains("Variant")) this.setVariant(tag.getInt("Variant"));
+        if (tag.contains("Gender")) this.setGender(tag.getInt("Gender"));
     }
 
     public boolean isPanicking = false;
