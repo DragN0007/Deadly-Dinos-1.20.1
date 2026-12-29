@@ -8,7 +8,10 @@ import software.bernie.geckolib.cache.object.BakedGeoModel;
 import software.bernie.geckolib.renderer.GeoEntityRenderer;
 
 public class UtahraptorRender extends GeoEntityRenderer<Utahraptor> {
-    public UtahraptorRender(EntityRendererProvider.Context renderManager) {super(renderManager, new UtahraptorModel());}
+    public UtahraptorRender(EntityRendererProvider.Context renderManager) {
+        super(renderManager, new UtahraptorModel());
+        this.addRenderLayer(new UtahraptorRenderLayer(this));
+    }
 
     @Override
     public void preRender(PoseStack poseStack, Utahraptor entity, BakedGeoModel model, MultiBufferSource bufferSource, VertexConsumer buffer, boolean isReRender, float partialTick, int packedLight, int packedOverlay, float red, float green, float blue, float alpha) {

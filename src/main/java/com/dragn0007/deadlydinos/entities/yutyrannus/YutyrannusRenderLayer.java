@@ -1,6 +1,7 @@
 package com.dragn0007.deadlydinos.entities.yutyrannus;
 
 import com.dragn0007.deadlydinos.DeadlyDinos;
+import com.dragn0007.deadlydinos.util.DeadlyDinosClientConfig;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.minecraft.client.renderer.MultiBufferSource;
@@ -14,12 +15,21 @@ import software.bernie.geckolib.renderer.GeoRenderer;
 import software.bernie.geckolib.renderer.layer.GeoRenderLayer;
 
 @OnlyIn(Dist.CLIENT)
-public class YutyrannusTackLayer extends GeoRenderLayer<Yutyrannus> {
-    public YutyrannusTackLayer(GeoRenderer<Yutyrannus> entityRendererIn) {super(entityRendererIn);}
+public class YutyrannusRenderLayer extends GeoRenderLayer<Yutyrannus> {
+    public YutyrannusRenderLayer(GeoRenderer<Yutyrannus> entityRendererIn) {super(entityRendererIn);}
 
     @Override
     public void render(PoseStack poseStack, Yutyrannus animatable, BakedGeoModel bakedModel, RenderType renderType, MultiBufferSource bufferSource, VertexConsumer buffer, float partialTick, int packedLight, int packedOverlay) {
         ResourceLocation resourceLocation;
+        if (DeadlyDinosClientConfig.PRED_EYE_EMISSION.get() && (animatable.level().getDayTime() > 13000 && animatable.level().getDayTime() < 23000)) {
+            resourceLocation = new ResourceLocation(DeadlyDinos.MODID, "textures/entity/glowmask/yutyrannus.png");
+            RenderType type = RenderType.eyes(resourceLocation);
+            getRenderer().reRender(getDefaultBakedModel(animatable),
+                    poseStack, bufferSource, animatable, type, bufferSource.getBuffer(type),
+                    partialTick, 15728880, OverlayTexture.NO_OVERLAY,
+                    1.0F, 1.0F, 1.0F, 1.0F
+            );
+        }
 
         if (animatable.isSaddled() || animatable.hasChest()) {
             resourceLocation = new ResourceLocation(DeadlyDinos.MODID, "textures/entity/yutyrannus/tack/saddle.png");

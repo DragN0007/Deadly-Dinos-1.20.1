@@ -8,7 +8,10 @@ import software.bernie.geckolib.cache.object.BakedGeoModel;
 import software.bernie.geckolib.renderer.GeoEntityRenderer;
 
 public class AnomalyAcrocanthosaurusRender extends GeoEntityRenderer<AnomalyAcrocanthosaurus> {
-    public AnomalyAcrocanthosaurusRender(EntityRendererProvider.Context renderManager) {super(renderManager, new AnomalyAcrocanthosaurusModel());}
+    public AnomalyAcrocanthosaurusRender(EntityRendererProvider.Context renderManager) {
+        super(renderManager, new AnomalyAcrocanthosaurusModel());
+        this.addRenderLayer(new AnomalyAcrocanthosaurusRenderLayer(this));
+    }
 
     @Override
     public void preRender(PoseStack poseStack, AnomalyAcrocanthosaurus entity, BakedGeoModel model, MultiBufferSource bufferSource, VertexConsumer buffer, boolean isReRender, float partialTick, int packedLight, int packedOverlay, float red, float green, float blue, float alpha) {

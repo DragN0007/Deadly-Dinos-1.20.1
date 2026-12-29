@@ -26,7 +26,7 @@ public class EocarchariaRenderLayer extends GeoRenderLayer<Eocarcharia> {
     public void render(PoseStack poseStack, Eocarcharia animatable, BakedGeoModel bakedModel, RenderType renderType, MultiBufferSource bufferSource, VertexConsumer buffer, float partialTick, int packedLight, int packedOverlay) {
         ResourceLocation resourceLocation;
         if (DeadlyDinosClientConfig.PRED_EYE_EMISSION.get() && (animatable.level().getDayTime() > 13000 && animatable.level().getDayTime() < 23000)) {
-            resourceLocation = new ResourceLocation(DeadlyDinos.MODID, "textures/entity/glowmask/eocarcharia_eyes_glowmask.png");
+            resourceLocation = new ResourceLocation(DeadlyDinos.MODID, "textures/entity/glowmask/eocarcharia.png");
             RenderType type = RenderType.eyes(resourceLocation);
             getRenderer().reRender(getDefaultBakedModel(animatable),
                     poseStack, bufferSource, animatable, type, bufferSource.getBuffer(type),

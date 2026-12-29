@@ -8,7 +8,10 @@ import software.bernie.geckolib.cache.object.BakedGeoModel;
 import software.bernie.geckolib.renderer.GeoEntityRenderer;
 
 public class TarbosaurusRender extends GeoEntityRenderer<Tarbosaurus> {
-    public TarbosaurusRender(EntityRendererProvider.Context renderManager) {super(renderManager, new TarbosaurusModel());}
+    public TarbosaurusRender(EntityRendererProvider.Context renderManager) {
+        super(renderManager, new TarbosaurusModel());
+        this.addRenderLayer(new TarbosaurusRenderLayer(this));
+    }
 
     @Override
     public void preRender(PoseStack poseStack, Tarbosaurus entity, BakedGeoModel model, MultiBufferSource bufferSource, VertexConsumer buffer, boolean isReRender, float partialTick, int packedLight, int packedOverlay, float red, float green, float blue, float alpha) {

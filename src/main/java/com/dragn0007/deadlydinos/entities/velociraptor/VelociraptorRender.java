@@ -8,7 +8,10 @@ import software.bernie.geckolib.cache.object.BakedGeoModel;
 import software.bernie.geckolib.renderer.GeoEntityRenderer;
 
 public class VelociraptorRender extends GeoEntityRenderer<Velociraptor> {
-    public VelociraptorRender(EntityRendererProvider.Context renderManager) {super(renderManager, new VelociraptorModel());}
+    public VelociraptorRender(EntityRendererProvider.Context renderManager) {
+        super(renderManager, new VelociraptorModel());
+        this.addRenderLayer(new VelociraptorRenderLayer(this));
+    }
 
     @Override
     public void preRender(PoseStack poseStack, Velociraptor entity, BakedGeoModel model, MultiBufferSource bufferSource, VertexConsumer buffer, boolean isReRender, float partialTick, int packedLight, int packedOverlay, float red, float green, float blue, float alpha) {

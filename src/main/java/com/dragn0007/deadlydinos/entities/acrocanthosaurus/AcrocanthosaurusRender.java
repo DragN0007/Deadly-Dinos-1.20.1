@@ -8,9 +8,9 @@ import software.bernie.geckolib.cache.object.BakedGeoModel;
 import software.bernie.geckolib.renderer.GeoEntityRenderer;
 
 public class AcrocanthosaurusRender extends GeoEntityRenderer<Acrocanthosaurus> {
-
     public AcrocanthosaurusRender(EntityRendererProvider.Context renderManager) {
         super(renderManager, new AcrocanthosaurusModel());
+        this.addRenderLayer(new AcrocanthosaurusRenderLayer(this));
     }
 
     @Override
