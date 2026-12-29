@@ -1,6 +1,5 @@
 package com.dragn0007.deadlydinos.entities.dinos.parasaurolophus;
 
-import com.dragn0007.deadlydinos.effects.DDDEffects;
 import com.dragn0007.deadlydinos.entities.AbstractDinoMount;
 import com.dragn0007.deadlydinos.entities.DDDAnimations;
 import com.dragn0007.deadlydinos.entities.DinoCare;
@@ -97,27 +96,15 @@ public class Parasaurolophus extends AbstractDinoMount implements GeoEntity {
 	}
 
 	public boolean doHurtTarget(Entity entity) {
-		Random random = new Random();
-		int chance = random.nextInt(100);
-		if (super.doHurtTarget(entity)) {
-			if (entity instanceof LivingEntity) {
-				if (DeadlyDinosCommonConfig.INJURY_EFFECTS.get()) {
-					if (chance <= 4 && chance >= 2) {
-						((LivingEntity) entity).addEffect(new MobEffectInstance(DDDEffects.BROKEN_LEG.get(), DeadlyDinosCommonConfig.BROKEN_BONE_HEAL_TIME.get(), 2, true, false, true), this);
-					} else if (chance <= 2) {
-						((LivingEntity) entity).addEffect(new MobEffectInstance(DDDEffects.BROKEN_ARM.get(), DeadlyDinosCommonConfig.BROKEN_BONE_HEAL_TIME.get(), 2, true, false, true), this);
-					}
-
-					if (chance <= 25) {
-						((LivingEntity) entity).addEffect(new MobEffectInstance(DDDEffects.CONCUSSION.get(), DeadlyDinosCommonConfig.CONCUSSION_HEAL_TIME.get(), 1, true, false, true), this);
-					}
-				}
+		if (!super.doHurtTarget(entity)) return false;
+		if (entity instanceof LivingEntity target) {
+			int chance = this.random.nextInt(100);
+			if (DeadlyDinosCommonConfig.INJURY_EFFECTS.get()) {
+				DinoCare.breakBone(this, target, chance, 4, 2);
+				if (chance <= 25) DinoCare.concussion(this, target);
 			}
-
-			return true;
-		} else {
-			return false;
 		}
+		return true;
 	}
 
 	@Override

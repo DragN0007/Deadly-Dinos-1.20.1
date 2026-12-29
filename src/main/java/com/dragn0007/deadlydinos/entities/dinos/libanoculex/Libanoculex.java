@@ -1,8 +1,8 @@
 package com.dragn0007.deadlydinos.entities.dinos.libanoculex;
 
-import com.dragn0007.deadlydinos.effects.DDDEffects;
 import com.dragn0007.deadlydinos.entities.AbstractDino;
 import com.dragn0007.deadlydinos.entities.DDDAnimations;
+import com.dragn0007.deadlydinos.entities.DinoCare;
 import com.dragn0007.deadlydinos.entities.ai.DinoNearestAttackableTargetGoal;
 import com.dragn0007.deadlydinos.items.DDDItems;
 import com.dragn0007.deadlydinos.util.DDDTags;
@@ -16,10 +16,8 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.RandomSource;
-import net.minecraft.world.Difficulty;
 import net.minecraft.world.DifficultyInstance;
 import net.minecraft.world.damagesource.DamageSource;
-import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.*;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
@@ -87,30 +85,15 @@ public class Libanoculex extends AbstractDino implements GeoEntity, FlyingAnimal
 	}
 
 	public boolean doHurtTarget(Entity entity) {
-		Random random = new Random();
-		int chance = random.nextInt(100);
-		if (super.doHurtTarget(entity)) {
-			if (entity instanceof LivingEntity) {
-				int i = 0;
-				if (this.level().getDifficulty() == Difficulty.NORMAL) {
-					i = 60;
-				} else if (this.level().getDifficulty() == Difficulty.HARD) {
-					i = 120;
-				}
-
-				if (DeadlyDinosCommonConfig.INJURY_EFFECTS.get()) {
-					if (i > 0 && chance <= 75) {
-						if (!((LivingEntity) entity).hasEffect(DDDEffects.BUG_BITE.get())) {
-							((LivingEntity) entity).addEffect(new MobEffectInstance(DDDEffects.BUG_BITE.get(), i * 20, 1, true, false, true));
-						}
-					}
-				}
+		if (!super.doHurtTarget(entity)) return false;
+		if (entity instanceof LivingEntity target) {
+			int chance = this.random.nextInt(100);
+			int ticks = DinoCare.biteTicks(this, 60);
+			if (DeadlyDinosCommonConfig.INJURY_EFFECTS.get()) {
+				if (ticks > 0 && chance <= 75) DinoCare.bugBite(target, ticks, 1);
 			}
-
-			return true;
-		} else {
-			return false;
 		}
+		return true;
 	}
 
 	protected PathNavigation createNavigation(Level p_29417_) {

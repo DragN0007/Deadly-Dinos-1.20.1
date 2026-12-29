@@ -1,7 +1,6 @@
 package com.dragn0007.deadlydinos.entities.dinos.mei_long;
 
 import com.dragn0007.deadlydinos.common.gui.TinyInvMenu;
-import com.dragn0007.deadlydinos.effects.DDDEffects;
 import com.dragn0007.deadlydinos.entities.AbstractTamableDino;
 import com.dragn0007.deadlydinos.entities.DDDAnimations;
 import com.dragn0007.deadlydinos.entities.DinoCare;
@@ -129,33 +128,16 @@ public class MeiLong extends AbstractTamableDino implements InventoryCarrier, Ge
 	}
 
 	public boolean doHurtTarget(Entity entity) {
-		Random random = new Random();
-		int chance = random.nextInt(100);
-		if (super.doHurtTarget(entity)) {
-			if (entity instanceof LivingEntity) {
-				int i = 0;
-				if (this.level().getDifficulty() == Difficulty.NORMAL) {
-					i = 600;
-				} else if (this.level().getDifficulty() == Difficulty.HARD) {
-					i = 1200;
-				}
-
-
-				if (DeadlyDinosCommonConfig.ILLNESS_EFFECTS.get()) {
-					if (i > 0 && chance <= 25) {
-						((LivingEntity) entity).addEffect(new MobEffectInstance(DDDEffects.BIRD_FLU.get(), i * 20, 0, true, false, true), this);
-					}
-
-					if (i > 0 && chance <= 2) {
-						((LivingEntity) entity).addEffect(new MobEffectInstance(DDDEffects.AEROMONAS.get(), MobEffectInstance.INFINITE_DURATION, 0, true, false, true));
-					}
-				}
+		if (!super.doHurtTarget(entity)) return false;
+		if (entity instanceof LivingEntity target) {
+			int chance = this.random.nextInt(100);
+			int ticks = DinoCare.biteTicks(this, 600);
+			if (DeadlyDinosCommonConfig.ILLNESS_EFFECTS.get()) {
+				if (ticks > 0 && chance <= 25) DinoCare.birdFlu(this, target, ticks);
+				if (ticks > 0 && chance <= 2) DinoCare.aeromonas(target);
 			}
-
-			return true;
-		} else {
-			return false;
 		}
+		return true;
 	}
 
 	public InteractionResult mobInteract(Player player, InteractionHand hand) {

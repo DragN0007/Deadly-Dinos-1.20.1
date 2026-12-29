@@ -1,5 +1,6 @@
 package com.dragn0007.deadlydinos.entities;
 
+import com.dragn0007.deadlydinos.effects.DDDEffects;
 import com.dragn0007.deadlydinos.util.DDDTags;
 import com.dragn0007.deadlydinos.util.DeadlyDinosCommonConfig;
 import net.minecraft.core.BlockPos;
@@ -126,5 +127,53 @@ public final class DinoCare {
         if (trophy != null && random.nextInt(100) < DeadlyDinosCommonConfig.TROPHY_CHANCE.get()) {
             dino.spawnAtLocation(trophy);
         }
+    }
+
+    // -- bite injuries --
+    // effect length: peaceful = 0, normal = normalSeconds, hard = double normalSeconds
+    public static int biteTicks(Mob dino, int normalSeconds) {
+        return switch (dino.level().getDifficulty()) {
+            case NORMAL -> normalSeconds * 20;
+            case HARD -> normalSeconds * 40;
+            default -> 0;
+        };
+    }
+
+    // broken leg: (armMax <= chance <= legMax), broken arm: (chance <= armMax)
+    public static void breakBone(Mob dino, LivingEntity target, int chance, int legMax, int armMax) {
+        if (chance <= legMax && chance >= armMax) {
+            target.addEffect(new MobEffectInstance(DDDEffects.BROKEN_LEG.get(), DeadlyDinosCommonConfig.BROKEN_BONE_HEAL_TIME.get(), 2, true, false, true), dino);
+        } else if (chance <= armMax) {
+            target.addEffect(new MobEffectInstance(DDDEffects.BROKEN_ARM.get(), DeadlyDinosCommonConfig.BROKEN_BONE_HEAL_TIME.get(), 2, true, false, true), dino);
+        }
+    }
+
+    public static void concussion(Mob dino, LivingEntity target) {
+        target.addEffect(new MobEffectInstance(DDDEffects.CONCUSSION.get(), DeadlyDinosCommonConfig.CONCUSSION_HEAL_TIME.get(), 1, true, false, true), dino);
+    }
+
+    // starts bleeding, or makes existing bleeding one level worse (max level 4)
+    public static void bleed(LivingEntity target, int ticks) {
+        if (ticks <= 0) return;
+        MobEffectInstance current = target.getEffect(DDDEffects.BLEEDING.get());
+        if (current == null) {
+            target.addEffect(new MobEffectInstance(DDDEffects.BLEEDING.get(), ticks, 0, true, false, true));
+        } else if (current.getAmplifier() < 3) {
+            target.addEffect(new MobEffectInstance(DDDEffects.BLEEDING.get(), ticks, current.getAmplifier() + 1, true, false, true));
+        }
+    }
+
+    public static void birdFlu(Mob dino, LivingEntity target, int ticks) {
+        target.addEffect(new MobEffectInstance(DDDEffects.BIRD_FLU.get(), ticks, 0, true, false, true), dino);
+    }
+
+    public static void bugBite(LivingEntity target, int ticks, int amplifier) {
+        if (!target.hasEffect(DDDEffects.BUG_BITE.get())) {
+            target.addEffect(new MobEffectInstance(DDDEffects.BUG_BITE.get(), ticks, amplifier, true, false, true));
+        }
+    }
+
+    public static void aeromonas(LivingEntity target) {
+        target.addEffect(new MobEffectInstance(DDDEffects.AEROMONAS.get(), MobEffectInstance.INFINITE_DURATION, 0, true, false, true));
     }
 }

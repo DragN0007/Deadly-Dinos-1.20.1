@@ -1,6 +1,5 @@
 package com.dragn0007.deadlydinos.entities.dinos.megaraptor;
 
-import com.dragn0007.deadlydinos.effects.DDDEffects;
 import com.dragn0007.deadlydinos.entities.AbstractDino;
 import com.dragn0007.deadlydinos.entities.DDDAnimations;
 import com.dragn0007.deadlydinos.entities.DinoCare;
@@ -19,7 +18,6 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
-import net.minecraft.world.Difficulty;
 import net.minecraft.world.DifficultyInstance;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.effect.MobEffectInstance;
@@ -116,41 +114,18 @@ public class Megaraptor extends AbstractDino implements GeoEntity, PackDino<Mega
 	}
 
 	public boolean doHurtTarget(Entity entity) {
-		Random random = new Random();
-		int chance = random.nextInt(100);
-		if (super.doHurtTarget(entity)) {
-			if (entity instanceof LivingEntity) {
-					int i = 0;
-					if (this.level().getDifficulty() == Difficulty.NORMAL) {
-						i = 60;
-					} else if (this.level().getDifficulty() == Difficulty.HARD) {
-						i = 120;
-					}
-
-				if (DeadlyDinosCommonConfig.INJURY_EFFECTS.get()) {
-					if (i > 0 && chance <= 50) {
-						if (!((LivingEntity) entity).hasEffect(DDDEffects.BLEEDING.get())) {
-							((LivingEntity) entity).addEffect(new MobEffectInstance(DDDEffects.BLEEDING.get(), i * 20, 0, true, false, true));
-						} else {
-							int amp = ((LivingEntity) entity).getEffect(DDDEffects.BLEEDING.get()).getAmplifier();
-							if (amp < 3) {
-								((LivingEntity) entity).addEffect(new MobEffectInstance(DDDEffects.BLEEDING.get(), i * 20, amp + 1, true, false, true));
-							}
-						}
-					}
-				}
-
-				if (DeadlyDinosCommonConfig.ILLNESS_EFFECTS.get()) {
-					if (i > 0 && chance <= 2) {
-						((LivingEntity) entity).addEffect(new MobEffectInstance(DDDEffects.AEROMONAS.get(), MobEffectInstance.INFINITE_DURATION, 0, true, false, true));
-					}
-				}
+		if (!super.doHurtTarget(entity)) return false;
+		if (entity instanceof LivingEntity target) {
+			int chance = this.random.nextInt(100);
+			int ticks = DinoCare.biteTicks(this, 60);
+			if (DeadlyDinosCommonConfig.INJURY_EFFECTS.get()) {
+				if (chance <= 50) DinoCare.bleed(target, ticks);
 			}
-
-			return true;
-		} else {
-			return false;
+			if (DeadlyDinosCommonConfig.ILLNESS_EFFECTS.get()) {
+				if (ticks > 0 && chance <= 2) DinoCare.aeromonas(target);
+			}
 		}
+		return true;
 	}
 
 	@Override
