@@ -250,11 +250,6 @@ public class Amargasaurus extends AbstractDinoMount implements GeoEntity {
 	}
 
 	@Override
-	public void aiStep() {
-		super.aiStep();
-	}
-
-	@Override
 	public float getStepHeight() {return 1.6F;}
 
 	public final AnimatableInstanceCache geoCache = GeckoLibUtil.createInstanceCache(this);

@@ -1,6 +1,5 @@
 package com.dragn0007.deadlydinos.entities.anurognathus;
 
-import com.dragn0007.deadlydinos.client.DinoEyesLayer;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.minecraft.client.renderer.MultiBufferSource;

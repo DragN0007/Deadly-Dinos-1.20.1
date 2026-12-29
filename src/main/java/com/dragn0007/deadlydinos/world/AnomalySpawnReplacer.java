@@ -38,7 +38,7 @@ public class AnomalySpawnReplacer {
                         event.setCanceled(true);
 
                         if (DeadlyDinosCommonConfig.DEBUG_LOG.get())
-                            System.out.println("An Acrocanthosaurus has become Anomalous at " + anomaly.getOnPos());
+                            DeadlyDinos.LOGGER.debug("An Acrocanthosaurus has become Anomalous at " + anomaly.getOnPos());
                     }
                 }
             }

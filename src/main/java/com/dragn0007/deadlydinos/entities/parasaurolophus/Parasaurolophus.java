@@ -142,11 +142,6 @@ public class Parasaurolophus extends AbstractDinoMount implements GeoEntity {
 
 	}
 
-	@Override
-	public void aiStep() {
-		super.aiStep();
-	}
-
 	public void applySpeedEffect() {
 		MobEffectInstance effectInstance = new MobEffectInstance(MobEffects.MOVEMENT_SPEED, 200, 0, false, false);
 		this.addEffect(effectInstance);
