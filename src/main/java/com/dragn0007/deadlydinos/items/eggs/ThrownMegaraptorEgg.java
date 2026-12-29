@@ -2,8 +2,8 @@ package com.dragn0007.deadlydinos.items.eggs;
 
 import com.dragn0007.deadlydinos.entities.AbstractDino;
 import com.dragn0007.deadlydinos.entities.EntityTypes;
-import com.dragn0007.deadlydinos.entities.megaraptor.Megaraptor;
-import com.dragn0007.deadlydinos.entities.megaraptor.MegaraptorModel;
+import com.dragn0007.deadlydinos.entities.dinos.megaraptor.Megaraptor;
+import com.dragn0007.deadlydinos.entities.dinos.megaraptor.MegaraptorModel;
 import com.dragn0007.deadlydinos.items.DDDItems;
 import net.minecraft.core.particles.ItemParticleOption;
 import net.minecraft.core.particles.ParticleTypes;

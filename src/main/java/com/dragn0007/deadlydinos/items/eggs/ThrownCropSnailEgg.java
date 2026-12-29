@@ -2,8 +2,8 @@ package com.dragn0007.deadlydinos.items.eggs;
 
 import com.dragn0007.deadlydinos.entities.AbstractDino;
 import com.dragn0007.deadlydinos.entities.EntityTypes;
-import com.dragn0007.deadlydinos.entities.giant_crop_snail.CropSnail;
-import com.dragn0007.deadlydinos.entities.giant_crop_snail.CropSnailModel;
+import com.dragn0007.deadlydinos.entities.dinos.giant_crop_snail.CropSnail;
+import com.dragn0007.deadlydinos.entities.dinos.giant_crop_snail.CropSnailModel;
 import com.dragn0007.deadlydinos.items.DDDItems;
 import net.minecraft.core.particles.ItemParticleOption;
 import net.minecraft.core.particles.ParticleTypes;

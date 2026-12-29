@@ -1,7 +1,7 @@
 package com.dragn0007.deadlydinos.client.gui;
 
 import com.dragn0007.deadlydinos.DeadlyDinos;
-import com.dragn0007.deadlydinos.entities.diplodocus.Diplodocus;
+import com.dragn0007.deadlydinos.entities.dinos.diplodocus.Diplodocus;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.resources.ResourceLocation;

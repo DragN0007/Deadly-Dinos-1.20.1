@@ -1,8 +1,8 @@
 package com.dragn0007.deadlydinos.mixin;
 
-import com.dragn0007.deadlydinos.entities.anurognathus.AnurognathusOnShoulderLayer;
-import com.dragn0007.deadlydinos.entities.mei_long.MeiLongOnShoulderLayer;
-import com.dragn0007.deadlydinos.entities.velociraptor.VelociraptorOnShoulderLayer;
+import com.dragn0007.deadlydinos.entities.dinos.anurognathus.AnurognathusOnShoulderLayer;
+import com.dragn0007.deadlydinos.entities.dinos.mei_long.MeiLongOnShoulderLayer;
+import com.dragn0007.deadlydinos.entities.dinos.velociraptor.VelociraptorOnShoulderLayer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.entity.player.PlayerRenderer;
 import org.spongepowered.asm.mixin.Mixin;

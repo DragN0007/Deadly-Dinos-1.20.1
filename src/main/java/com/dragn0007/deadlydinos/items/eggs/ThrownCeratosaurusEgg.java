@@ -2,8 +2,8 @@ package com.dragn0007.deadlydinos.items.eggs;
 
 import com.dragn0007.deadlydinos.entities.AbstractDino;
 import com.dragn0007.deadlydinos.entities.EntityTypes;
-import com.dragn0007.deadlydinos.entities.ceratosaurus.Ceratosaurus;
-import com.dragn0007.deadlydinos.entities.ceratosaurus.CeratosaurusModel;
+import com.dragn0007.deadlydinos.entities.dinos.ceratosaurus.Ceratosaurus;
+import com.dragn0007.deadlydinos.entities.dinos.ceratosaurus.CeratosaurusModel;
 import com.dragn0007.deadlydinos.items.DDDItems;
 import net.minecraft.core.particles.ItemParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
