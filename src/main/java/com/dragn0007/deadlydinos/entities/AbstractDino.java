@@ -10,15 +10,14 @@ import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.TagKey;
+import net.minecraft.world.entity.AgeableMob;
 import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.entity.ai.goal.MoveToBlockGoal;
 import net.minecraft.world.entity.ai.goal.PanicGoal;
 import net.minecraft.world.entity.ai.goal.RandomSwimmingGoal;
 import net.minecraft.world.entity.animal.Animal;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.Item;
-import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.Block;
@@ -27,8 +26,6 @@ import net.minecraft.world.level.block.CropBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import org.jetbrains.annotations.Nullable;
 
-import java.util.EnumSet;
-import java.util.List;
 import java.util.function.Predicate;
 
 public abstract class AbstractDino extends Animal {
@@ -112,6 +109,29 @@ public abstract class AbstractDino extends Animal {
     @Nullable
     public Item unfertilizedEgg() {return null;}
 
+    @Nullable
+    public Item fertilizedEgg() {return null;}
+
+    @Nullable
+    public DinoCare.BlockBreaking blockBreaking() {return null;}
+
+    public boolean canParent() {return !this.isBaby() && this.isInLove();}
+
+    @Override
+    public boolean canMate(Animal animal) {
+        if (animal == this || animal.getClass() != this.getClass() || this.fertilizedEgg() == null) return false;
+        AbstractDino partner = (AbstractDino) animal;
+        if (!this.canParent() || !partner.canParent()) return false;
+        return !DeadlyDinosCommonConfig.GENDERS_AFFECT_BREEDING.get() || (this.getGender() != partner.getGender() && this.isFemale());
+    }
+
+    @Override
+    @Nullable
+    public AgeableMob getBreedOffspring(ServerLevel level, AgeableMob partner) {
+        DinoCare.layFertilizedEgg(this, partner, this.fertilizedEgg(), this.isFemale());
+        return null;
+    }
+
     public void tick() {
         super.tick();
         if (eatingTick >= 20) {
@@ -133,6 +153,7 @@ public abstract class AbstractDino extends Animal {
 
         this.regenHealthCounter = DinoCare.regen(this, this.regenHealthCounter, this.regenInterval(), this.regenAmount());
         this.eggTime = DinoCare.layEgg(this, this.isFemale(), this.eggTime, this.unfertilizedEgg());
+        DinoCare.breakBlocks(this, this.blockBreaking());
 
         if (huntCooldown > 0) huntCooldown--;
         if (this.getTarget() != null && !this.getTarget().isAlive() && huntCooldown == 0) huntCooldown = DeadlyDinosCommonConfig.HUNT_COOLDOWN.get();
@@ -141,11 +162,13 @@ public abstract class AbstractDino extends Animal {
     public void addAdditionalSaveData(CompoundTag tag) {
         super.addAdditionalSaveData(tag);
         tag.putBoolean("Panicking", this.getPanicking());
+        tag.putInt("EggLayTime", this.eggTime);
     }
 
     public void readAdditionalSaveData(CompoundTag tag) {
         super.readAdditionalSaveData(tag);
         if (tag.contains("Panicking")) this.setPanicking(tag.getBoolean("Panicking"));
+        if (tag.contains("EggLayTime")) this.eggTime = tag.getInt("EggLayTime");
     }
 
     public boolean isPanicking = false;

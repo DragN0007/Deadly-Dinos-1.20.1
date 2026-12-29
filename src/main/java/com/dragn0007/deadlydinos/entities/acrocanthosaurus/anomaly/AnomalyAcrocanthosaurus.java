@@ -3,6 +3,7 @@ package com.dragn0007.deadlydinos.entities.acrocanthosaurus.anomaly;
 import com.dragn0007.deadlydinos.effects.DDDEffects;
 import com.dragn0007.deadlydinos.entities.AbstractDino;
 import com.dragn0007.deadlydinos.entities.DDDAnimations;
+import com.dragn0007.deadlydinos.entities.DinoCare;
 import com.dragn0007.deadlydinos.entities.EntityTypes;
 import com.dragn0007.deadlydinos.entities.ai.AnomalyNearestAttackableTargetGoal;
 import com.dragn0007.deadlydinos.items.DDDItems;
@@ -15,10 +16,8 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
-import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
-import net.minecraft.util.Mth;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.DifficultyInstance;
 import net.minecraft.world.damagesource.DamageSource;
@@ -30,7 +29,6 @@ import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.goal.*;
 import net.minecraft.world.entity.ai.goal.target.HurtByTargetGoal;
-import net.minecraft.world.entity.animal.Animal;
 import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.AbstractArrow;
@@ -39,7 +37,6 @@ import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.phys.AABB;
 import software.bernie.geckolib.animatable.GeoEntity;
 import software.bernie.geckolib.core.animatable.GeoAnimatable;
 import software.bernie.geckolib.core.animatable.instance.AnimatableInstanceCache;
@@ -152,18 +149,14 @@ public class AnomalyAcrocanthosaurus extends AbstractDino implements GeoEntity {
 		}
 	}
 
-	public int regenHealthCounter = 0;
+	@Override
+	public int regenInterval() {return 150;}
+
+	@Override
+	public float regenAmount() {return 4;}
 
 	public void tick() {
 		super.tick();
-
-		regenHealthCounter++;
-
-		if (this.getHealth() < this.getMaxHealth() && regenHealthCounter >= 150 && this.isAlive()) {
-			this.setHealth(this.getHealth() + 4);
-			regenHealthCounter = 0;
-			this.level().addParticle(ParticleTypes.HEART, this.getRandomX(0.6D), this.getRandomY(), this.getRandomZ(0.6D), 0.7D, 0.7D, 0.7D);
-		}
 
 		if (this.getHealth() < this.getMaxHealth()) {
 			if (!this.hasStrengthEffect()) this.applyStrengthEffect();
@@ -188,19 +181,6 @@ public class AnomalyAcrocanthosaurus extends AbstractDino implements GeoEntity {
 		if (this.getHealth() < this.getMaxHealth()) {
 			this.level().addParticle(ParticleTypes.SOUL, this.getRandomX(0.6D), this.getRandomY(), this.getRandomZ(0.6D), 0.0D, 0.0D, 0.0D);
 		}
-
-		if (this.horizontalCollision && net.minecraftforge.event.ForgeEventFactory.getMobGriefingEvent(this.level(), this) && this.isAggressive()) {
-			boolean griefEvent = false;
-			AABB aabb = this.getBoundingBox().inflate(0.3D);
-
-			for (BlockPos blockpos : BlockPos.betweenClosed(Mth.floor(aabb.minX), Mth.floor(aabb.minY), Mth.floor(aabb.minZ), Mth.floor(aabb.maxX), Mth.floor(aabb.maxY), Mth.floor(aabb.maxZ))) {
-				BlockState blockstate = this.level().getBlockState(blockpos);
-				if (blockstate.is(DDDTags.Blocks.LARGE_DINO_DESTROYS) && DeadlyDinosCommonConfig.LARGE_DINOS_DESTROY_BLOCKS.get()) {
-					griefEvent = this.level().destroyBlock(blockpos, true, this) || griefEvent;
-				}
-			}
-		}
-
 	}
 
 	public void applyStrengthEffect() {
@@ -330,10 +310,9 @@ public class AnomalyAcrocanthosaurus extends AbstractDino implements GeoEntity {
 	}
 
 	public boolean canParent() {return false;}
-	public boolean canMate(Animal animal) {return false;}
 
 	@Override
-	public AgeableMob getBreedOffspring(ServerLevel serverLevel, AgeableMob ageableMob) {return null;}
+	public DinoCare.BlockBreaking blockBreaking() {return DinoCare.BlockBreaking.LARGE;}
 
 	@Override
 	public void defineSynchedData() {

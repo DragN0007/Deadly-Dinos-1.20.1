@@ -4,6 +4,7 @@ import com.dragn0007.deadlydinos.common.gui.TinyInvMenu;
 import com.dragn0007.deadlydinos.effects.DDDEffects;
 import com.dragn0007.deadlydinos.entities.AbstractTamableDino;
 import com.dragn0007.deadlydinos.entities.DDDAnimations;
+import com.dragn0007.deadlydinos.entities.DinoCare;
 import com.dragn0007.deadlydinos.entities.ai.*;
 import com.dragn0007.deadlydinos.entities.ai.herd.MeiLongFollowPackLeaderGoal;
 import com.dragn0007.deadlydinos.items.DDDItems;
@@ -15,7 +16,6 @@ import com.google.common.collect.Maps;
 import net.minecraft.ChatFormatting;
 import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.network.chat.Component;
@@ -23,12 +23,9 @@ import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
-import net.minecraft.sounds.SoundSource;
-import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.*;
 import net.minecraft.world.damagesource.DamageSource;
@@ -43,7 +40,6 @@ import net.minecraft.world.entity.ai.goal.target.OwnerHurtByTargetGoal;
 import net.minecraft.world.entity.ai.goal.target.OwnerHurtTargetGoal;
 import net.minecraft.world.entity.ai.navigation.PathNavigation;
 import net.minecraft.world.entity.ai.navigation.WallClimberNavigation;
-import net.minecraft.world.entity.animal.Animal;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.entity.npc.InventoryCarrier;
@@ -55,7 +51,6 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.gameevent.GameEvent;
-import net.minecraft.world.phys.AABB;
 import net.minecraftforge.common.util.LazyOptional;
 import net.minecraftforge.event.ForgeEventFactory;
 import net.minecraftforge.items.wrapper.InvWrapper;
@@ -71,7 +66,6 @@ import software.bernie.geckolib.core.object.PlayState;
 import software.bernie.geckolib.util.GeckoLibUtil;
 
 import javax.annotation.Nullable;
-import java.util.EnumSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Random;
@@ -254,7 +248,6 @@ public class MeiLong extends AbstractTamableDino implements InventoryCarrier, Ge
 	public void removeFollower() {--this.packSize;}
 	public boolean canBeFollowed() {return this.hasFollowers() && this.packSize < this.getMaxHerdSize();}
 
-	public int regenHealthCounter = 0;
 	protected PathNavigation createNavigation(Level level) {return new WallClimberNavigation(this, level);}
 	private static final EntityDataAccessor<Byte> DATA_FLAGS_ID = SynchedEntityData.defineId(MeiLong.class, EntityDataSerializers.BYTE);
 	public boolean isClimbing() {return (this.entityData.get(DATA_FLAGS_ID) & 1) != 0;}
@@ -268,7 +261,12 @@ public class MeiLong extends AbstractTamableDino implements InventoryCarrier, Ge
 
 	public boolean onClimbable() {return this.isClimbing();}
 
-	int huntCooldown;
+	@Override
+	public int regenInterval() {return 600;}
+
+	@Override
+	public Item unfertilizedEgg() {return DDDItems.MEI_LONG_EGG.get();}
+
 	public void tick() {
 		super.tick();
 		if (!this.level().isClientSide && this.isAggressive()) this.setClimbing(this.horizontalCollision);
@@ -276,21 +274,6 @@ public class MeiLong extends AbstractTamableDino implements InventoryCarrier, Ge
 		if (this.hasFollowers() && this.level().random.nextInt(200) == 1) {
 			List<? extends MeiLong> list = this.level().getEntitiesOfClass(this.getClass(), this.getBoundingBox().inflate(20.0D, 20.0D, 20.0D));
 			if (list.size() <= 1) this.packSize = 1;
-		}
-
-		if (eggsLaid >= DeadlyDinosCommonConfig.DINO_EGG_LAY_AMOUNT.get() && eggLayCooldown >= 100) {
-			eggsLaid = 0;
-			eggLayCooldown = 0;
-		}
-
-		if (huntCooldown > 0) huntCooldown--;
-		if (this.getTarget() != null && !this.getTarget().isAlive() && huntCooldown <= 0) huntCooldown = DeadlyDinosCommonConfig.HUNT_COOLDOWN.get();
-
-		regenHealthCounter++;
-		if (this.getHealth() < this.getMaxHealth() && regenHealthCounter >= 600 && this.isAlive()) {
-			this.setHealth(this.getHealth() + 2);
-			regenHealthCounter = 0;
-			this.level().addParticle(ParticleTypes.HEART, this.getRandomX(0.6D), this.getRandomY(), this.getRandomZ(0.6D), 0.7D, 0.7D, 0.7D);
 		}
 
 		if (this.isDoneStalking()) {
@@ -318,32 +301,11 @@ public class MeiLong extends AbstractTamableDino implements InventoryCarrier, Ge
 
 	public boolean hasSpeedEffect() {return this.hasEffect(MobEffects.MOVEMENT_SPEED);}
 	public void removeSpeedEffect() {this.removeEffect(MobEffects.MOVEMENT_SPEED);}
-	public int eggTime = this.random.nextInt(DeadlyDinosCommonConfig.DINO_EGG_LAY_TIME.get()) + 6000;
 
 	@Override
 	public void aiStep() {
 		super.aiStep();
 		if (this.level().random.nextInt(400) == 0) imitateNearbyMobs(this.level(), this);
-
-		if (DeadlyDinosCommonConfig.ALLOW_EGG_LAY.get()) {
-			if (!this.level().isClientSide && this.isAlive() && !this.isBaby() && --this.eggTime <= 0 && (!DeadlyDinosCommonConfig.GENDERS_AFFECT_BIPRODUCTS.get() || (DeadlyDinosCommonConfig.GENDERS_AFFECT_BIPRODUCTS.get() && this.isFemale()))) {
-				this.spawnAtLocation(DDDItems.MEI_LONG_EGG.get());
-				this.playSound(SoundEvents.CHICKEN_EGG, 1.0F, (this.random.nextFloat() - this.random.nextFloat()) * 0.2F + 1.0F);
-				this.eggTime = this.random.nextInt(DeadlyDinosCommonConfig.DINO_EGG_LAY_TIME.get()) + 6000;
-			}
-		}
-
-		if (this.horizontalCollision && ForgeEventFactory.getMobGriefingEvent(this.level(), this) && this.isAggressive()) {
-			boolean griefEvent = false;
-			AABB aabb = this.getBoundingBox().inflate(0.3D);
-
-			for (BlockPos blockpos : BlockPos.betweenClosed(Mth.floor(aabb.minX), Mth.floor(aabb.minY), Mth.floor(aabb.minZ), Mth.floor(aabb.maxX), Mth.floor(aabb.maxY), Mth.floor(aabb.maxZ))) {
-				BlockState blockstate = this.level().getBlockState(blockpos);
-				if (blockstate.is(DDDTags.Blocks.SMALL_DINO_DESTROYS) && DeadlyDinosCommonConfig.SMALL_DINOS_DESTROY_BLOCKS.get()) {
-					griefEvent = this.level().destroyBlock(blockpos, true, this) || griefEvent;
-				}
-			}
-		}
 	}
 
 	@Override
@@ -530,7 +492,6 @@ public class MeiLong extends AbstractTamableDino implements InventoryCarrier, Ge
 		super.readAdditionalSaveData(tag);
 		if (tag.contains("Variant")) setVariant(tag.getInt("Variant"));
 		if (tag.contains("Gender")) setGender(tag.getInt("Gender"));
-		if (tag.contains("EggLayTime")) this.eggTime = tag.getInt("EggLayTime");
 		this.updateInventory();
 
 		if(this.isTame()) {
@@ -553,7 +514,6 @@ public class MeiLong extends AbstractTamableDino implements InventoryCarrier, Ge
 		super.addAdditionalSaveData(tag);
 		tag.putInt("Variant", getVariant());
 		tag.putInt("Gender", getGender());
-		tag.putInt("EggLayTime", this.eggTime);
 
 		if(this.isTame()) {
 			ListTag listTag = new ListTag();
@@ -590,53 +550,11 @@ public class MeiLong extends AbstractTamableDino implements InventoryCarrier, Ge
 
 	public boolean canParent() {return !this.isBaby() && this.isInLove();}
 
-	public boolean canMate(Animal animal) {
-		if (animal == this) {
-			return false;
-		} else if (!(animal instanceof MeiLong)) {
-			return false;
-		} else {
-			if (!DeadlyDinosCommonConfig.GENDERS_AFFECT_BREEDING.get()) {
-				return this.canParent() && ((MeiLong) animal).canParent();
-			} else {
-				MeiLong partner = (MeiLong) animal;
-				if (this.canParent() && partner.canParent() && this.getGender() != partner.getGender()) {
-					return isFemale();
-				}
-			}
-		}
-		return false;
-	}
-
-	public int eggsLaid = 0;
-	public int eggLayCooldown = 0;
+	@Override
+	public Item fertilizedEgg() {return DDDItems.FERTILIZED_MEI_LONG_EGG.get();}
 
 	@Override
-	public AgeableMob getBreedOffspring(ServerLevel serverLevel, AgeableMob ageableMob) {
-
-		if ((this.isMale() && DeadlyDinosCommonConfig.GENDERS_AFFECT_BREEDING.get())
-				|| !this.isInLove()
-				|| !this.isAlive()
-				|| eggsLaid >= DeadlyDinosCommonConfig.DINO_EGG_LAY_AMOUNT.get()) {
-			return null;
-		}
-
-		eggsLaid++;
-		dropFertilizedEgg(serverLevel);
-		return null;
-	}
-
-	public void dropFertilizedEgg(ServerLevel serverLevel) {
-		if (!this.isFemale() || !DeadlyDinosCommonConfig.GENDERS_AFFECT_BREEDING.get()) return;
-
-		if ((this.isFemale() && DeadlyDinosCommonConfig.GENDERS_AFFECT_BREEDING.get()) || !DeadlyDinosCommonConfig.GENDERS_AFFECT_BREEDING.get()) {
-			ItemStack fertilizedEgg = new ItemStack(DDDItems.FERTILIZED_MEI_LONG_EGG.get());
-			ItemEntity eggEntity = new ItemEntity(serverLevel, this.getX(), this.getY(), this.getZ(), fertilizedEgg);
-			serverLevel.addFreshEntity(eggEntity);
-		}
-
-		serverLevel.playSound(null, this.getX(), this.getY(), this.getZ(), SoundEvents.CHICKEN_EGG, SoundSource.NEUTRAL, 1.0F, 1.0F);
-	}
+	public DinoCare.BlockBreaking blockBreaking() {return DinoCare.BlockBreaking.SMALL;}
 
 	@Override
 	public void defineSynchedData() {

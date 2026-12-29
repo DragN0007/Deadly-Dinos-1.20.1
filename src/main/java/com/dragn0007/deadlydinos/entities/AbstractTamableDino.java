@@ -13,11 +13,12 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.players.OldUsersConverter;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.AgeableMob;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.TamableAnimal;
-import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.entity.ai.goal.MoveToBlockGoal;
 import net.minecraft.world.entity.ai.goal.PanicGoal;
+import net.minecraft.world.entity.animal.Animal;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
@@ -31,8 +32,6 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.gameevent.GameEvent;
 import org.jetbrains.annotations.Nullable;
 
-import java.util.EnumSet;
-import java.util.List;
 import java.util.UUID;
 import java.util.function.Predicate;
 
@@ -99,6 +98,29 @@ public abstract class AbstractTamableDino extends TamableAnimal {
     @Nullable
     public Item unfertilizedEgg() {return null;}
 
+    @Nullable
+    public Item fertilizedEgg() {return null;}
+
+    @Nullable
+    public DinoCare.BlockBreaking blockBreaking() {return null;}
+
+    public boolean canParent() {return !this.isBaby() && this.isInLove();}
+
+    @Override
+    public boolean canMate(Animal animal) {
+        if (animal == this || animal.getClass() != this.getClass() || this.fertilizedEgg() == null) return false;
+        AbstractTamableDino partner = (AbstractTamableDino) animal;
+        if (!this.canParent() || !partner.canParent()) return false;
+        return !DeadlyDinosCommonConfig.GENDERS_AFFECT_BREEDING.get() || (this.getGender() != partner.getGender() && this.isFemale());
+    }
+
+    @Override
+    @Nullable
+    public AgeableMob getBreedOffspring(ServerLevel level, AgeableMob partner) {
+        DinoCare.layFertilizedEgg(this, partner, this.fertilizedEgg(), this.isFemale());
+        return null;
+    }
+
     public void tick() {
         ++this.rideCooldownCounter;
         super.tick();
@@ -116,6 +138,7 @@ public abstract class AbstractTamableDino extends TamableAnimal {
 
         this.regenHealthCounter = DinoCare.regen(this, this.regenHealthCounter, this.regenInterval(), this.regenAmount());
         this.eggTime = DinoCare.layEgg(this, this.isFemale(), this.eggTime, this.unfertilizedEgg());
+        DinoCare.breakBlocks(this, this.blockBreaking());
 
         if (huntCooldown > 0) huntCooldown--;
         if (this.getTarget() != null && !this.getTarget().isAlive() && huntCooldown == 0) huntCooldown = DeadlyDinosCommonConfig.HUNT_COOLDOWN.get();

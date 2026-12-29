@@ -30,6 +30,7 @@ import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.entity.ai.goal.MoveToBlockGoal;
+import net.minecraft.world.entity.animal.Animal;
 import net.minecraft.world.entity.animal.horse.AbstractHorse;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.monster.Creeper;
@@ -53,7 +54,6 @@ import net.minecraftforge.network.NetworkHooks;
 import org.spongepowered.asm.mixin.Unique;
 
 import javax.annotation.Nullable;
-import java.util.EnumSet;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -187,6 +187,27 @@ public abstract class AbstractDinoMount extends AbstractChestedAnimal {
     @org.jetbrains.annotations.Nullable
     public Item unfertilizedEgg() {return null;}
 
+    @Nullable
+    public Item fertilizedEgg() {return null;}
+
+    @Nullable
+    public DinoCare.BlockBreaking blockBreaking() {return null;}
+
+    @Override
+    public boolean canMate(Animal animal) {
+        if (animal == this || animal.getClass() != this.getClass() || this.fertilizedEgg() == null) return false;
+        AbstractDinoMount partner = (AbstractDinoMount) animal;
+        if (!this.canParent() || !partner.canParent()) return false;
+        return !DeadlyDinosCommonConfig.GENDERS_AFFECT_BREEDING.get() || (this.getGender() != partner.getGender() && this.isFemale());
+    }
+
+    @Override
+    @Nullable
+    public AgeableMob getBreedOffspring(ServerLevel level, AgeableMob partner) {
+        DinoCare.layFertilizedEgg(this, partner, this.fertilizedEgg(), this.isFemale());
+        return null;
+    }
+
     @Override
     public void tick() {
         super.tick();
@@ -206,6 +227,7 @@ public abstract class AbstractDinoMount extends AbstractChestedAnimal {
         }
         this.regenHealthCounter = DinoCare.regen(this, this.regenHealthCounter, this.regenInterval(), this.regenAmount());
         this.eggTime = DinoCare.layEgg(this, this.isFemale(), this.eggTime, this.unfertilizedEgg());
+        DinoCare.breakBlocks(this, this.blockBreaking());
 
         if (huntCooldown > 0) huntCooldown--;
         if (this.getTarget() != null && !this.getTarget().isAlive() && huntCooldown == 0) huntCooldown = DeadlyDinosCommonConfig.HUNT_COOLDOWN.get();

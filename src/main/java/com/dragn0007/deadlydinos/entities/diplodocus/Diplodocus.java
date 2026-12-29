@@ -4,6 +4,7 @@ import com.dragn0007.deadlydinos.DeadlyDinos;
 import com.dragn0007.deadlydinos.effects.DDDEffects;
 import com.dragn0007.deadlydinos.entities.AbstractDinoMount;
 import com.dragn0007.deadlydinos.entities.DDDAnimations;
+import com.dragn0007.deadlydinos.entities.DinoCare;
 import com.dragn0007.deadlydinos.entities.ai.DinoOwnerHurtByTargetGoal;
 import com.dragn0007.deadlydinos.entities.ai.DinoOwnerHurtTargetGoal;
 import com.dragn0007.deadlydinos.entities.ai.herd.AbstractMountFollowHerdLeaderGoal;
@@ -15,7 +16,6 @@ import com.dragn0007.deadlydinos.util.DeadlyDinosCommonConfig;
 import net.minecraft.client.player.Input;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
@@ -24,9 +24,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
-import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.BlockTags;
-import net.minecraft.util.Mth;
 import net.minecraft.world.DifficultyInstance;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.effect.MobEffectInstance;
@@ -37,17 +35,15 @@ import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.goal.*;
 import net.minecraft.world.entity.ai.goal.target.HurtByTargetGoal;
 import net.minecraft.world.entity.ai.goal.target.NearestAttackableTargetGoal;
-import net.minecraft.world.entity.animal.Animal;
-import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.AbstractArrow;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import software.bernie.geckolib.animatable.GeoEntity;
 import software.bernie.geckolib.core.animatable.GeoAnimatable;
@@ -145,8 +141,6 @@ public class Diplodocus extends AbstractDinoMount implements GeoEntity {
 			return false;
 		}
 	}
-
-	public int regenHealthCounter = 0;
 
 	public static final EntityDataAccessor<Integer> MODE = SynchedEntityData.defineId(Diplodocus.class, EntityDataSerializers.INT);
 
@@ -272,56 +266,27 @@ public class Diplodocus extends AbstractDinoMount implements GeoEntity {
 		}
 	}
 
+	@Override
+	public int regenInterval() {return 800;}
+
+	@Override
+	public Item unfertilizedEgg() {return DDDItems.DIPLODOCUS_EGG.get();}
+
 	public void tick() {
 		super.tick();
-
-		if(!this.level().isClientSide) {
+		if (!this.level().isClientSide) {
 			this.lastServerPos = this.position();
-			if(this.isVehicle()) {
-				if(this.entityData.get(MODE) == 1) this.harvest();
+			if (this.isVehicle()) {
+				if (this.entityData.get(MODE) == 1) this.harvest();
 			}
 		} else {
-			if(this.getControllingPassenger() instanceof LocalPlayer player) this.handleInput(player.input);
-		}
-
-		if (eggsLaid >= DeadlyDinosCommonConfig.DINO_EGG_LAY_AMOUNT.get() && eggLayCooldown >= 100) {
-			eggsLaid = 0;
-			eggLayCooldown = 0;
-		}
-
-		regenHealthCounter++;
-
-		if (this.getHealth() < this.getMaxHealth() && regenHealthCounter >= 800 && this.isAlive()) {
-			this.setHealth(this.getHealth() + 2);
-			regenHealthCounter = 0;
-			this.level().addParticle(ParticleTypes.HEART, this.getRandomX(0.6D), this.getRandomY(), this.getRandomZ(0.6D), 0.7D, 0.7D, 0.7D);
+			if (this.getControllingPassenger() instanceof LocalPlayer player) this.handleInput(player.input);
 		}
 	}
-
-	public int eggTime = this.random.nextInt(DeadlyDinosCommonConfig.DINO_EGG_LAY_TIME.get()) + 6000;
 
 	@Override
 	public void aiStep() {
 		super.aiStep();
-		if (DeadlyDinosCommonConfig.ALLOW_EGG_LAY.get()) {
-			if (!this.level().isClientSide && this.isAlive() && !this.isBaby() && --this.eggTime <= 0 && (!DeadlyDinosCommonConfig.GENDERS_AFFECT_BIPRODUCTS.get() || (DeadlyDinosCommonConfig.GENDERS_AFFECT_BIPRODUCTS.get() && this.isFemale()))) {
-				this.spawnAtLocation(DDDItems.DIPLODOCUS_EGG.get());
-				this.playSound(SoundEvents.CHICKEN_EGG, 1.0F, (this.random.nextFloat() - this.random.nextFloat()) * 0.2F + 1.0F);
-				this.eggTime = this.random.nextInt(DeadlyDinosCommonConfig.DINO_EGG_LAY_TIME.get()) + 6000;
-			}
-		}
-
-		if (this.horizontalCollision && net.minecraftforge.event.ForgeEventFactory.getMobGriefingEvent(this.level(), this) && this.isAggressive()) {
-			boolean griefEvent = false;
-			AABB aabb = this.getBoundingBox().inflate(0.3D);
-
-			for (BlockPos blockpos : BlockPos.betweenClosed(Mth.floor(aabb.minX), Mth.floor(aabb.minY), Mth.floor(aabb.minZ), Mth.floor(aabb.maxX), Mth.floor(aabb.maxY), Mth.floor(aabb.maxZ))) {
-				BlockState blockstate = this.level().getBlockState(blockpos);
-				if (blockstate.is(DDDTags.Blocks.LARGE_DINO_DESTROYS) && DeadlyDinosCommonConfig.LARGE_DINOS_DESTROY_BLOCKS.get()) {
-					griefEvent = this.level().destroyBlock(blockpos, true, this) || griefEvent;
-				}
-			}
-		}
 	}
 
 	public void applySpeedEffect() {
@@ -454,7 +419,6 @@ public class Diplodocus extends AbstractDinoMount implements GeoEntity {
 		super.readAdditionalSaveData(tag);
 		if (tag.contains("Variant")) setVariant(tag.getInt("Variant"));
 		if (tag.contains("Gender")) setGender(tag.getInt("Gender"));
-		if (tag.contains("EggLayTime")) this.eggTime = tag.getInt("EggLayTime");
 		this.entityData.set(MODE, tag.getInt("Mode"));
 	}
 
@@ -463,7 +427,6 @@ public class Diplodocus extends AbstractDinoMount implements GeoEntity {
 		super.addAdditionalSaveData(tag);
 		tag.putInt("Variant", getVariant());
 		tag.putInt("Gender", getGender());
-		tag.putInt("EggLayTime", this.eggTime);
 		tag.putInt("Mode", this.entityData.get(MODE));
 	}
 
@@ -486,53 +449,11 @@ public class Diplodocus extends AbstractDinoMount implements GeoEntity {
 
 	public boolean canParent() {return !this.isVehicle() && !this.isBaby() && this.isInLove();}
 
-	public boolean canMate(Animal animal) {
-		if (animal == this) {
-			return false;
-		} else if (!(animal instanceof Diplodocus)) {
-			return false;
-		} else {
-			if (!DeadlyDinosCommonConfig.GENDERS_AFFECT_BREEDING.get()) {
-				return this.canParent() && ((Diplodocus) animal).canParent();
-			} else {
-				Diplodocus partner = (Diplodocus) animal;
-				if (this.canParent() && partner.canParent() && this.getGender() != partner.getGender()) {
-					return isFemale();
-				}
-			}
-		}
-		return false;
-	}
-
-	public int eggsLaid = 0;
-	public int eggLayCooldown = 0;
+	@Override
+	public Item fertilizedEgg() {return DDDItems.FERTILIZED_DIPLODOCUS_EGG.get();}
 
 	@Override
-	public AgeableMob getBreedOffspring(ServerLevel serverLevel, AgeableMob ageableMob) {
-
-		if ((this.isMale() && DeadlyDinosCommonConfig.GENDERS_AFFECT_BREEDING.get())
-				|| !this.isInLove()
-				|| !this.isAlive()
-				|| eggsLaid >= DeadlyDinosCommonConfig.DINO_EGG_LAY_AMOUNT.get()) {
-			return null;
-		}
-
-		eggsLaid++;
-		dropFertilizedEgg(serverLevel);
-		return null;
-	}
-
-	public void dropFertilizedEgg(ServerLevel serverLevel) {
-		if (!this.isFemale() || !DeadlyDinosCommonConfig.GENDERS_AFFECT_BREEDING.get()) return;
-
-		if ((this.isFemale() && DeadlyDinosCommonConfig.GENDERS_AFFECT_BREEDING.get()) || !DeadlyDinosCommonConfig.GENDERS_AFFECT_BREEDING.get()) {
-			ItemStack fertilizedEgg = new ItemStack(DDDItems.FERTILIZED_DIPLODOCUS_EGG.get());
-			ItemEntity eggEntity = new ItemEntity(serverLevel, this.getX(), this.getY(), this.getZ(), fertilizedEgg);
-			serverLevel.addFreshEntity(eggEntity);
-		}
-
-		serverLevel.playSound(null, this.getX(), this.getY(), this.getZ(), SoundEvents.CHICKEN_EGG, SoundSource.NEUTRAL, 1.0F, 1.0F);
-	}
+	public DinoCare.BlockBreaking blockBreaking() {return DinoCare.BlockBreaking.LARGE;}
 
 	@Override
 	public void defineSynchedData() {

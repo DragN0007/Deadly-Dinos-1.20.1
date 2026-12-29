@@ -1,14 +1,42 @@
 package com.dragn0007.deadlydinos.entities;
 
+import com.dragn0007.deadlydinos.util.DDDTags;
 import com.dragn0007.deadlydinos.util.DeadlyDinosCommonConfig;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.tags.TagKey;
+import net.minecraft.util.Mth;
+import net.minecraft.world.entity.AgeableMob;
 import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.animal.Animal;
+import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.phys.AABB;
+import net.minecraftforge.common.ForgeConfigSpec;
+import net.minecraftforge.event.ForgeEventFactory;
 import org.jetbrains.annotations.Nullable;
 
 public final class DinoCare {
+
+    // which blocks a dino breaks through while chasing something, by size
+    public enum BlockBreaking {
+        SMALL(DDDTags.Blocks.SMALL_DINO_DESTROYS, DeadlyDinosCommonConfig.SMALL_DINOS_DESTROY_BLOCKS),
+        MEDIUM(DDDTags.Blocks.MEDIUM_DINO_DESTROYS, DeadlyDinosCommonConfig.MEDIUM_DINOS_DESTROY_BLOCKS),
+        LARGE(DDDTags.Blocks.LARGE_DINO_DESTROYS, DeadlyDinosCommonConfig.LARGE_DINOS_DESTROY_BLOCKS);
+
+        private final TagKey<Block> blocks;
+        private final ForgeConfigSpec.BooleanValue enabled;
+
+        BlockBreaking(TagKey<Block> blocks, ForgeConfigSpec.BooleanValue enabled) {
+            this.blocks = blocks;
+            this.enabled = enabled;
+        }
+    }
 
     private DinoCare() {
     }
@@ -39,5 +67,34 @@ public final class DinoCare {
 
     public static int newEggTime(Mob dino) {
         return dino.getRandom().nextInt(DeadlyDinosCommonConfig.DINO_EGG_LAY_TIME.get()) + 6000;
+    }
+
+    // break blocks in the way while chasing something (server side only)
+    public static void breakBlocks(Mob dino, @Nullable BlockBreaking breaking) {
+        if (breaking == null || !dino.horizontalCollision || !dino.isAggressive() || dino.level().isClientSide || !breaking.enabled.get()) return;
+        if (!ForgeEventFactory.getMobGriefingEvent(dino.level(), dino)) return;
+
+        AABB aabb = dino.getBoundingBox().inflate(0.3D);
+        for (BlockPos pos : BlockPos.betweenClosed(Mth.floor(aabb.minX), Mth.floor(aabb.minY), Mth.floor(aabb.minZ), Mth.floor(aabb.maxX), Mth.floor(aabb.maxY), Mth.floor(aabb.maxZ))) {
+            if (dino.level().getBlockState(pos).is(breaking.blocks)) dino.level().destroyBlock(pos, true, dino);
+        }
+    }
+
+    public static void layFertilizedEgg(Animal mother, AgeableMob partner, @Nullable Item egg, boolean female) {
+        if (egg == null || !(mother.level() instanceof ServerLevel level)) return;
+        // with genders on, only female lays (either lays with genders off)
+        if (DeadlyDinosCommonConfig.GENDERS_AFFECT_BREEDING.get() && !female) return;
+
+        for (int i = 0; i < DeadlyDinosCommonConfig.DINO_EGG_LAY_AMOUNT.get(); i++) {
+            level.addFreshEntity(new ItemEntity(level, mother.getX(), mother.getY(), mother.getZ(), new ItemStack(egg)));
+        }
+        level.playSound(null, mother.getX(), mother.getY(), mother.getZ(), SoundEvents.CHICKEN_EGG, SoundSource.NEUTRAL, 1.0F, 1.0F);
+
+        mother.setAge(6000);
+        mother.resetLove();
+        if (partner instanceof Animal father) {
+            father.setAge(6000);
+            father.resetLove();
+        }
     }
 }

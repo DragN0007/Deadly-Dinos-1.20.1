@@ -3,6 +3,7 @@ package com.dragn0007.deadlydinos.entities.oviraptor;
 import com.dragn0007.deadlydinos.common.gui.TinyInvMenu;
 import com.dragn0007.deadlydinos.entities.AbstractTamableDino;
 import com.dragn0007.deadlydinos.entities.DDDAnimations;
+import com.dragn0007.deadlydinos.entities.DinoCare;
 import com.dragn0007.deadlydinos.entities.ai.DinoFollowOwnerGoal;
 import com.dragn0007.deadlydinos.entities.ai.SeekItemGoal;
 import com.dragn0007.deadlydinos.items.DDDItems;
@@ -11,7 +12,6 @@ import com.dragn0007.deadlydinos.util.DDDTags;
 import com.dragn0007.deadlydinos.util.DeadlyDinosCommonConfig;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.network.chat.Component;
@@ -19,13 +19,10 @@ import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
-import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.BlockTags;
-import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.*;
 import net.minecraft.world.damagesource.DamageSource;
@@ -37,7 +34,6 @@ import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.goal.*;
 import net.minecraft.world.entity.ai.goal.target.OwnerHurtByTargetGoal;
 import net.minecraft.world.entity.ai.goal.target.OwnerHurtTargetGoal;
-import net.minecraft.world.entity.animal.Animal;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.npc.InventoryCarrier;
 import net.minecraft.world.entity.player.Player;
@@ -49,7 +45,6 @@ import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.gameevent.GameEvent;
-import net.minecraft.world.phys.AABB;
 import net.minecraftforge.common.util.LazyOptional;
 import net.minecraftforge.event.ForgeEventFactory;
 import net.minecraftforge.items.wrapper.InvWrapper;
@@ -65,8 +60,6 @@ import software.bernie.geckolib.core.object.PlayState;
 import software.bernie.geckolib.util.GeckoLibUtil;
 
 import javax.annotation.Nullable;
-import java.util.EnumSet;
-import java.util.List;
 import java.util.Random;
 import java.util.function.Predicate;
 
@@ -176,23 +169,14 @@ public class Oviraptor extends AbstractTamableDino implements InventoryCarrier, 
 	@Override
 	public int calculateFallDamage(float v, float v1) {return super.calculateFallDamage(v, v1) - 10;}
 
-	public int regenHealthCounter = 0;
+	@Override
+	public int regenInterval() {return 600;}
+
+	@Override
+	public Item unfertilizedEgg() {return DDDItems.OVIRAPTOR_EGG.get();}
 
 	public void tick() {
 		super.tick();
-		if (eggsLaid >= DeadlyDinosCommonConfig.DINO_EGG_LAY_AMOUNT.get() && eggLayCooldown >= 100) {
-			eggsLaid = 0;
-			eggLayCooldown = 0;
-		}
-
-		regenHealthCounter++;
-
-		if (this.getHealth() < this.getMaxHealth() && regenHealthCounter >= 600 && this.isAlive()) {
-			this.setHealth(this.getHealth() + 2);
-			regenHealthCounter = 0;
-			this.level().addParticle(ParticleTypes.HEART, this.getRandomX(0.6D), this.getRandomY(), this.getRandomZ(0.6D), 0.7D, 0.7D, 0.7D);
-		}
-
 		if (this.isDoneStalking()) {
 			if (!this.hasStrengthEffect()) this.applyStrengthEffect();
 			if (!this.hasSpeedEffect()) this.applySpeedEffect();
@@ -219,32 +203,9 @@ public class Oviraptor extends AbstractTamableDino implements InventoryCarrier, 
 	public boolean hasSpeedEffect() {return this.hasEffect(MobEffects.MOVEMENT_SPEED);}
 	public void removeSpeedEffect() {this.removeEffect(MobEffects.MOVEMENT_SPEED);}
 
-	public int eggTime = this.random.nextInt(DeadlyDinosCommonConfig.DINO_EGG_LAY_TIME.get()) + 6000;
-
 	@Override
 	public void aiStep() {
 		super.aiStep();
-
-		if (DeadlyDinosCommonConfig.ALLOW_EGG_LAY.get()) {
-			if (!this.level().isClientSide && this.isAlive() && !this.isBaby() && --this.eggTime <= 0 && (!DeadlyDinosCommonConfig.GENDERS_AFFECT_BIPRODUCTS.get() || (DeadlyDinosCommonConfig.GENDERS_AFFECT_BIPRODUCTS.get() && this.isFemale()))) {
-				this.spawnAtLocation(DDDItems.OVIRAPTOR_EGG.get());
-				this.playSound(SoundEvents.CHICKEN_EGG, 1.0F, (this.random.nextFloat() - this.random.nextFloat()) * 0.2F + 1.0F);
-				this.eggTime = this.random.nextInt(DeadlyDinosCommonConfig.DINO_EGG_LAY_TIME.get()) + 6000;
-			}
-		}
-
-		if (this.horizontalCollision && ForgeEventFactory.getMobGriefingEvent(this.level(), this) && this.isAggressive()) {
-			boolean griefEvent = false;
-			AABB aabb = this.getBoundingBox().inflate(0.3D);
-
-			for (BlockPos blockpos : BlockPos.betweenClosed(Mth.floor(aabb.minX), Mth.floor(aabb.minY), Mth.floor(aabb.minZ), Mth.floor(aabb.maxX), Mth.floor(aabb.maxY), Mth.floor(aabb.maxZ))) {
-				BlockState blockstate = this.level().getBlockState(blockpos);
-				if (blockstate.is(DDDTags.Blocks.SMALL_DINO_DESTROYS) && DeadlyDinosCommonConfig.SMALL_DINOS_DESTROY_BLOCKS.get()) {
-					griefEvent = this.level().destroyBlock(blockpos, true, this) || griefEvent;
-				}
-			}
-		}
-
 	}
 
 	@Override
@@ -344,7 +305,6 @@ public class Oviraptor extends AbstractTamableDino implements InventoryCarrier, 
 		super.readAdditionalSaveData(tag);
 		if (tag.contains("Variant")) setVariant(tag.getInt("Variant"));
 		if (tag.contains("Gender")) setGender(tag.getInt("Gender"));
-		if (tag.contains("EggLayTime")) this.eggTime = tag.getInt("EggLayTime");
 		this.updateInventory();
 
 		if(this.isTame()) {
@@ -367,7 +327,6 @@ public class Oviraptor extends AbstractTamableDino implements InventoryCarrier, 
 		super.addAdditionalSaveData(tag);
 		tag.putInt("Variant", getVariant());
 		tag.putInt("Gender", getGender());
-		tag.putInt("EggLayTime", this.eggTime);
 
 		if(this.isTame()) {
 			ListTag listTag = new ListTag();
@@ -404,52 +363,12 @@ public class Oviraptor extends AbstractTamableDino implements InventoryCarrier, 
 
 	public boolean canParent() {return !this.isBaby() && this.isInLove();}
 
-	public boolean canMate(Animal animal) {
-		if (animal == this) {
-			return false;
-		} else if (!(animal instanceof Oviraptor)) {
-			return false;
-		} else {
-			if (!DeadlyDinosCommonConfig.GENDERS_AFFECT_BREEDING.get()) {
-				return this.canParent() && ((Oviraptor) animal).canParent();
-			} else {
-				Oviraptor partner = (Oviraptor) animal;
-				if (this.canParent() && partner.canParent() && this.getGender() != partner.getGender()) {
-					return isFemale();
-				}
-			}
-		}
-		return false;
-	}
-
-	public int eggsLaid = 0;
-	public int eggLayCooldown = 0;
+	@Override
+	public Item fertilizedEgg() {return DDDItems.FERTILIZED_OVIRAPTOR_EGG.get();}
 
 	@Override
-	public AgeableMob getBreedOffspring(ServerLevel serverLevel, AgeableMob ageableMob) {
-		if ((this.isMale() && DeadlyDinosCommonConfig.GENDERS_AFFECT_BREEDING.get())
-				|| !this.isInLove()
-				|| !this.isAlive()
-				|| eggsLaid >= DeadlyDinosCommonConfig.DINO_EGG_LAY_AMOUNT.get()) {
-			return null;
-		}
+	public DinoCare.BlockBreaking blockBreaking() {return DinoCare.BlockBreaking.SMALL;}
 
-		eggsLaid++;
-		dropFertilizedEgg(serverLevel);
-		return null;
-	}
-
-	public void dropFertilizedEgg(ServerLevel serverLevel) {
-		if (!this.isFemale() || !DeadlyDinosCommonConfig.GENDERS_AFFECT_BREEDING.get()) return;
-
-		if ((this.isFemale() && DeadlyDinosCommonConfig.GENDERS_AFFECT_BREEDING.get()) || !DeadlyDinosCommonConfig.GENDERS_AFFECT_BREEDING.get()) {
-			ItemStack fertilizedEgg = new ItemStack(DDDItems.FERTILIZED_OVIRAPTOR_EGG.get());
-			ItemEntity eggEntity = new ItemEntity(serverLevel, this.getX(), this.getY(), this.getZ(), fertilizedEgg);
-			serverLevel.addFreshEntity(eggEntity);
-		}
-
-		serverLevel.playSound(null, this.getX(), this.getY(), this.getZ(), SoundEvents.CHICKEN_EGG, SoundSource.NEUTRAL, 1.0F, 1.0F);
-	}
 
 	protected static final EntityDataAccessor<Byte> DATA_FLAGS_ID = SynchedEntityData.defineId(Oviraptor.class, EntityDataSerializers.BYTE);
 
