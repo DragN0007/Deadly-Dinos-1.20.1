@@ -64,6 +64,11 @@ public class SeekItemGoal extends Goal {
     }
 
     @Override
+    public boolean requiresUpdateEveryTick() {
+        return true;
+    }
+
+    @Override
     public void tick() {
         if (this.item == null) return;
         if (--this.repathDelay <= 0) {
