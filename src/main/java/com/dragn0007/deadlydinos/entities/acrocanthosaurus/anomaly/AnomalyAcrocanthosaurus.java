@@ -15,7 +15,6 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
@@ -71,6 +70,11 @@ public class AnomalyAcrocanthosaurus extends AbstractDino implements GeoEntity {
 				.add(Attributes.MOVEMENT_SPEED, 0.32F)
 				.add(Attributes.FOLLOW_RANGE, 64D);
 	}
+
+	public float prevRot = 0;
+	public float prevYRot1 = 0;
+	public float prevYRot2 = 0;
+	public float prevYRot3 = 0;
 
 	public static final Ingredient FOOD_ITEMS = Ingredient.of(DDDTags.Items.CARNIVORE_EATS);
 
@@ -162,22 +166,6 @@ public class AnomalyAcrocanthosaurus extends AbstractDino implements GeoEntity {
 		}
 
 		if (this.getHealth() < this.getMaxHealth()) {
-			if (!this.hasStrengthEffect()) {
-				this.applyStrengthEffect();
-			}
-			if (!this.hasSpeedEffect()) {
-				this.applySpeedEffect();
-			}
-		} else {
-			if (this.hasStrengthEffect()) {
-				this.removeStrengthEffect();
-			}
-			if (this.hasSpeedEffect()) {
-				this.removeSpeedEffect();
-			}
-		}
-
-		if (this.getHealth() < this.getMaxHealth() / 3) {
 			if (!this.hasStrengthEffect()) this.applyStrengthEffect();
 			if (!this.hasSpeedEffect()) this.applySpeedEffect();
 		} else {
@@ -185,6 +173,13 @@ public class AnomalyAcrocanthosaurus extends AbstractDino implements GeoEntity {
 			if (this.hasSpeedEffect()) this.removeSpeedEffect();
 		}
 
+		if (this.getHealth() < this.getMaxHealth() / 3) {
+			if (!this.hasAbsorptionEffect()) this.applyAbsorptionEffect();
+			if (!this.hasSpeedEffect()) this.applySpeedEffect();
+		} else {
+			if (this.hasAbsorptionEffect()) this.removeAbsorptionEffect();
+			if (this.hasSpeedEffect()) this.removeSpeedEffect();
+		}
 	}
 
 	@Override
@@ -307,8 +302,6 @@ public class AnomalyAcrocanthosaurus extends AbstractDino implements GeoEntity {
 	}
 
 	// Generates the base texture
-	public ResourceLocation getFemaleTextureLocation() {return AnomalyAcrocanthosaurusModel.FemaleVariant.variantFromOrdinal(getVariant()).resourceLocation;}
-	public ResourceLocation getMaleTextureLocation() {return AnomalyAcrocanthosaurusModel.MaleVariant.variantFromOrdinal(getVariant()).resourceLocation;}
 	public static final EntityDataAccessor<Integer> VARIANT = SynchedEntityData.defineId(AnomalyAcrocanthosaurus.class, EntityDataSerializers.INT);
 	public int getVariant() {return this.entityData.get(VARIANT);}
 	public void setVariant(int variant) {this.entityData.set(VARIANT, variant);}
@@ -331,15 +324,8 @@ public class AnomalyAcrocanthosaurus extends AbstractDino implements GeoEntity {
 	public SpawnGroupData finalizeSpawn(ServerLevelAccessor serverLevelAccessor, DifficultyInstance instance, MobSpawnType spawnType, @Nullable SpawnGroupData data, @Nullable CompoundTag tag) {
 		if (data == null) data = new AgeableMobGroupData(0.2F);
 		Random random = new Random();
-
 		setGender(random.nextInt(Gender.values().length));
-
-		if (this.isFemale()) {
-			setVariant(random.nextInt(AnomalyAcrocanthosaurusModel.FemaleVariant.values().length));
-		} else if (this.isMale()) {
-			setVariant(random.nextInt(AnomalyAcrocanthosaurusModel.MaleVariant.values().length));
-		}
-
+		this.setVariant(0);
 		return super.finalizeSpawn(serverLevelAccessor, instance, spawnType, data, tag);
 	}
 
@@ -368,5 +354,4 @@ public class AnomalyAcrocanthosaurus extends AbstractDino implements GeoEntity {
 
 		this.spawnAtLocation(DDDItems.ACROCANTHOSAURUS_TROPHY.get());
 	}
-
 }

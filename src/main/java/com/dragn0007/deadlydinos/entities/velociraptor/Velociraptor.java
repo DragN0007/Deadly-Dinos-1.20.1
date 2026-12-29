@@ -131,13 +131,13 @@ public class Velociraptor extends AbstractTamableDino implements InventoryCarrie
 				entity -> entity.getType().is(DDDTags.Entity_Types.SMALL_DINOS_RUN_FROM) && !this.hasFollowers() && !this.isFollower() && (entity instanceof AbstractTamableDino && !((AbstractTamableDino) entity).isTame() && !this.isTame())));
 
 		this.goalSelector.addGoal(2, new DinoNearestAttackableTargetGoal<>(this, LivingEntity.class, 2, true, false,
-				entity -> entity.getType().is(DDDTags.Entity_Types.SMALL_PREDATOR_PREY) && !this.isBaby() && !this.isTame()));
+				entity -> entity.getType().is(DDDTags.Entity_Types.SMALL_PREDATOR_PREY) && huntCooldown <= 0 && !this.isBaby() && !this.isTame()));
 
 		this.goalSelector.addGoal(2, new DinoNearestAttackableTargetGoal<>(this, LivingEntity.class, 2, true, false,
 				entity -> entity.getType().is(DDDTags.Entity_Types.MEDIUM_PREDATORS) && !this.isBaby() && (this.isFollower() || this.hasFollowers()) && !this.isTame()));
 
 		this.goalSelector.addGoal(2, new DinoNearestAttackableTargetGoal<>(this, LivingEntity.class, 2, true, false,
-				entity -> (entity.getType().is(DDDTags.Entity_Types.SMALL_HERBIVORES)) && !this.isBaby() && !this.isTame()));
+				entity -> (entity.getType().is(DDDTags.Entity_Types.SMALL_HERBIVORES)) && huntCooldown <= 0 && !this.isBaby() && !this.isTame()));
 	}
 
 	public boolean doHurtTarget(Entity entity) {
@@ -257,8 +257,6 @@ public class Velociraptor extends AbstractTamableDino implements InventoryCarrie
 	public void removeFollower() {--this.packSize;}
 	public boolean canBeFollowed() {return this.hasFollowers() && this.packSize < this.getMaxHerdSize();}
 
-	public int regenHealthCounter = 0;
-
 	protected PathNavigation createNavigation(Level level) {return new WallClimberNavigation(this, level);}
 
 	private static final EntityDataAccessor<Byte> DATA_FLAGS_ID = SynchedEntityData.defineId(Velociraptor.class, EntityDataSerializers.BYTE);
@@ -277,6 +275,8 @@ public class Velociraptor extends AbstractTamableDino implements InventoryCarrie
 
 	public boolean onClimbable() {return this.isClimbing();}
 
+	public int regenHealthCounter = 0;
+	int huntCooldown;
 	public void tick() {
 		super.tick();
 		if (!this.level().isClientSide && this.isAggressive()) {this.setClimbing(this.horizontalCollision);}
@@ -291,8 +291,10 @@ public class Velociraptor extends AbstractTamableDino implements InventoryCarrie
 			eggLayCooldown = 0;
 		}
 
-		regenHealthCounter++;
+		if (huntCooldown > 0) huntCooldown--;
+		if (this.getTarget() != null && !this.getTarget().isAlive() && huntCooldown <= 0) huntCooldown = DeadlyDinosCommonConfig.HUNT_COOLDOWN.get();
 
+		regenHealthCounter++;
 		if (this.getHealth() < this.getMaxHealth() && regenHealthCounter >= 600 && this.isAlive()) {
 			this.setHealth(this.getHealth() + 2);
 			regenHealthCounter = 0;
@@ -306,7 +308,6 @@ public class Velociraptor extends AbstractTamableDino implements InventoryCarrie
 			if (this.hasStrengthEffect()) this.removeStrengthEffect();
 			if (this.hasSpeedEffect()) this.removeSpeedEffect();
 		}
-
 	}
 
 	public void applyStrengthEffect() {
