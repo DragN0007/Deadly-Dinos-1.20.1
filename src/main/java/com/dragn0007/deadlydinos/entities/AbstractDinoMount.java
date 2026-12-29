@@ -43,6 +43,7 @@ import net.minecraft.world.item.SaddleItem;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelReader;
+import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.CropBlock;
@@ -51,7 +52,6 @@ import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.phys.Vec2;
 import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.network.NetworkHooks;
-import org.spongepowered.asm.mixin.Unique;
 
 import javax.annotation.Nullable;
 import java.util.List;
@@ -66,7 +66,7 @@ public abstract class AbstractDinoMount extends AbstractChestedAnimal {
 
     public static final float MAX_HEALTH = generateMaxHealth((p_272504_) -> p_272504_ - 1);
 
-    public boolean getBiomeIn(TagKey tags) {return this.level().getBiome(this.getOnPos()).is(tags);}
+    public boolean getBiomeIn(TagKey<Biome> tags) {return this.level().getBiome(this.getOnPos()).is(tags);}
 
     public float getRiddenSpeed(Player player) {
         return (float)this.getAttributeValue(Attributes.MOVEMENT_SPEED);
@@ -780,8 +780,6 @@ public abstract class AbstractDinoMount extends AbstractChestedAnimal {
     }
 
     // herbivore
-    static final Predicate<ItemEntity> DESIRABLE_HERBIVORE_LOOT = (itemEntity) ->
-            !itemEntity.hasPickUpDelay() && itemEntity.isAlive() && itemEntity.getItem().is(DDDTags.Items.HERBIVORE_EATS);
     public class SearchForHerbivoreFoodGoal extends SeekItemGoal {
         public SearchForHerbivoreFoodGoal() {super(AbstractDinoMount.this, AbstractDino.DESIRABLE_HERBIVORE_LOOT, 1.0D, 20.0D);}
 
@@ -792,17 +790,17 @@ public abstract class AbstractDinoMount extends AbstractChestedAnimal {
     }
 
     //------------------- reins & leading code, authored by Mothfet -------------------//
-    @Unique private boolean heldByReins = false;
-    @Unique @org.jetbrains.annotations.Nullable
+    private boolean heldByReins = false;
+    @Nullable
     private UUID pendingHolder = null;
-    @Unique private double lastHolderX = Double.NaN;
-    @Unique private double lastHolderZ = Double.NaN;
-    @Unique private double leadVelX = 0;
-    @Unique private double leadVelZ = 0;
-    @Unique private float leadHeading = Float.NaN;
-    @Unique private boolean leadResting = false;
-    @Unique private double leadSpeed = 0;
-    @Unique private boolean leadGoingAround = false;
+    private double lastHolderX = Double.NaN;
+    private double lastHolderZ = Double.NaN;
+    private double leadVelX = 0;
+    private double leadVelZ = 0;
+    private float leadHeading = Float.NaN;
+    private boolean leadResting = false;
+    private double leadSpeed = 0;
+    private boolean leadGoingAround = false;
 
     @Override
     public void dropLeash(boolean broadcast, boolean dropItem) {
@@ -992,7 +990,6 @@ public abstract class AbstractDinoMount extends AbstractChestedAnimal {
         }
     }
 
-    @Unique
     private void restoreReins() {
         if (!(this.level() instanceof ServerLevel server)) return;
         Entity holder = server.getEntity(pendingHolder);
@@ -1005,7 +1002,6 @@ public abstract class AbstractDinoMount extends AbstractChestedAnimal {
         }
     }
 
-    @Unique
     private double speedModifier(double blocksPerTick) {
         double attribute = Math.max(0.05, this.getAttributeValue(Attributes.MOVEMENT_SPEED));
         return Math.sqrt(Math.max(0.0, blocksPerTick) / 1.6) / attribute;

@@ -189,11 +189,6 @@ public class Eocarcharia extends AbstractDinoMount implements GeoEntity {
 		super.tick();
 	}
 
-	@Override
-	public void aiStep() {
-		super.aiStep();
-	}
-
 	public boolean hurt(DamageSource source, float v) {
 		super.hurt(source, v);
 		Entity entity = source.getDirectEntity();

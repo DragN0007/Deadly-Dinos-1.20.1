@@ -231,11 +231,6 @@ public class Megaraptor extends AbstractDino implements GeoEntity {
 	public void removeSpeedEffect() {this.removeEffect(MobEffects.MOVEMENT_SPEED);}
 
 	@Override
-	public void aiStep() {
-		super.aiStep();
-	}
-
-	@Override
 	public float getStepHeight() {return 1.6F;}
 
 	public final AnimatableInstanceCache geoCache = GeckoLibUtil.createInstanceCache(this);

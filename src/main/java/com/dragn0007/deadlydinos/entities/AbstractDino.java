@@ -3,7 +3,6 @@ package com.dragn0007.deadlydinos.entities;
 import com.dragn0007.deadlydinos.entities.ai.SeekItemGoal;
 import com.dragn0007.deadlydinos.util.DDDTags;
 import com.dragn0007.deadlydinos.util.DeadlyDinosCommonConfig;
-import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
@@ -12,17 +11,14 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.entity.AgeableMob;
 import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.entity.ai.goal.MoveToBlockGoal;
 import net.minecraft.world.entity.ai.goal.PanicGoal;
 import net.minecraft.world.entity.ai.goal.RandomSwimmingGoal;
 import net.minecraft.world.entity.animal.Animal;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.LevelReader;
-import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.block.CropBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import org.jetbrains.annotations.Nullable;
 
@@ -32,10 +28,6 @@ public abstract class AbstractDino extends Animal {
     public AbstractDino(EntityType<? extends Animal> p_27557_, Level p_27558_) {
         super(p_27557_, p_27558_);
     }
-
-    double x = this.getX() - this.xo;
-    double z = this.getZ() - this.zo;
-    public boolean isMoving = (x * x + z * z) > 0.0001;
 
     public boolean doneStalking = false;
 
@@ -47,7 +39,7 @@ public abstract class AbstractDino extends Animal {
         this.doneStalking = doneStalking;
     }
 
-    public boolean getBiomeIn(TagKey tags) {
+    public boolean getBiomeIn(TagKey<Biome> tags) {
         return this.level().getBiome(this.getOnPos()).is(tags);
     }
 
@@ -192,78 +184,6 @@ public abstract class AbstractDino extends Animal {
 
         public boolean shouldPanic() {
             return this.mob.isFreezing() || this.mob.isOnFire() || this.mob.getHealth() < this.mob.getMaxHealth() / 3 && this.mob.isAlive();
-        }
-    }
-
-    int moreCropsTicks;
-
-    static class PickCropsGoal extends MoveToBlockGoal {
-        public final AbstractDino dino;
-        public boolean wantsToPick;
-        public boolean canPick;
-
-        public PickCropsGoal(AbstractDino dino) {
-            super(dino, 0.7F, 16);
-            this.dino = dino;
-        }
-
-        public boolean canUse() {
-            if (this.nextStartTick <= 0) {
-                if (!net.minecraftforge.event.ForgeEventFactory.getMobGriefingEvent(this.dino.level(), this.dino))
-                    return false;
-                this.canPick = false;
-                this.wantsToPick = true;
-            }
-            return super.canUse();
-        }
-
-        public boolean canContinueToUse() {
-            return this.canPick && super.canContinueToUse();
-        }
-
-        public void tick() {
-            super.tick();
-
-            this.dino.getLookControl().setLookAt(
-                    (double) this.blockPos.getX() + 0.5D,
-                    this.blockPos.getY() + 1,
-                    (double) this.blockPos.getZ() + 0.5D, 10.0F,
-                    (float) this.dino.getMaxHeadXRot());
-
-            if (this.isReachedTarget()) {
-                Level level = this.dino.level();
-                BlockPos blockpos = this.blockPos.above();
-                BlockState blockstate = level.getBlockState(blockpos);
-                Block block = blockstate.getBlock();
-
-                if (this.canPick && block instanceof CropBlock) {
-                    blockstate.getBlock().getDrops(blockstate, (ServerLevel) level, blockpos, null).forEach
-                            (stack -> level.addFreshEntity(new ItemEntity(level,
-                                    blockpos.getX() + 0.5,
-                                    blockpos.getY() + 0.5,
-                                    blockpos.getZ() + 0.5, stack)));
-
-                    level.destroyBlock(blockPos, true);
-                    level.levelEvent(2001, blockpos, Block.getId(blockstate));
-                }
-
-                this.dino.setEating(true);
-                this.dino.moreCropsTicks = 40;
-                this.canPick = false;
-                this.nextStartTick = 20;
-            }
-        }
-
-        public boolean isValidTarget(LevelReader levelReader, BlockPos blockPos) {
-            BlockState blockstate = levelReader.getBlockState(blockPos);
-            if (blockstate.is(Blocks.FARMLAND) && this.wantsToPick && !this.canPick) {
-                blockstate = levelReader.getBlockState(blockPos.above());
-                if (blockstate.getBlock() instanceof CropBlock) {
-                    this.canPick = true;
-                    return true;
-                }
-            }
-            return false;
         }
     }
 

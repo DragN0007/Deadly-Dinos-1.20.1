@@ -188,11 +188,6 @@ public class Yutyrannus extends AbstractDinoMount implements GeoEntity {
 		}
 	}
 
-	@Override
-	public void aiStep() {
-		super.aiStep();
-	}
-
 	public void applySpeedEffect() {
 		MobEffectInstance effectInstance = new MobEffectInstance(MobEffects.MOVEMENT_SPEED, 200, 0, false, false);
 		this.addEffect(effectInstance);
@@ -324,7 +319,6 @@ public class Yutyrannus extends AbstractDinoMount implements GeoEntity {
 		super.readAdditionalSaveData(tag);
 		if (tag.contains("Variant")) {setVariant(tag.getInt("Variant"));}
 		if (tag.contains("Gender")) {setGender(tag.getInt("Gender"));}
-		if (tag.contains("EggLayTime")) {this.eggTime = tag.getInt("EggLayTime");}
 	}
 
 	@Override
@@ -332,7 +326,6 @@ public class Yutyrannus extends AbstractDinoMount implements GeoEntity {
 		super.addAdditionalSaveData(tag);
 		tag.putInt("Variant", getVariant());
 		tag.putInt("Gender", getGender());
-		tag.putInt("EggLayTime", this.eggTime);
 	}
 
 	@Override
