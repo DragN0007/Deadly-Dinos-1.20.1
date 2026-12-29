@@ -29,6 +29,7 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.DifficultyInstance;
 import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.*;
@@ -216,19 +217,28 @@ public class Amargasaurus extends AbstractDinoMount implements GeoEntity {
 
 	public boolean isInOffensive() {return this.entityData.get(MODE) == 1;}
 	public boolean isInDefensive() {return this.entityData.get(MODE) == 2;}
+
+	// only re-applies an effect when it's about to run out, instead of every tick (each re-apply sends a packet to nearby players)
+	private void keepEffect(MobEffect effect, int amplifier) {
+		MobEffectInstance current = this.getEffect(effect);
+		if (current == null || current.getAmplifier() < amplifier || current.getDuration() < 10) {
+			this.addEffect(new MobEffectInstance(effect, 40, amplifier, false, false));
+		}
+	}
+
 	public void tick() {
 		super.tick();
 
 		if(!this.level().isClientSide) {
 			this.lastServerPos = this.position();
 				if (this.isInOffensive()) {
-					this.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SPEED, 20, 1, false, false));
-					this.addEffect(new MobEffectInstance(MobEffects.DAMAGE_BOOST, 20, 1, false, false));
+					this.keepEffect(MobEffects.MOVEMENT_SPEED, 1);
+					this.keepEffect(MobEffects.DAMAGE_BOOST, 1);
 					this.getAttribute(Attributes.ARMOR).setBaseValue(4);
 				} else if (this.isInDefensive()) {
-					this.addEffect(new MobEffectInstance(MobEffects.REGENERATION, 20, 1, false, false));
-					this.addEffect(new MobEffectInstance(MobEffects.DAMAGE_RESISTANCE, 20, 1, false, false));
-					this.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, 20, 0, false, false));
+					this.keepEffect(MobEffects.REGENERATION, 1);
+					this.keepEffect(MobEffects.DAMAGE_RESISTANCE, 1);
+					this.keepEffect(MobEffects.WEAKNESS, 0);
 					this.getAttribute(Attributes.ARMOR).setBaseValue(10);
 				} else {
 					this.getAttribute(Attributes.ARMOR).setBaseValue(8);
