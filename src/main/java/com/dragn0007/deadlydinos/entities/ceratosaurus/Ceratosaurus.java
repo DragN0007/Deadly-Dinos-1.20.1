@@ -184,12 +184,12 @@ public class Ceratosaurus extends AbstractDinoMount implements GeoEntity {
 		super.tick();
 	}
 
-	public boolean hurt(DamageSource source, float v) {
-		super.hurt(source, v);
-		Entity entity = source.getDirectEntity();
-		if (entity instanceof AbstractArrow) return false;
-		return true;
+	// no arrow damage
+	@Override
+	public boolean isInvulnerableTo(DamageSource source) {
+		return DinoCare.isArrow(source) || super.isInvulnerableTo(source);
 	}
+
 
 	@Override
 	public float getStepHeight() {return 1F;}
@@ -347,18 +347,5 @@ public class Ceratosaurus extends AbstractDinoMount implements GeoEntity {
 	}
 
 	@Override
-	public void dropCustomDeathLoot(DamageSource p_33574_, int p_33575_, boolean p_33576_) {
-		super.dropCustomDeathLoot(p_33574_, p_33575_, p_33576_);
-		Random random = new Random();
-
-		int eggChance = random.nextInt(100);
-		if (this.isFemale() && this.isFemale() && eggChance <= DeadlyDinosCommonConfig.EGG_CHANCE.get()) {
-			this.spawnAtLocation(DDDItems.FERTILIZED_CERATOSAURUS_EGG.get());
-		}
-
-		int trophyChance = random.nextInt(100);
-		if (trophyChance <= DeadlyDinosCommonConfig.TROPHY_CHANCE.get()) {
-			this.spawnAtLocation(DDDItems.CERATOSAURUS_TROPHY.get());
-		}
-	}
+	public Item trophy() {return DDDItems.CERATOSAURUS_TROPHY.get();}
 }

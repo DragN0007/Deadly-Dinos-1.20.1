@@ -167,11 +167,10 @@ public class Tarbosaurus extends AbstractTamableDino implements GeoEntity {
 		super.tick();
 	}
 
-	public boolean hurt(DamageSource source, float v) {
-		super.hurt(source, v);
-		Entity entity = source.getDirectEntity();
-		if (entity instanceof AbstractArrow || source.is(DamageTypes.CACTUS)) return false;
-		return true;
+	// no arrow or cactus damage
+	@Override
+	public boolean isInvulnerableTo(DamageSource source) {
+		return DinoCare.isArrow(source) || source.is(DamageTypes.CACTUS) || super.isInvulnerableTo(source);
 	}
 
 	@Override
@@ -297,18 +296,5 @@ public class Tarbosaurus extends AbstractTamableDino implements GeoEntity {
 	}
 
 	@Override
-	public void dropCustomDeathLoot(DamageSource p_33574_, int p_33575_, boolean p_33576_) {
-		super.dropCustomDeathLoot(p_33574_, p_33575_, p_33576_);
-		Random random = new Random();
-
-		int eggChance = random.nextInt(100);
-		if (this.isFemale() && this.isFemale() && eggChance <= DeadlyDinosCommonConfig.EGG_CHANCE.get()) {
-			this.spawnAtLocation(DDDItems.FERTILIZED_TARBOSAURUS_EGG.get());
-		}
-
-		int trophyChance = random.nextInt(100);
-		if (trophyChance <= DeadlyDinosCommonConfig.TROPHY_CHANCE.get()) {
-			this.spawnAtLocation(DDDItems.TARBOSAURUS_TROPHY.get());
-		}
-	}
+	public Item trophy() {return DDDItems.TARBOSAURUS_TROPHY.get();}
 }

@@ -9,6 +9,7 @@ import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.TagKey;
+import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.AgeableMob;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.ai.goal.PanicGoal;
@@ -106,6 +107,16 @@ public abstract class AbstractDino extends Animal {
 
     @Nullable
     public DinoCare.BlockBreaking blockBreaking() {return null;}
+
+    // the trophy it sometimes drops on death; null means none
+    @Nullable
+    public Item trophy() {return null;}
+
+    @Override
+    protected void dropCustomDeathLoot(DamageSource source, int looting, boolean recentlyHit) {
+        super.dropCustomDeathLoot(source, looting, recentlyHit);
+        DinoCare.dropDeathLoot(this, this.isFemale(), this.fertilizedEgg(), this.trophy());
+    }
 
     public boolean canParent() {return !this.isBaby() && this.isInLove();}
 
