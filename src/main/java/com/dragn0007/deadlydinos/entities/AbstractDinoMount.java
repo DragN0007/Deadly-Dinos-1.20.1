@@ -35,6 +35,7 @@ import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.monster.Creeper;
 import net.minecraft.world.entity.monster.Ghast;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.SaddleItem;
@@ -171,6 +172,21 @@ public abstract class AbstractDinoMount extends AbstractChestedAnimal {
         this.entityData.set(MODE, (this.entityData.get(MODE) +1) % 3);
     }
 
+    // shared upkeep
+    public int regenHealthCounter = 0;
+    public int huntCooldown;
+    public int eggTime = DinoCare.newEggTime(this);
+
+    // tick between natural heals (0 means it doesn't heal on its own)
+    public int regenInterval() {return 0;}
+
+    // how much it heals each time
+    public float regenAmount() {return 2;}
+
+    // unfertilized egg laid now and then; null = none
+    @org.jetbrains.annotations.Nullable
+    public Item unfertilizedEgg() {return null;}
+
     @Override
     public void tick() {
         super.tick();
@@ -188,6 +204,11 @@ public abstract class AbstractDinoMount extends AbstractChestedAnimal {
                 this.dropLeash(true, false);
             }
         }
+        this.regenHealthCounter = DinoCare.regen(this, this.regenHealthCounter, this.regenInterval(), this.regenAmount());
+        this.eggTime = DinoCare.layEgg(this, this.isFemale(), this.eggTime, this.unfertilizedEgg());
+
+        if (huntCooldown > 0) huntCooldown--;
+        if (this.getTarget() != null && !this.getTarget().isAlive() && huntCooldown == 0) huntCooldown = DeadlyDinosCommonConfig.HUNT_COOLDOWN.get();
     }
 
     protected void tickRidden(Player player, Vec3 vec3) {
@@ -478,87 +499,74 @@ public abstract class AbstractDinoMount extends AbstractChestedAnimal {
     }
 
     @Override
-    public void addAdditionalSaveData(CompoundTag compoundTag) {
-        super.addAdditionalSaveData(compoundTag);
-        compoundTag.putInt("Mode", this.entityData.get(MODE));
-
+    public void addAdditionalSaveData(CompoundTag tag) {
+        super.addAdditionalSaveData(tag);
+        tag.putInt("Mode", this.entityData.get(MODE));
         if (!this.inventory.getItem(1).isEmpty()) {
-            compoundTag.put("ArmorItem", this.inventory.getItem(1).save(new CompoundTag()));
+            tag.put("ArmorItem", this.inventory.getItem(1).save(new CompoundTag()));
         }
-
         if (!this.inventory.getItem(1).isEmpty()) {
-            compoundTag.put("DecorItem", this.inventory.getItem(1).save(new CompoundTag()));
+            tag.put("DecorItem", this.inventory.getItem(1).save(new CompoundTag()));
         }
-
         if (!this.inventory.getItem(0).isEmpty()) {
-            compoundTag.put("SaddleItem", this.inventory.getItem(0).save(new CompoundTag()));
+            tag.put("SaddleItem", this.inventory.getItem(0).save(new CompoundTag()));
         }
-
-        compoundTag.putBoolean("Chested", this.hasChest());
+        tag.putBoolean("Chested", this.hasChest());
         if (this.hasChest()) {
             ListTag listtag = new ListTag();
         }
-
         if (this.getOwnerUUID() != null) {
-            compoundTag.putUUID("Owner", this.getOwnerUUID());
+            tag.putUUID("Owner", this.getOwnerUUID());
         }
-
-        compoundTag.putBoolean("HeldByReins", heldByReins);
+        tag.putBoolean("HeldByReins", heldByReins);
         if (!heldByReins) return;
-
         Entity holder = this.getLeashHolder();
         if (holder instanceof Player || holder instanceof ReinsTieEntity) {
-            compoundTag.remove("Leash");
-            compoundTag.putUUID("ReinsHolder", holder.getUUID());
+            tag.remove("Leash");
+            tag.putUUID("ReinsHolder", holder.getUUID());
         } else if (holder == null && pendingHolder != null) {
-            compoundTag.putUUID("ReinsHolder", pendingHolder);
+            tag.putUUID("ReinsHolder", pendingHolder);
         }
+        tag.putInt("EggLayTime", this.eggTime);
     }
 
     @Override
-    public void readAdditionalSaveData(CompoundTag compoundTag) {
-        super.readAdditionalSaveData(compoundTag);
-        this.entityData.set(MODE, compoundTag.getInt("Mode"));
+    public void readAdditionalSaveData(CompoundTag tag) {
+        super.readAdditionalSaveData(tag);
+        this.entityData.set(MODE, tag.getInt("Mode"));
 
-        if(compoundTag.contains("ArmorItem", 10)) {
-            ItemStack itemStack = ItemStack.of(compoundTag.getCompound("ArmorItem"));
+        if(tag.contains("ArmorItem", 10)) {
+            ItemStack itemStack = ItemStack.of(tag.getCompound("ArmorItem"));
             if(!itemStack.isEmpty() && this.isArmor(itemStack)) {
                 this.inventory.setItem(1, itemStack);
             }
         }
-
-        if(compoundTag.contains("DecorItem")) {
-            ItemStack decorItem = ItemStack.of(compoundTag.getCompound("DecorItem"));
+        if(tag.contains("DecorItem")) {
+            ItemStack decorItem = ItemStack.of(tag.getCompound("DecorItem"));
             this.setDecorItem(decorItem);
             this.inventory.setItem(this.decorSlot(), decorItem);
         }
-
-        if (compoundTag.contains("SaddleItem", 10)) {
-            ItemStack itemStack = ItemStack.of(compoundTag.getCompound("SaddleItem"));
+        if (tag.contains("SaddleItem", 10)) {
+            ItemStack itemStack = ItemStack.of(tag.getCompound("SaddleItem"));
             if(!itemStack.isEmpty() && this.isSaddle(itemStack)) {
                 this.inventory.setItem(0, itemStack);
             }
         }
-
-        if(compoundTag.contains("BedrollItem", 10)) {
-            ItemStack itemStack = ItemStack.of(compoundTag.getCompound("BedrollItem"));
+        if(tag.contains("BedrollItem", 10)) {
+            ItemStack itemStack = ItemStack.of(tag.getCompound("BedrollItem"));
             if(!itemStack.isEmpty() && this.isBedroll(itemStack)) {
                 this.inventory.setItem(1, itemStack);
             }
         }
-
-        this.setChest(compoundTag.getBoolean("Chested"));
-
+        this.setChest(tag.getBoolean("Chested"));
         this.updateContainerEquipment();
-
         UUID uuid;
-        if (compoundTag.hasUUID("Owner")) {
-            uuid = compoundTag.getUUID("Owner");
+        if (tag.hasUUID("Owner")) {
+            uuid = tag.getUUID("Owner");
         } else {
-            String s = compoundTag.getString("Owner");
+            String s = tag.getString("Owner");
             uuid = OldUsersConverter.convertMobOwnerIfNecessary(this.getServer(), s);
         }
-
         if (uuid != null) {
             try {
                 this.setOwnerUUID(uuid);
@@ -567,9 +575,9 @@ public abstract class AbstractDinoMount extends AbstractChestedAnimal {
                 this.setTamed(false);
             }
         }
-
-        heldByReins = compoundTag.getBoolean("HeldByReins");
-        pendingHolder = compoundTag.hasUUID("ReinsHolder") ? compoundTag.getUUID("ReinsHolder") : null;
+        if (tag.contains("EggLayTime")) this.eggTime = tag.getInt("EggLayTime");
+        heldByReins = tag.getBoolean("HeldByReins");
+        pendingHolder = tag.hasUUID("ReinsHolder") ? tag.getUUID("ReinsHolder") : null;
     }
 
     @Nullable

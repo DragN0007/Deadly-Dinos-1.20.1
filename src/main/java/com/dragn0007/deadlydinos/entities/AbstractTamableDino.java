@@ -20,6 +20,7 @@ import net.minecraft.world.entity.ai.goal.MoveToBlockGoal;
 import net.minecraft.world.entity.ai.goal.PanicGoal;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelReader;
@@ -28,6 +29,7 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.CropBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.gameevent.GameEvent;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.EnumSet;
 import java.util.List;
@@ -82,6 +84,21 @@ public abstract class AbstractTamableDino extends TamableAnimal {
 
     int eatingTick = 0;
 
+    // shared upkeep
+    public int regenHealthCounter = 0;
+    public int huntCooldown;
+    public int eggTime = DinoCare.newEggTime(this);
+
+    // tick between natural heals (0 means it doesn't heal on its own)
+    public int regenInterval() {return 0;}
+
+    // how much it heals each time
+    public float regenAmount() {return 2;}
+
+    // unfertilized egg laid now and then; null = none
+    @Nullable
+    public Item unfertilizedEgg() {return null;}
+
     public void tick() {
         ++this.rideCooldownCounter;
         super.tick();
@@ -96,6 +113,12 @@ public abstract class AbstractTamableDino extends TamableAnimal {
             navigation.stop();
             setEating(false);
         }
+
+        this.regenHealthCounter = DinoCare.regen(this, this.regenHealthCounter, this.regenInterval(), this.regenAmount());
+        this.eggTime = DinoCare.layEgg(this, this.isFemale(), this.eggTime, this.unfertilizedEgg());
+
+        if (huntCooldown > 0) huntCooldown--;
+        if (this.getTarget() != null && !this.getTarget().isAlive() && huntCooldown == 0) huntCooldown = DeadlyDinosCommonConfig.HUNT_COOLDOWN.get();
     }
 
     public InteractionResult mobInteract(Player player, InteractionHand hand) {
@@ -161,6 +184,7 @@ public abstract class AbstractTamableDino extends TamableAnimal {
         tag.putBoolean("Panicking", this.getPanicking());
         tag.putBoolean("Sitting", this.orderedToSit);
         if (this.getOwnerUUID() != null) tag.putUUID("Owner", this.getOwnerUUID());
+        tag.putInt("EggLayTime", this.eggTime);
     }
 
     public void readAdditionalSaveData(CompoundTag tag) {
@@ -177,7 +201,6 @@ public abstract class AbstractTamableDino extends TamableAnimal {
             String s = tag.getString("Owner");
             uuid = OldUsersConverter.convertMobOwnerIfNecessary(this.getServer(), s);
         }
-
         if (uuid != null) {
             try {
                 this.setOwnerUUID(uuid);
@@ -186,6 +209,7 @@ public abstract class AbstractTamableDino extends TamableAnimal {
                 this.setTame(false);
             }
         }
+        if (tag.contains("EggLayTime")) this.eggTime = tag.getInt("EggLayTime");
     }
 
     public boolean isPanicking = false;

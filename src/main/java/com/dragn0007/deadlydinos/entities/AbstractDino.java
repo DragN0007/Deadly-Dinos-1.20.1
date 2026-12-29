@@ -2,6 +2,7 @@ package com.dragn0007.deadlydinos.entities;
 
 import com.dragn0007.deadlydinos.entities.ai.SeekItemGoal;
 import com.dragn0007.deadlydinos.util.DDDTags;
+import com.dragn0007.deadlydinos.util.DeadlyDinosCommonConfig;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
@@ -16,6 +17,7 @@ import net.minecraft.world.entity.ai.goal.PanicGoal;
 import net.minecraft.world.entity.ai.goal.RandomSwimmingGoal;
 import net.minecraft.world.entity.animal.Animal;
 import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelReader;
@@ -23,6 +25,7 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.CropBlock;
 import net.minecraft.world.level.block.state.BlockState;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.EnumSet;
 import java.util.List;
@@ -94,6 +97,21 @@ public abstract class AbstractDino extends Animal {
     int eatingTick = 0;
     int doneStalkingTick = 0;
 
+    // shared upkeep
+    public int regenHealthCounter = 0;
+    public int huntCooldown;
+    public int eggTime = DinoCare.newEggTime(this);
+
+    // tick between natural heals (0 means it doesn't heal on its own)
+    public int regenInterval() {return 0;}
+
+    // how much it heals each time
+    public float regenAmount() {return 2;}
+
+    // unfertilized egg laid now and then; null = none
+    @Nullable
+    public Item unfertilizedEgg() {return null;}
+
     public void tick() {
         super.tick();
         if (eatingTick >= 20) {
@@ -112,6 +130,12 @@ public abstract class AbstractDino extends Animal {
             setDoneStalking(false);
             doneStalkingTick = 0;
         }
+
+        this.regenHealthCounter = DinoCare.regen(this, this.regenHealthCounter, this.regenInterval(), this.regenAmount());
+        this.eggTime = DinoCare.layEgg(this, this.isFemale(), this.eggTime, this.unfertilizedEgg());
+
+        if (huntCooldown > 0) huntCooldown--;
+        if (this.getTarget() != null && !this.getTarget().isAlive() && huntCooldown == 0) huntCooldown = DeadlyDinosCommonConfig.HUNT_COOLDOWN.get();
     }
 
     public void addAdditionalSaveData(CompoundTag tag) {
