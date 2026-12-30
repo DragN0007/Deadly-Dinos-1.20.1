@@ -12,7 +12,6 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.Items;
 
 public class SmallInvMenu extends AbstractContainerMenu {
 
@@ -32,7 +31,7 @@ public class SmallInvMenu extends AbstractContainerMenu {
         this.addSlot(new Slot(this.container, oMountSlots++, 8, 18) {
             @Override
             public boolean mayPlace(ItemStack itemStack) {
-                return itemStack.is(Items.SADDLE) && !this.hasItem() && SmallInvMenu.this.mount.isSaddleable();
+                return mount.isSaddle(itemStack) && !this.hasItem() && SmallInvMenu.this.mount.isSaddleable();
             }
 
             @Override

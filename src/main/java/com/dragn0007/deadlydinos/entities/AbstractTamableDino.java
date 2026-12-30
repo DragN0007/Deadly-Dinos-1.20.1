@@ -63,7 +63,6 @@ public abstract class AbstractTamableDino extends TamableAnimal {
     public int getVariant() {return this.entityData.get(VARIANT);}
     public void setVariant(int variant) {this.entityData.set(VARIANT, variant);}
 
-
     // gender and variant are registered, saved and loaded here for every species
     @Override
     protected void defineSynchedData() {
@@ -73,8 +72,8 @@ public abstract class AbstractTamableDino extends TamableAnimal {
     }
 
     public boolean eat = false;
-    public boolean isEating() {return this.eat;}
-    public void setEating(boolean eating) {this.eat = eating;}
+    public boolean isDinoEating() {return this.eat;}
+    public void setDinoEating(boolean eating) {this.eat = eating;}
 
     private int rideCooldownCounter;
 
@@ -150,13 +149,13 @@ public abstract class AbstractTamableDino extends TamableAnimal {
 
         if (eatingTick >= 20) {
             eatingTick = 0;
-            setEating(false);
+            setDinoEating(false);
         }
 
-        if (isEating()) {
+        if (isDinoEating()) {
             eatingTick++;
             navigation.stop();
-            setEating(false);
+            setDinoEating(false);
         }
 
         this.regenHealthCounter = DinoCare.regen(this, this.regenHealthCounter, this.regenInterval(), this.regenAmount());
@@ -286,6 +285,12 @@ public abstract class AbstractTamableDino extends TamableAnimal {
         public SearchForCarnivoreFoodGoal() {super(AbstractTamableDino.this, DESIRABLE_CARNIVORE_LOOT, 1.0D, 10.0D);}
 
         @Override
+        public void stop() {
+            this.item = null;
+            if (this.mob instanceof AbstractTamableDino dino) dino.setDinoEating(true);
+        }
+
+        @Override
         protected boolean canSeek() {
             return !isTame() && !isOrderedToSit() && !isInSittingPose() && !isInPowderSnow && getTarget() == null && getLastHurtByMob() == null;
         }
@@ -294,6 +299,12 @@ public abstract class AbstractTamableDino extends TamableAnimal {
     // herbivore
     public class SearchForHerbivoreFoodGoal extends SeekItemGoal {
         public SearchForHerbivoreFoodGoal() {super(AbstractTamableDino.this, AbstractDino.DESIRABLE_HERBIVORE_LOOT, 1.0D, 20.0D);}
+
+        @Override
+        public void stop() {
+            this.item = null;
+            if (this.mob instanceof AbstractTamableDino dino) dino.setDinoEating(true);
+        }
 
         @Override
         protected boolean canSeek() {return !isTame();}

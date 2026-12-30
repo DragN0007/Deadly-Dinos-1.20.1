@@ -3,6 +3,7 @@ package com.dragn0007.deadlydinos.client;
 import com.dragn0007.deadlydinos.DeadlyDinos;
 import com.dragn0007.deadlydinos.entities.AbstractDinoMount;
 import com.dragn0007.deadlydinos.network.DDDNetwork;
+import com.dragn0007.deadlydinos.network.RemoveHalterPacket;
 import com.dragn0007.deadlydinos.network.ToggleReinsPacket;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
@@ -35,6 +36,7 @@ public class ReinsClientHandler {
     private static final boolean DEBUG_SHOW_ZONES = false;
 
     private static int lastToggleTick = -100;
+    private static int lastHalterTick = -100;
 
     @SubscribeEvent
     public static void onUseKey(InputEvent.InteractionKeyMappingTriggered event) {
@@ -56,6 +58,28 @@ public class ReinsClientHandler {
         if (player.tickCount - lastToggleTick < 10) return;
         lastToggleTick = player.tickCount;
         DDDNetwork.INSTANCE.sendToServer(new ToggleReinsPacket(best.getId()));
+    }
+
+    // ctrl + right-click the head with an empty hand: take the halter off (owner only)
+    @SubscribeEvent
+    public static void onHalterKey(InputEvent.InteractionKeyMappingTriggered event) {
+        if (!event.isUseItem() || event.getHand() != InteractionHand.MAIN_HAND) return;
+
+        Minecraft mc = Minecraft.getInstance();
+        LocalPlayer player = mc.player;
+        if (player == null || mc.level == null) return;
+        if (!Screen.hasControlDown() || !player.getMainHandItem().isEmpty()) return;
+
+        AbstractDinoMount best = findHead(mc, player, (AbstractDinoMount mount) -> mount.isHaltered() && !mount.isVehicle());
+        if (best == null) return;
+
+        // don't hit the mount
+        event.setCanceled(true);
+        event.setSwingHand(true);
+
+        if (player.tickCount - lastHalterTick < 10) return;
+        lastHalterTick = player.tickCount;
+        DDDNetwork.INSTANCE.sendToServer(new RemoveHalterPacket(best.getId()));
     }
 
     // the nearest mount whose head (see headZones) the player is looking at, for which allowed is true.

@@ -421,6 +421,9 @@ public class Olorotitan extends AbstractDinoMount implements GeoEntity {
 	public Item fertilizedEgg() {return DDDItems.FERTILIZED_OLOROTITAN_EGG.get();}
 
 	@Override
+	public boolean isSaddle(ItemStack itemStack) {return itemStack.is(DDDItems.OLOROTITAN_SADDLE.get());}
+
+	@Override
 	public DinoCare.BlockBreaking blockBreaking() {return DinoCare.BlockBreaking.LARGE;}
 
 	@Override

@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "A": {
+      "item": "minecraft:leather"
+    },
+    "B": {
+      "item": "minecraft:iron_ingot"
+    },
+    "C": {
+      "tag": "minecraft:wool"
+    }
+  },
+  "pattern": [
+    "BAC",
+    "AAA",
+    " B "
+  ],
+  "result": {
+    "item": "deadlydinos:yutyrannus_saddle"
+  },
+  "show_notification": true
+}

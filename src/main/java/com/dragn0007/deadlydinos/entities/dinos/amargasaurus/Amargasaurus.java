@@ -338,6 +338,9 @@ public class Amargasaurus extends AbstractDinoMount implements GeoEntity {
 	public Item fertilizedEgg() {return DDDItems.FERTILIZED_AMARGASAURUS_EGG.get();}
 
 	@Override
+	public boolean isSaddle(ItemStack itemStack) {return itemStack.is(DDDItems.AMARGASAURUS_SADDLE.get());}
+
+	@Override
 	public DinoCare.BlockBreaking blockBreaking() {return DinoCare.BlockBreaking.LARGE;}
 
 	@Override

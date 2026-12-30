@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "A": {
+      "item": "minecraft:leather"
+    },
+    "B": {
+      "item": "minecraft:iron_ingot"
+    },
+    "C": {
+      "item": "minecraft:barrel"
+    }
+  },
+  "pattern": [
+    "BAB",
+    "ABC",
+    " B "
+  ],
+  "result": {
+    "item": "deadlydinos:olorotitan_saddle"
+  },
+  "show_notification": true
+}

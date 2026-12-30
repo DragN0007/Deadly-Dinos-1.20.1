@@ -17,14 +17,19 @@ import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.*;
 import net.minecraft.world.entity.animal.Animal;
 import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.AbstractArrow;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.minecraftforge.common.ForgeConfigSpec;
 import net.minecraftforge.event.ForgeEventFactory;
 import org.jetbrains.annotations.Nullable;
+
+import java.util.function.Predicate;
 
 public final class DinoCare {
     // which blocks a dino breaks through while chasing something, by size
@@ -42,7 +47,7 @@ public final class DinoCare {
         }
     }
 
-    private DinoCare() {}
+    private DinoCare(Animal animal) {this.animal = animal;}
 
     // heals a little every <insert interval here> ticks, returns updated counter
     public static int regen(Mob dino, int counter, int interval, float amount) {
@@ -179,5 +184,101 @@ public final class DinoCare {
         baby.finalizeSpawn(level, level.getCurrentDifficultyAt(baby.blockPosition()), MobSpawnType.BREEDING, null, null);
         baby.setAge(-24000);
         level.addFreshEntity(baby);
+    }
+
+    // -- hunger --
+    protected final Animal animal;
+    public boolean hungry = false;
+    public int hungryTick = 0;
+    public int feedTick() {return 0;}
+
+    // hunger meter (100 = full, 0 = hungry)
+    public static final int FULL = 100;
+
+    public boolean needsFood() {return false;}
+
+    private int safeFeedTick() {return Math.max(1, feedTick());}
+
+    public int fullness() {return Math.max(0, FULL - (int) ((long) hungryTick * FULL / safeFeedTick()));}
+
+    public void setFullness(int fullness) {
+        hungryTick = (int) ((long) (FULL - fullness) * safeFeedTick() / FULL);
+        if (fullness > 0 && hungry) {
+            hungry = false;
+        }
+    }
+
+    private void tickHunger() {
+        if (hungry) return;
+        hungryTick++;
+        if (hungryTick >= safeFeedTick()) {
+            hungryTick = safeFeedTick();
+            hungry = true;
+        }
+    }
+
+    public boolean wantsFood() {
+        return DeadlyDinosCommonConfig.FEEDING_SYSTEM.get() && needsFood()
+                && fullness() <= DeadlyDinosCommonConfig.SEEK_FOOD_BELOW.get();
+    }
+
+    public int roomForFood() {return FULL - fullness();}
+
+    public void eatFood(int amount) {
+        setFullness(Math.min(FULL, fullness() + amount));
+        animal.playSound(SoundEvents.GENERIC_EAT, 0.5F, 1F);
+    }
+
+    public void eatFrom(Level level, BlockPos pos) {
+        BlockState state = level.getBlockState(pos);
+        int food = foodIn(state);
+        if (food <= 0) return;
+        int eaten = Math.min(food, roomForFood());
+        level.setBlockAndUpdate(pos, withFood(state, food - eaten));
+        eatFood(eaten);
+    }
+
+    // -- find food --
+
+    // free to walk to food: not ridden or asleep
+    // food in this block that this animal eats from (troughs for mounts, bowls for pets), or 0
+    public int foodIn(BlockState state) {return 0;}
+
+    // the same feeder holding a different amount of food
+    public BlockState withFood(BlockState state, int amount) {return null;}
+
+    // how far it looks for a feeder
+    public int feederSearchRadius() {return 0;}
+
+    public boolean canGoForFood() {return !animal.isVehicle();}
+
+    public boolean staysPut() {return false;}
+    public boolean canGraze() {return false;}
+    public void eatGrass() {}
+
+    // the eating flag drives the eating / grazing animation (mounts)
+    public void setEatingAnimation(boolean eating) {}
+
+    // nearest block within the radius (and 3 blocks up or down) that matches
+    @javax.annotation.Nullable
+    public BlockPos findNearest(int radius, Predicate<BlockPos> matches) {
+        BlockPos center = animal.blockPosition();
+        BlockPos nearest = null;
+        double nearestDist = Double.MAX_VALUE;
+        for (BlockPos pos : BlockPos.betweenClosed(center.offset(-radius, -3, -radius), center.offset(radius, 3, radius))) {
+            if (!matches.test(pos)) continue;
+            double dist = pos.distSqr(center);
+            if (dist < nearestDist) {
+                nearestDist = dist;
+                nearest = pos.immutable();
+            }
+        }
+        return nearest;
+    }
+
+    // food from the player's hand
+    protected void feed(Player player, ItemStack stack, int amount) {
+        if (!player.getAbilities().instabuild) stack.shrink(1);
+        eatFood(amount);
     }
 }

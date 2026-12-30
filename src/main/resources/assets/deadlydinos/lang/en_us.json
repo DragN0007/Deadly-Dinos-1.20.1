@@ -194,6 +194,17 @@
   "item.deadlydinos.libanoculex": "Libanoculex",
   "item.deadlydinos.meganeura": "Meganeura",
   "item.deadlydinos.euphoberia": "Euphoberia",
+
+  "item.deadlydinos.dino_halter": "Dino Halter",
+  "item.deadlydinos.amargasaurus_saddle": "Amargasaurus Saddle",
+  "item.deadlydinos.ceratosaurus_saddle": "Ceratosaurus Saddle",
+  "item.deadlydinos.diplodocus_saddle": "Diplodocus Saddle",
+  "item.deadlydinos.eocarcharia_saddle": "Eocarcharia Saddle",
+  "item.deadlydinos.gryposaurus_saddle": "Gryposaurus Saddle",
+  "item.deadlydinos.olorotitan_saddle": "Olorotitan Saddle",
+  "item.deadlydinos.parasaurolophus_saddle": "Parasaurolophus Saddle",
+  "item.deadlydinos.triceratops_saddle": "Triceratops Saddle",
+  "item.deadlydinos.yutyrannus_saddle": "Yutyrannus Saddle",
   
   "item.deadlydinos.small_carnivore_tooth": "Small Carnivore Tooth",
   "item.deadlydinos.small_carnivore_skull": "Small Carnivore Skull",
@@ -323,5 +334,6 @@
   "tooltip.deadlydinos.no_ailment.tooltip": "You don't have the ailment that this treats.",
   "tooltip.deadlydinos.medicals_disabled.tooltip": "Medical supplies are disabled on this world/ server.",
   "tooltip.deadlydinos.semi_tamable.tooltip": "This baby is semi-tamable!",
-  "tooltip.deadlydinos.unfertilized_egg.tooltip": "An unfertilized egg laid occasionally by female dinosaurs. While it cannot be hatched, it can be used in recipes similarly to chicken eggs."
+  "tooltip.deadlydinos.unfertilized_egg.tooltip": "An unfertilized egg laid occasionally by female dinosaurs. While it cannot be hatched, it can be used in recipes similarly to chicken eggs.",
+  "tooltip.deadlydinos.halter.tooltip": "Used on a rideable dinosaur to allow for easier leading when not saddled. Use CTRL + Right-Click around your dino's head to remove."
 }

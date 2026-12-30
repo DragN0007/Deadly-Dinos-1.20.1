@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "A": {
+      "item": "minecraft:leather"
+    },
+    "B": {
+      "item": "minecraft:iron_nugget"
+    }
+  },
+  "pattern": [
+    "B B",
+    "ABB",
+    "B B"
+  ],
+  "result": {
+    "item": "deadlydinos:dino_halter"
+  },
+  "show_notification": true
+}

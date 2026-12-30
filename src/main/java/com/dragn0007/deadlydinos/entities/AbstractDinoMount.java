@@ -4,6 +4,7 @@ import com.dragn0007.deadlydinos.common.gui.MountMenu;
 import com.dragn0007.deadlydinos.entities.ai.SeekItemGoal;
 import com.dragn0007.deadlydinos.entities.reins.ReinsRenderHelper;
 import com.dragn0007.deadlydinos.entities.reins.ReinsTieEntity;
+import com.dragn0007.deadlydinos.items.DDDItems;
 import com.dragn0007.deadlydinos.items.custom.DinosaurArmorItem;
 import com.dragn0007.deadlydinos.network.SyncReinsPacket;
 import com.dragn0007.deadlydinos.util.DDDTags;
@@ -122,6 +123,10 @@ public abstract class AbstractDinoMount extends AbstractChestedAnimal {
         this.leader.removeFollower();
         this.leader = null;
     }
+
+    public boolean haltered = false;
+    public boolean isHaltered() {return this.haltered;}
+    public void setHaltered(boolean haltered) {this.haltered = haltered;}
 
     public void addFollower() {++this.packSize;}
     public void removeFollower() {--this.packSize;}
@@ -319,6 +324,10 @@ public abstract class AbstractDinoMount extends AbstractChestedAnimal {
 
     public InteractionResult mobInteract(Player player, InteractionHand hand) {
         ItemStack itemStack = player.getItemInHand(hand);
+        if (itemStack.is(DDDItems.DINO_HALTER.get()) && isOwnedBy(player)) {
+            this.setHaltered(true);
+            return InteractionResult.sidedSuccess(this.level().isClientSide);
+        }
 
         if (itemStack.is(Items.SHEARS) && player.isShiftKeyDown() && isOwnedBy(player)) {
             if (this.hasChest()) {
@@ -469,6 +478,7 @@ public abstract class AbstractDinoMount extends AbstractChestedAnimal {
         tag.putInt("EggLayTime", this.eggTime);
         tag.putInt("Variant", this.getVariant());
         tag.putInt("Gender", this.getGender());
+        tag.putBoolean("Haltered", this.isHaltered());
     }
 
     @Override
@@ -521,6 +531,7 @@ public abstract class AbstractDinoMount extends AbstractChestedAnimal {
         pendingHolder = tag.hasUUID("ReinsHolder") ? tag.getUUID("ReinsHolder") : null;
         if (tag.contains("Variant")) this.setVariant(tag.getInt("Variant"));
         if (tag.contains("Gender")) this.setGender(tag.getInt("Gender"));
+        if (tag.contains("Haltered")) this.setHaltered(tag.getBoolean("Haltered"));
     }
 
     @Nullable
@@ -685,9 +696,7 @@ public abstract class AbstractDinoMount extends AbstractChestedAnimal {
         public SearchForHerbivoreFoodGoal() {super(AbstractDinoMount.this, AbstractDino.DESIRABLE_HERBIVORE_LOOT, 1.0D, 20.0D);}
 
         @Override
-        protected boolean canSeek() {
-            return !isTamed();
-        }
+        protected boolean canSeek() {return !isTamed();}
     }
 
     //------------------- reins & leading code, authored by Mothfet -------------------//
@@ -725,7 +734,7 @@ public abstract class AbstractDinoMount extends AbstractChestedAnimal {
     public boolean canTakeReins(Player player) {
         boolean sneaking = player.isShiftKeyDown();
         boolean emptyHand = player.getMainHandItem().isEmpty();
-        boolean saddled = this.isSaddled();
+        boolean saddled = this.isSaddled() || this.isHaltered();
         boolean tamed = this.isTamed();
         boolean notRidden = !this.isVehicle();
         boolean adult = !this.isBaby();

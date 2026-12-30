@@ -275,6 +275,9 @@ public class Yutyrannus extends AbstractDinoMount implements GeoEntity {
 	public Item fertilizedEgg() {return DDDItems.FERTILIZED_YUTYRANNUS_EGG.get();}
 
 	@Override
+	public boolean isSaddle(ItemStack itemStack) {return itemStack.is(DDDItems.YUTYRANNUS_SADDLE.get());}
+
+	@Override
 	public DinoCare.BlockBreaking blockBreaking() {return DinoCare.BlockBreaking.MEDIUM;}
 
 	public void setColor() {

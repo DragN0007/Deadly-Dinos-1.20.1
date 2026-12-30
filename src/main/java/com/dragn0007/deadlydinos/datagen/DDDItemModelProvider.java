@@ -52,6 +52,17 @@ public class DDDItemModelProvider extends ItemModelProvider {
         handheldItem(DDDItems.TACTICAL_KNIFE);
         handheldItem(DDDItems.CROWBAR);
 
+        simpleItem(DDDItems.DINO_HALTER);
+        simpleItem(DDDItems.AMARGASAURUS_SADDLE);
+        simpleItem(DDDItems.CERATOSAURUS_SADDLE);
+//        simpleItem(DDDItems.DIPLODOCUS_SADDLE);
+        simpleItem(DDDItems.EOCARCHARIA_SADDLE);
+//        simpleItem(DDDItems.GRYPOSAURUS_SADDLE);
+//        simpleItem(DDDItems.OLOROTITAN_SADDLE);
+//        simpleItem(DDDItems.PARASAUROLOPHUS_SADDLE);
+//        simpleItem(DDDItems.TRICERATOPS_SADDLE);
+        simpleItem(DDDItems.YUTYRANNUS_SADDLE);
+
         advancedItem(DDDItems.ACROCANTHOSAURUS_SPAWN_EGG, "acrocanthosaurus_egg");
         advancedItem(DDDItems.FERTILIZED_ACROCANTHOSAURUS_EGG, "acrocanthosaurus_egg");
         simpleItem(DDDItems.ACROCANTHOSAURUS_EGG);

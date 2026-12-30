@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "A": {
+      "item": "minecraft:leather"
+    },
+    "B": {
+      "item": "minecraft:iron_ingot"
+    }
+  },
+  "pattern": [
+    "BAB",
+    "ABA",
+    " B "
+  ],
+  "result": {
+    "item": "deadlydinos:parasaurolophus_saddle"
+  },
+  "show_notification": true
+}

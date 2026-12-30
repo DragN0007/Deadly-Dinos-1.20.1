@@ -112,6 +112,7 @@ public class DDDNetwork {
             INSTANCE.registerMessage(2, ToggleBattlePowerRequest.class, ToggleBattlePowerRequest::encode, ToggleBattlePowerRequest::decode, ToggleBattlePowerRequest::handle);
             INSTANCE.registerMessage(3, SyncReinsPacket.class, SyncReinsPacket::encode, SyncReinsPacket::decode, SyncReinsPacket::handle);
             INSTANCE.registerMessage(4, ToggleReinsPacket.class, ToggleReinsPacket::encode, ToggleReinsPacket::decode, ToggleReinsPacket::handle, Optional.of(NetworkDirection.PLAY_TO_SERVER));
+            INSTANCE.registerMessage(5, RemoveHalterPacket.class, RemoveHalterPacket::encode, RemoveHalterPacket::decode, RemoveHalterPacket::handle, Optional.of(NetworkDirection.PLAY_TO_SERVER));
         });
     }
 }

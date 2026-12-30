@@ -269,6 +269,9 @@ public class Parasaurolophus extends AbstractDinoMount implements GeoEntity {
 	public Item fertilizedEgg() {return DDDItems.FERTILIZED_PARASAUROLOPHUS_EGG.get();}
 
 	@Override
+	public boolean isSaddle(ItemStack itemStack) {return itemStack.is(DDDItems.PARASAUROLOPHUS_SADDLE.get());}
+
+	@Override
 	public DinoCare.BlockBreaking blockBreaking() {return DinoCare.BlockBreaking.MEDIUM;}
 
 	@Override

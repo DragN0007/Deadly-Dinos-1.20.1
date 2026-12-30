@@ -66,8 +66,8 @@ public abstract class AbstractDino extends Animal {
     }
 
     public boolean eat = false;
-    public boolean isEating() {return this.eat;}
-    public void setEating(boolean eating) {this.eat = eating;}
+    public boolean isDinoEating() {return this.eat;}
+    public void setDinoEating(boolean eating) {this.eat = eating;}
 
     int eatingTick = 0;
     int doneStalkingTick = 0;
@@ -122,15 +122,14 @@ public abstract class AbstractDino extends Animal {
 
     public void tick() {
         super.tick();
-        if (eatingTick >= 20) {
+        if (eatingTick >= 100) {
             eatingTick = 0;
-            setEating(false);
+            this.setDinoEating(false);
         }
 
-        if (isEating()) {
+        if (isDinoEating()) {
             eatingTick++;
             navigation.stop();
-            setEating(false);
         }
 
         if (this.isDoneStalking()) doneStalkingTick++;
@@ -179,12 +178,24 @@ public abstract class AbstractDino extends Animal {
     static final Predicate<ItemEntity> DESIRABLE_CARNIVORE_LOOT = (itemEntity) -> !itemEntity.hasPickUpDelay() && itemEntity.isAlive() && itemEntity.getItem().is(DDDTags.Items.CARNIVORE_DESIRES);
     public class SearchForCarnivoreFoodGoal extends SeekItemGoal {
         public SearchForCarnivoreFoodGoal() {super(AbstractDino.this, DESIRABLE_CARNIVORE_LOOT, 1.0D, 20.0D);}
+
+        @Override
+        public void stop() {
+            this.item = null;
+            if (this.mob instanceof AbstractDino dino) dino.setDinoEating(true);
+        }
     }
 
     // herbivore
     static final Predicate<ItemEntity> DESIRABLE_HERBIVORE_LOOT = (itemEntity) -> !itemEntity.hasPickUpDelay() && itemEntity.isAlive() && itemEntity.getItem().is(DDDTags.Items.HERBIVORE_EATS);
     public class SearchForHerbivoreFoodGoal extends SeekItemGoal {
         public SearchForHerbivoreFoodGoal() {super(AbstractDino.this, DESIRABLE_HERBIVORE_LOOT, 1.0D, 20.0D);}
+
+        @Override
+        public void stop() {
+            this.item = null;
+            if (this.mob instanceof AbstractDino dino) dino.setDinoEating(true);
+        }
     }
 
     public static class SwimGoal extends RandomSwimmingGoal {

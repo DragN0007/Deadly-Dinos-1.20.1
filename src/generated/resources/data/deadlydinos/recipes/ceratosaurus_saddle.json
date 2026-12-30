@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "A": {
+      "item": "minecraft:leather"
+    },
+    "B": {
+      "item": "minecraft:iron_ingot"
+    }
+  },
+  "pattern": [
+    "BAA",
+    "AAA",
+    " B "
+  ],
+  "result": {
+    "item": "deadlydinos:ceratosaurus_saddle"
+  },
+  "show_notification": true
+}

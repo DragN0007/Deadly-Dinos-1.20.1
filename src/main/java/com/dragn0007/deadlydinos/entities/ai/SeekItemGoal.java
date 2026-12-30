@@ -11,7 +11,6 @@ import java.util.EnumSet;
 import java.util.function.Predicate;
 
 public class SeekItemGoal extends Goal {
-
     protected final Mob mob;
     private final Predicate<ItemEntity> wanted;
     private final double speed;
@@ -29,9 +28,7 @@ public class SeekItemGoal extends Goal {
     }
 
     // for extra conditions (not tamed, not sitting, etc)
-    protected boolean canSeek() {
-        return true;
-    }
+    protected boolean canSeek() {return true;}
 
     // what happens when it reaches the item (default = eats it)
     protected void onReach(ItemEntity itemEntity) {
@@ -54,19 +51,13 @@ public class SeekItemGoal extends Goal {
     }
 
     @Override
-    public void start() {
-        this.repathDelay = 0;
-    }
+    public void start() {this.repathDelay = 0;}
 
     @Override
-    public void stop() {
-        this.item = null;
-    }
+    public void stop() {this.item = null;}
 
     @Override
-    public boolean requiresUpdateEveryTick() {
-        return true;
-    }
+    public boolean requiresUpdateEveryTick() {return true;}
 
     @Override
     public void tick() {

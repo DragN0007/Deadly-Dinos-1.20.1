@@ -122,6 +122,8 @@ public class Acrocanthosaurus extends AbstractDino implements GeoEntity {
 	@Override
 	public Item unfertilizedEgg() {return DDDItems.ACROCANTHOSAURUS_EGG.get();}
 
+	public int eggTime = DinoCare.newEggTime(this);
+
 	public void tick() {
 		super.tick();
 		if (this.getHealth() < this.getMaxHealth() / 3) {
@@ -174,6 +176,8 @@ public class Acrocanthosaurus extends AbstractDino implements GeoEntity {
 
 		AnimationController<T> controller = tAnimationState.getController();
 
+		if (this.isDinoEating()) controller.setAnimation(DDDAnimations.ATTACK);
+
 		if (isMoving) {
 			if (hasSpeedEffect()) {
 				controller.setAnimation(DDDAnimations.SPRINT);
@@ -195,7 +199,7 @@ public class Acrocanthosaurus extends AbstractDino implements GeoEntity {
 
 	public <T extends GeoAnimatable> PlayState eatingPredicate(software.bernie.geckolib.core.animation.AnimationState<T> tAnimationState) {
 		AnimationController<T> controller = tAnimationState.getController();
-		if (this.isEating()) {
+		if (this.isDinoEating()) {
 			controller.setAnimation(DDDAnimations.ATTACK);
 			controller.setAnimationSpeed(0.8);
 		}

@@ -21,6 +21,12 @@ public class DeadlyDinosCommonConfig {
     public static final ForgeConfigSpec.ConfigValue<Integer> DINO_EGG_LAY_AMOUNT;
     public static final ForgeConfigSpec.BooleanValue GENDERS_AFFECT_BIPRODUCTS;
     public static final ForgeConfigSpec.BooleanValue GENDERS_AFFECT_BREEDING;
+    public static final ForgeConfigSpec.BooleanValue FEEDING_SYSTEM;
+    public static final ForgeConfigSpec.IntValue SEEK_FOOD_BELOW;
+    public static final ForgeConfigSpec.IntValue TROUGH_SEARCH_RADIUS;
+    public static final ForgeConfigSpec.IntValue GRASS_SEARCH_RADIUS;
+    public static final ForgeConfigSpec.IntValue GRAZE_ANYWAY_CHANCE;
+    public static final ForgeConfigSpec.IntValue EATING_TIME;
     public static final ForgeConfigSpec.ConfigValue<Integer> UTAHRAPTOR_MAX_PACK_COUNT;
     public static final ForgeConfigSpec.ConfigValue<Integer> PARASAUROLOPHUS_MAX_HERD_COUNT;
     public static final ForgeConfigSpec.ConfigValue<Integer> TRICERATOPS_MAX_HERD_COUNT;
@@ -79,6 +85,18 @@ public class DeadlyDinosCommonConfig {
                 .define("Genders Affect Bi-Products/ Eggs", true);
         GENDERS_AFFECT_BREEDING = BUILDER.comment("Should a dino's gender affect how it breeds?")
                 .define("Genders Affect Breeding", true);
+        FEEDING_SYSTEM = BUILDER.comment("Should dinos get hungry and need food before becoming more aggressive and taking on debuffs?")
+                .define("Feeding System", true);
+        SEEK_FOOD_BELOW = BUILDER.comment("Dinos go looking for grass, animals or a trough once their hunger meter is at or below this (out of 100). Default is 60.")
+                .defineInRange("Look For Food At", 60, 0, 100);
+        TROUGH_SEARCH_RADIUS = BUILDER.comment("How far (in blocks) a hungry dino looks for a feed trough. Default is 16.")
+                .defineInRange("Trough Search Radius", 16, 1, 32);
+        GRASS_SEARCH_RADIUS = BUILDER.comment("How far (in blocks) a hungry dino looks for raw food. Default is 10.")
+                .defineInRange("Grazing/ Hunting Search Radius", 10, 1, 32);
+        GRAZE_ANYWAY_CHANCE = BUILDER.comment("When a trough and grass are both nearby, the percent chance a dino grazes or hunts instead of eating from a trough. Default is 25.")
+                .defineInRange("Graze/ Hunt Instead Of Trough Chance", 25, 0, 100);
+        EATING_TIME = BUILDER.comment("How long (in ticks) a dino stands and eats each bite. Default is 40 (2 seconds).")
+                .defineInRange("Eating Time", 40, 1, 200);
         BUILDER.pop();
 
         BUILDER.push("Herding & Packing");

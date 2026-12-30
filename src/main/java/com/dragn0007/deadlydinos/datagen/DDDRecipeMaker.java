@@ -27,6 +27,103 @@ public class DDDRecipeMaker extends RecipeProvider implements IConditionBuilder 
     }
 
     public void buildCommonRecipes(Consumer<FinishedRecipe> pFinishedRecipeConsumer) {
+        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, DDDItems.DINO_HALTER.get())
+                .define('A', Items.LEATHER)
+                .define('B', Items.IRON_NUGGET)
+                .pattern("B B")
+                .pattern("ABB")
+                .pattern("B B")
+                .unlockedBy("has_leather", inventoryTrigger(ItemPredicate.Builder.item()
+                        .of(Items.LEATHER)
+                        .build())).save(pFinishedRecipeConsumer);
+
+        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, DDDItems.AMARGASAURUS_SADDLE.get())
+                .define('A', Items.LEATHER)
+                .define('B', Items.IRON_BLOCK)
+                .define('C', Items.DIAMOND)
+                .pattern("BAA")
+                .pattern("BCA")
+                .pattern(" B ")
+                .unlockedBy("has_leather", inventoryTrigger(ItemPredicate.Builder.item()
+                        .of(Items.LEATHER)
+                        .build())).save(pFinishedRecipeConsumer);
+
+        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, DDDItems.CERATOSAURUS_SADDLE.get())
+                .define('A', Items.LEATHER)
+                .define('B', Items.IRON_INGOT)
+                .pattern("BAA")
+                .pattern("AAA")
+                .pattern(" B ")
+                .unlockedBy("has_leather", inventoryTrigger(ItemPredicate.Builder.item()
+                        .of(Items.LEATHER)
+                        .build())).save(pFinishedRecipeConsumer);
+
+        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, DDDItems.DIPLODOCUS_SADDLE.get())
+                .define('A', Items.LEATHER)
+                .define('B', Items.IRON_BLOCK)
+                .define('C', Items.DIAMOND)
+                .pattern("BAB")
+                .pattern("ACA")
+                .pattern(" B ")
+                .unlockedBy("has_leather", inventoryTrigger(ItemPredicate.Builder.item()
+                        .of(Items.LEATHER)
+                        .build())).save(pFinishedRecipeConsumer);
+
+        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, DDDItems.EOCARCHARIA_SADDLE.get())
+                .define('A', Items.LEATHER)
+                .define('B', Items.IRON_BLOCK)
+                .define('C', Items.DIAMOND)
+                .pattern("BAA")
+                .pattern("ACA")
+                .pattern(" B ")
+                .unlockedBy("has_leather", inventoryTrigger(ItemPredicate.Builder.item()
+                        .of(Items.LEATHER)
+                        .build())).save(pFinishedRecipeConsumer);
+
+        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, DDDItems.OLOROTITAN_SADDLE.get())
+                .define('A', Items.LEATHER)
+                .define('B', Items.IRON_INGOT)
+                .define('C', Items.BARREL)
+                .pattern("BAB")
+                .pattern("ABC")
+                .pattern(" B ")
+                .unlockedBy("has_leather", inventoryTrigger(ItemPredicate.Builder.item()
+                        .of(Items.LEATHER)
+                        .build())).save(pFinishedRecipeConsumer);
+
+        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, DDDItems.PARASAUROLOPHUS_SADDLE.get())
+                .define('A', Items.LEATHER)
+                .define('B', Items.IRON_INGOT)
+                .pattern("BAB")
+                .pattern("ABA")
+                .pattern(" B ")
+                .unlockedBy("has_leather", inventoryTrigger(ItemPredicate.Builder.item()
+                        .of(Items.LEATHER)
+                        .build())).save(pFinishedRecipeConsumer);
+
+        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, DDDItems.TRICERATOPS_SADDLE.get())
+                .define('A', Items.LEATHER)
+                .define('B', Items.IRON_BLOCK)
+                .define('C', Items.BARREL)
+                .pattern("BAA")
+                .pattern("CAC")
+                .pattern(" B ")
+                .unlockedBy("has_leather", inventoryTrigger(ItemPredicate.Builder.item()
+                        .of(Items.LEATHER)
+                        .build())).save(pFinishedRecipeConsumer);
+
+        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, DDDItems.YUTYRANNUS_SADDLE.get())
+                .define('A', Items.LEATHER)
+                .define('B', Items.IRON_INGOT)
+                .define('C', ItemTags.WOOL)
+                .pattern("BAC")
+                .pattern("AAA")
+                .pattern(" B ")
+                .unlockedBy("has_leather", inventoryTrigger(ItemPredicate.Builder.item()
+                        .of(Items.LEATHER)
+                        .build())).save(pFinishedRecipeConsumer);
+
+
         ShapedRecipeBuilder.shaped(RecipeCategory.MISC, DDDItems.GAUZE_WRAP.get(), 4)
                 .define('A', Items.STRING)
                 .define('B', ItemTags.WOOL)

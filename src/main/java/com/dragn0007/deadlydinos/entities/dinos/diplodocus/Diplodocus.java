@@ -404,6 +404,9 @@ public class Diplodocus extends AbstractDinoMount implements GeoEntity {
 	public Item fertilizedEgg() {return DDDItems.FERTILIZED_DIPLODOCUS_EGG.get();}
 
 	@Override
+	public boolean isSaddle(ItemStack itemStack) {return itemStack.is(DDDItems.DIPLODOCUS_SADDLE.get());}
+
+	@Override
 	public DinoCare.BlockBreaking blockBreaking() {return DinoCare.BlockBreaking.LARGE;}
 
 	@Override

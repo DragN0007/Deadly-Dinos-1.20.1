@@ -109,7 +109,17 @@ public class DDDItemGroup {
                         output.accept(DDDItems.PARASAUROLOPHUS_TROPHY.get());
                         output.accept(DDDItems.TRICERATOPS_TROPHY.get());
 
+                        output.accept(DDDItems.DINO_HALTER.get());
+                        output.accept(DDDItems.AMARGASAURUS_SADDLE.get());
+                        output.accept(DDDItems.CERATOSAURUS_SADDLE.get());
+                        output.accept(DDDItems.DIPLODOCUS_SADDLE.get());
+                        output.accept(DDDItems.EOCARCHARIA_SADDLE.get());
                         output.accept(DDDItems.EOCARCHARIA_ARMOR.get());
+                        output.accept(DDDItems.GRYPOSAURUS_SADDLE.get());
+                        output.accept(DDDItems.OLOROTITAN_SADDLE.get());
+                        output.accept(DDDItems.PARASAUROLOPHUS_SADDLE.get());
+                        output.accept(DDDItems.TRICERATOPS_SADDLE.get());
+                        output.accept(DDDItems.YUTYRANNUS_SADDLE.get());
 
                         output.accept(DDDItems.ANOMALY_BONE_SWORD.get());
                         output.accept(DDDItems.ANOMALY_BONE_PICKAXE.get());

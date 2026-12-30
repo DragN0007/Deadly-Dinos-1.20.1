@@ -3,7 +3,7 @@ package com.dragn0007.deadlydinos.items;
 import com.dragn0007.deadlydinos.DeadlyDinos;
 import com.dragn0007.deadlydinos.entities.EntityTypes;
 import com.dragn0007.deadlydinos.items.custom.*;
-import com.dragn0007.deadlydinos.items.eggs.*;
+import com.dragn0007.deadlydinos.items.eggs.DinoEggItem;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.food.FoodProperties;
@@ -709,6 +709,28 @@ public static final RegistryObject<Item> OLOROTITAN_TROPHY = ITEMS.register("olo
             () -> new ParasiticAntibioticItem(new Item.Properties().stacksTo(16)));
     public static final RegistryObject<Item> BACTERIAL_ANTIBIOTIC = ITEMS.register("bacterial_antibiotic",
             () -> new BacterialAntibioticItem(new Item.Properties().stacksTo(16)));
+
+    //TACK
+    public static final RegistryObject<Item> DINO_HALTER = ITEMS.register("dino_halter",
+            () -> new HalterItem(new Item.Properties()));
+    public static final RegistryObject<Item> AMARGASAURUS_SADDLE = ITEMS.register("amargasaurus_saddle",
+            () -> new Item(new Item.Properties()));
+    public static final RegistryObject<Item> CERATOSAURUS_SADDLE = ITEMS.register("ceratosaurus_saddle",
+            () -> new Item(new Item.Properties()));
+    public static final RegistryObject<Item> DIPLODOCUS_SADDLE = ITEMS.register("diplodocus_saddle",
+            () -> new Item(new Item.Properties()));
+    public static final RegistryObject<Item> EOCARCHARIA_SADDLE = ITEMS.register("eocarcharia_saddle",
+            () -> new Item(new Item.Properties()));
+    public static final RegistryObject<Item> GRYPOSAURUS_SADDLE = ITEMS.register("gryposaurus_saddle",
+            () -> new Item(new Item.Properties()));
+    public static final RegistryObject<Item> OLOROTITAN_SADDLE = ITEMS.register("olorotitan_saddle",
+            () -> new Item(new Item.Properties()));
+    public static final RegistryObject<Item> PARASAUROLOPHUS_SADDLE = ITEMS.register("parasaurolophus_saddle",
+            () -> new Item(new Item.Properties()));
+    public static final RegistryObject<Item> TRICERATOPS_SADDLE = ITEMS.register("triceratops_saddle",
+            () -> new Item(new Item.Properties()));
+    public static final RegistryObject<Item> YUTYRANNUS_SADDLE = ITEMS.register("yutyrannus_saddle",
+            () -> new Item(new Item.Properties()));
 
     //EQUIPMENT
     public static final RegistryObject<Item> BONE_SWORD = ITEMS.register("bone_sword",

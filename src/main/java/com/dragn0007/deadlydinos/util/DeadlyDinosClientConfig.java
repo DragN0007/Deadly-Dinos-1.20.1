@@ -8,6 +8,7 @@ public class DeadlyDinosClientConfig {
 
     public static final ForgeConfigSpec.BooleanValue PRED_EYE_EMISSION;
     public static final ForgeConfigSpec.BooleanValue PREY_EYE_EMISSION;
+    public static final ForgeConfigSpec.BooleanValue ALTERNATIVE_HALTER;
 
     static {
         BUILDER.push("General");
@@ -15,6 +16,8 @@ public class DeadlyDinosClientConfig {
                 .define("Predator Eye Emission", true);
         PREY_EYE_EMISSION = BUILDER.comment("Should herbivorous dinosaurs have glowing (emissive) eyes at night?")
                 .define("Prey Eye Emission", false);
+        ALTERNATIVE_HALTER = BUILDER.comment("Should halters look more like a bridle instead of a muzzle?")
+                .define("Bridle-Like Halters", false);
         BUILDER.pop();
         SPEC = BUILDER.build();
     }

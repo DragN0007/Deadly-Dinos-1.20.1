@@ -165,7 +165,7 @@ public class Tarbosaurus extends AbstractTamableDino implements GeoEntity {
 	public <T extends GeoAnimatable> PlayState eatingPredicate(software.bernie.geckolib.core.animation.AnimationState<T> tAnimationState) {
 		AnimationController<T> controller = tAnimationState.getController();
 
-		if (this.isEating()) {
+		if (this.isDinoEating()) {
 			controller.setAnimation(DDDAnimations.ATTACK);
 			controller.setAnimationSpeed(0.8);
 		}

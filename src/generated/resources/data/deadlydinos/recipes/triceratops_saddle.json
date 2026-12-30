@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "A": {
+      "item": "minecraft:leather"
+    },
+    "B": {
+      "item": "minecraft:iron_block"
+    },
+    "C": {
+      "item": "minecraft:barrel"
+    }
+  },
+  "pattern": [
+    "BAA",
+    "CAC",
+    " B "
+  ],
+  "result": {
+    "item": "deadlydinos:triceratops_saddle"
+  },
+  "show_notification": true
+}

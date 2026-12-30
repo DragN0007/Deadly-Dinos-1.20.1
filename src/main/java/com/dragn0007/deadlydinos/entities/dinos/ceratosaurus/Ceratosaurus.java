@@ -137,9 +137,7 @@ public class Ceratosaurus extends AbstractDinoMount implements GeoEntity {
 	@Override
 	public Item unfertilizedEgg() {return DDDItems.CERATOSAURUS_EGG.get();}
 
-	public void tick() {
-		super.tick();
-	}
+	public void tick() {super.tick();}
 
 	// no arrow damage
 	@Override
@@ -147,6 +145,8 @@ public class Ceratosaurus extends AbstractDinoMount implements GeoEntity {
 		return DinoCare.isArrow(source) || super.isInvulnerableTo(source);
 	}
 
+	@Override
+	public boolean isSaddle(ItemStack itemStack) {return itemStack.is(DDDItems.CERATOSAURUS_SADDLE.get());}
 
 	@Override
 	public float getStepHeight() {return 1F;}
@@ -161,6 +161,8 @@ public class Ceratosaurus extends AbstractDinoMount implements GeoEntity {
 		boolean isMoving = (x * x + z * z) > 0.0001;
 
 		AnimationController<T> controller = tAnimationState.getController();
+
+		if (this.isEating()) controller.setAnimation(DDDAnimations.ATTACK);
 
 		if (isMoving) {
 			if ((currentSpeed > speedThreshold) || (this.isVehicle() && this.getAttribute(Attributes.MOVEMENT_SPEED).hasModifier(SPRINT_SPEED_MOD))) {

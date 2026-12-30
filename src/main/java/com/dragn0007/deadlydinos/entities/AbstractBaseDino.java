@@ -1,5 +1,7 @@
 package com.dragn0007.deadlydinos.entities;
 
+import com.dragn0007.deadlydinos.entities.ai.SeekItemGoal;
+import com.dragn0007.deadlydinos.util.DDDTags;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ParticleOptions;
@@ -21,6 +23,7 @@ import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.goal.*;
 import net.minecraft.world.entity.ai.targeting.TargetingConditions;
 import net.minecraft.world.entity.animal.Animal;
+import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.vehicle.DismountHelper;
 import net.minecraft.world.item.ItemStack;
@@ -705,4 +708,32 @@ public abstract class AbstractBaseDino extends Animal implements ContainerListen
    }
 
    public boolean hasInventoryChanged(Container p_149512_) {return this.inventory != p_149512_;}
+
+   public boolean eat = false;
+   public boolean isDinoEating() {return this.eat;}
+   public void setDinoEating(boolean eating) {this.eat = eating;}
+
+   // carnivore
+   static final Predicate<ItemEntity> DESIRABLE_CARNIVORE_LOOT = (itemEntity) -> !itemEntity.hasPickUpDelay() && itemEntity.isAlive() && itemEntity.getItem().is(DDDTags.Items.CARNIVORE_DESIRES);
+   public class SearchForCarnivoreFoodGoal extends SeekItemGoal {
+      public SearchForCarnivoreFoodGoal() {super(AbstractBaseDino.this, DESIRABLE_CARNIVORE_LOOT, 1.0D, 20.0D);}
+
+      @Override
+      public void stop() {
+         this.item = null;
+         if (this.mob instanceof AbstractBaseDino dino) dino.setDinoEating(true);
+      }
+   }
+
+   // herbivore
+   static final Predicate<ItemEntity> DESIRABLE_HERBIVORE_LOOT = (itemEntity) -> !itemEntity.hasPickUpDelay() && itemEntity.isAlive() && itemEntity.getItem().is(DDDTags.Items.HERBIVORE_EATS);
+   public class SearchForHerbivoreFoodGoal extends SeekItemGoal {
+      public SearchForHerbivoreFoodGoal() {super(AbstractBaseDino.this, DESIRABLE_HERBIVORE_LOOT, 1.0D, 20.0D);}
+
+      @Override
+      public void stop() {
+         this.item = null;
+         if (this.mob instanceof AbstractBaseDino dino) dino.setDinoEating(true);
+      }
+   }
 }

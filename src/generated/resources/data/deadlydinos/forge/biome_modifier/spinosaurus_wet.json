@@ -1,0 +1,10 @@
+{
+  "type": "forge:add_spawns",
+  "biomes": "#forge:is_wet/overworld",
+  "spawners": {
+    "type": "deadlydinos:spinosaurus",
+    "maxCount": 1,
+    "minCount": 1,
+    "weight": 5
+  }
+}

@@ -46,4 +46,6 @@ public class ReinsTieEvents {
         for (Mob mob : led) mob.setLeashedTo(tie, true);
         tie.playSound(SoundEvents.LEASH_KNOT_PLACE, 0.5F, 1.0F);
     }
+
+
 }
