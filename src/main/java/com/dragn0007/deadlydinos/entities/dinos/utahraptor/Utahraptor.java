@@ -180,7 +180,6 @@ public class Utahraptor extends AbstractDino implements GeoEntity, PackDino<Utah
             if (this.hasStrengthEffect()) this.removeStrengthEffect();
             if (this.hasSpeedEffect()) this.removeSpeedEffect();
         }
-
     }
 
     public void applyStrengthEffect() {
@@ -227,7 +226,7 @@ public class Utahraptor extends AbstractDino implements GeoEntity, PackDino<Utah
             if (currentSpeed > speedThreshold && this.onGround()) {
                 controller.setAnimation(DDDAnimations.SPRINT);
                 controller.setAnimationSpeed(2.2);
-            } else if (currentSpeed < stalkSpeedThreshold) {
+            } else if (currentSpeed < stalkSpeedThreshold && this.isAggressive()) {
                 controller.setAnimation(DDDAnimations.STALK);
                 controller.setAnimationSpeed(1.1);
             } else if (isClimbing() && !this.onGround()) {
@@ -388,7 +387,7 @@ public class Utahraptor extends AbstractDino implements GeoEntity, PackDino<Utah
 
     public void setColor() {
         if (random.nextDouble() <= 0.02) {
-            int[] variants = {4,5}; //pick between rare melanistic & albino 2% of the time
+            int[] variants = {5,6}; //pick between rare melanistic & albino 2% of the time
             int randomIndex = this.random.nextInt(variants.length);
             this.setVariant(variants[randomIndex]);
         } else { //pick a biome-specific common skin 88% of the time
@@ -399,7 +398,7 @@ public class Utahraptor extends AbstractDino implements GeoEntity, PackDino<Utah
                 if (this.getBiomeIn(BiomeTags.IS_FOREST)) this.setVariant(2);
                 if (this.getBiomeIn(BiomeTags.IS_BADLANDS)) this.setVariant(3);
             } else {
-                int[] variants = {0,1,2,3}; //pick a random un/common skin 10% of the time
+                int[] variants = {0,1,2,3,4}; //pick a random un/common skin 10% of the time
                 int randomIndex = this.random.nextInt(variants.length);
                 this.setVariant(variants[randomIndex]);
             }

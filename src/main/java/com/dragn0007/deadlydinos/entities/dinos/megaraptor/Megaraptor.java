@@ -191,7 +191,7 @@ public class Megaraptor extends AbstractDino implements GeoEntity, PackDino<Mega
 			if (currentSpeed > speedThreshold && this.onGround()) {
 				controller.setAnimation(DDDAnimations.SPRINT);
 				controller.setAnimationSpeed(2.2);
-			} else if (currentSpeed < stalkSpeedThreshold) {
+			} else if (currentSpeed < stalkSpeedThreshold && this.isAggressive()) {
 				controller.setAnimation(DDDAnimations.STALK);
 				controller.setAnimationSpeed(1.0);
 			} else {

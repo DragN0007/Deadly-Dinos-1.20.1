@@ -4,6 +4,7 @@ import com.dragn0007.deadlydinos.DeadlyDinos;
 import com.dragn0007.deadlydinos.entities.AbstractDinoMount;
 import com.dragn0007.deadlydinos.entities.DDDAnimations;
 import com.dragn0007.deadlydinos.entities.DinoCare;
+import com.dragn0007.deadlydinos.entities.TailSwing;
 import com.dragn0007.deadlydinos.entities.ai.DinoOwnerHurtByTargetGoal;
 import com.dragn0007.deadlydinos.entities.ai.DinoOwnerHurtTargetGoal;
 import com.dragn0007.deadlydinos.entities.ai.herd.AbstractMountFollowHerdLeaderGoal;
@@ -19,6 +20,7 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
+import net.minecraft.tags.BiomeTags;
 import net.minecraft.world.DifficultyInstance;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.effect.MobEffect;
@@ -38,6 +40,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
+import net.minecraftforge.common.Tags;
 import software.bernie.geckolib.animatable.GeoEntity;
 import software.bernie.geckolib.core.animatable.GeoAnimatable;
 import software.bernie.geckolib.core.animatable.instance.AnimatableInstanceCache;
@@ -76,6 +79,8 @@ public class Amargasaurus extends AbstractDinoMount implements GeoEntity {
 	public int getInventorySize() {return 27;}
 	public static final Ingredient FOOD_ITEMS = Ingredient.of(DDDTags.Items.HERBIVORE_EATS);
 	public boolean isFood(ItemStack itemStack) {return FOOD_ITEMS.test(itemStack);}
+
+	public final TailSwing tailSwing = new TailSwing();
 
 	public void registerGoals() {
 		this.goalSelector.addGoal(0, new FloatGoal(this));
@@ -298,22 +303,33 @@ public class Amargasaurus extends AbstractDinoMount implements GeoEntity {
 		if (this.hasPassenger(entity)) entity.setPos(this.calcOffset(0, 3.8, 0));
 	}
 
-	// Generates the base texture
-	public ResourceLocation getFemaleTextureLocation() {return AmargasaurusModel.FemaleVariant.variantFromOrdinal(getVariant()).resourceLocation;}
-	public ResourceLocation getMaleTextureLocation() {return AmargasaurusModel.MaleVariant.variantFromOrdinal(getVariant()).resourceLocation;}
-
 	@Override
 	@Nullable
 	public SpawnGroupData finalizeSpawn(ServerLevelAccessor serverLevelAccessor, DifficultyInstance instance, MobSpawnType spawnType, @Nullable SpawnGroupData data, @Nullable CompoundTag tag) {
 		if (data == null) data = new AgeableMobGroupData(0.2F);
 		setGender(random.nextInt(Gender.values().length));
-
-		if (this.isFemale()) {
-			setVariant(random.nextInt(AmargasaurusModel.FemaleVariant.values().length));
-		} else if (this.isMale()) {
-			setVariant(random.nextInt(AmargasaurusModel.MaleVariant.values().length));
-		}
+		this.setColor();
 		return super.finalizeSpawn(serverLevelAccessor, instance, spawnType, data, tag);
+	}
+
+	public void setColor() {
+		if (random.nextDouble() <= 0.02) {
+			int[] variants = {5,6}; //pick between rare melanistic & albino 2% of the time
+			int randomIndex = this.random.nextInt(variants.length);
+			this.setVariant(variants[randomIndex]);
+		} else { //pick a biome-specific common skin 88% of the time
+			if (random.nextDouble() > 0.02 && random.nextDouble() <= 0.90) {
+				if (this.getBiomeIn(BiomeTags.IS_HILL)) this.setVariant(0);
+				if (this.getBiomeIn(Tags.Biomes.IS_WET)) this.setVariant(1);
+				if (this.getBiomeIn(Tags.Biomes.IS_COLD)) this.setVariant(2);
+				if (this.getBiomeIn(Tags.Biomes.IS_SANDY)) this.setVariant(3);
+				if (this.getBiomeIn(BiomeTags.IS_FOREST)) this.setVariant(4);
+			} else {
+				int[] variants = {0,1,2,3,4}; //pick a random un/common skin 10% of the time
+				int randomIndex = this.random.nextInt(variants.length);
+				this.setVariant(variants[randomIndex]);
+			}
+		}
 	}
 
 	public boolean canParent() {return !this.isVehicle() && !this.isBaby() && this.isInLove();}

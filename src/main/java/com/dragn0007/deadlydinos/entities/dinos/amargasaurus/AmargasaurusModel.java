@@ -2,7 +2,6 @@ package com.dragn0007.deadlydinos.entities.dinos.amargasaurus;
 
 import com.dragn0007.deadlydinos.DeadlyDinos;
 import com.dragn0007.deadlydinos.client.DinoLook;
-import com.dragn0007.deadlydinos.entities.dinos.acrocanthosaurus.AcrocanthosaurusModel;
 import net.minecraft.resources.ResourceLocation;
 import software.bernie.geckolib.core.animatable.model.CoreGeoBone;
 import software.bernie.geckolib.core.animation.AnimationState;
@@ -17,7 +16,7 @@ public class AmargasaurusModel extends DefaultedEntityGeoModel<Amargasaurus> {
     @Override
     public void setCustomAnimations(Amargasaurus animatable, long instanceId, AnimationState<Amargasaurus> animationState) {
         DinoLook.head(this, animationState, "neck");
-        DinoLook.tail(this, animationState, animatable);
+        DinoLook.tailSwing(this, animatable, animatable.tailSwing);
 
         CoreGeoBone row_1 = getAnimationProcessor().getBone("spikes_row_1");
         CoreGeoBone row_2 = getAnimationProcessor().getBone("spikes_row_2");
@@ -47,21 +46,22 @@ public class AmargasaurusModel extends DefaultedEntityGeoModel<Amargasaurus> {
     }
 
     public enum Variant {
-        BLACK("black.png"),
-        BROWN("brown.png"),
+        SILVER("silver.png"),
         BLUE("blue.png"),
-        STONE("stone.png"),
+        PURPLE("purple.png"),
+        IVORY("ivory.png"),
+        HONEYED("honeyed.png"),
         MELANISTIC("melanistic.png"),
         ALBINO("albino.png");
 
         private final ResourceLocation male;
         private final ResourceLocation female;
         Variant(String name) {
-            this.male = new ResourceLocation(DeadlyDinos.MODID, "textures/entity/acrocanthosaurus/male/" + name);
-            this.female = new ResourceLocation(DeadlyDinos.MODID, "textures/entity/acrocanthosaurus/female/" + name);
+            this.male = new ResourceLocation(DeadlyDinos.MODID, "textures/entity/amargasaurus/male/" + name);
+            this.female = new ResourceLocation(DeadlyDinos.MODID, "textures/entity/amargasaurus/female/" + name);
         }
         public ResourceLocation getGenderLoc(boolean isMale) {return isMale ? male : female;}
-        public static AcrocanthosaurusModel.Variant variantFromOrdinal(int variant) {return AcrocanthosaurusModel.Variant.values()[variant % AcrocanthosaurusModel.Variant.values().length];}
+        public static Variant variantFromOrdinal(int variant) {return Variant.values()[variant % Variant.values().length];}
     }
 
     public static final ResourceLocation MODEL = new ResourceLocation(DeadlyDinos.MODID, "geo/amargasaurus.geo.json");
@@ -72,9 +72,7 @@ public class AmargasaurusModel extends DefaultedEntityGeoModel<Amargasaurus> {
 
     @Override
     public ResourceLocation getTextureResource(Amargasaurus object) {
-        if (object.isFemale()) return object.getFemaleTextureLocation();
-        else if (object.isMale()) return object.getMaleTextureLocation();
-        else return object.getFemaleTextureLocation();
+        return Variant.variantFromOrdinal(object.getVariant()).getGenderLoc(object.isMale());
     }
 
     @Override

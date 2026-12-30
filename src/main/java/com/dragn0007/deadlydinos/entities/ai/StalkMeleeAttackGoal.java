@@ -89,17 +89,12 @@ public class StalkMeleeAttackGoal extends Goal {
 
    public void stop() {
       LivingEntity livingentity = this.mob.getTarget();
-      if (!EntitySelector.NO_CREATIVE_OR_SPECTATOR.test(livingentity)) {
-         this.mob.setTarget((LivingEntity)null);
-      }
-
+      if (!EntitySelector.NO_CREATIVE_OR_SPECTATOR.test(livingentity)) {this.mob.setTarget(null);}
       this.mob.setAggressive(false);
       this.mob.getNavigation().stop();
    }
 
-   public boolean requiresUpdateEveryTick() {
-      return true;
-   }
+   public boolean requiresUpdateEveryTick() {return true;}
 
    public void tick() {
       LivingEntity targetEntity = this.mob.getTarget();
@@ -163,11 +158,9 @@ public class StalkMeleeAttackGoal extends Goal {
 
    }
 
-   public void resetAttackCooldown() {
-      this.ticksUntilNextAttack = this.adjustedTickDelay(20);
-   }
+   public void resetAttackCooldown() {this.ticksUntilNextAttack = this.adjustedTickDelay(20);}
 
    public double getAttackReachSqr(LivingEntity p_25556_) {
-      return (double)(this.mob.getBbWidth() * 2.0F * this.mob.getBbWidth() * 2.0F + p_25556_.getBbWidth());
+      return this.mob.getBbWidth() * 2.0F * this.mob.getBbWidth() * 2.0F + p_25556_.getBbWidth();
    }
 }

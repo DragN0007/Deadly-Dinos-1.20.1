@@ -278,7 +278,7 @@ public class MeiLong extends AbstractTamableDino implements InventoryCarrier, Ge
 			if (currentSpeed > speedThreshold && this.onGround()) {
 				controller.setAnimation(DDDAnimations.SPRINT);
 				controller.setAnimationSpeed(3.5);
-			} else if (currentSpeed < stalkSpeedThreshold) {
+			} else if (currentSpeed < stalkSpeedThreshold && this.isAggressive()) {
 				controller.setAnimation(DDDAnimations.STALK);
 				controller.setAnimationSpeed(2.0);
 			} else if (isClimbing() && !this.onGround()) {
