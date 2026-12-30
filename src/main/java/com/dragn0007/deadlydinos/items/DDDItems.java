@@ -20,7 +20,7 @@ public class DDDItems {
     public static final RegistryObject<Item> ACROCANTHOSAURUS_SPAWN_EGG = ITEMS.register("acrocanthosaurus_spawn_egg",
             () -> new ForgeSpawnEggItem(EntityTypes.ACROCANTHOSAURUS, 0x00FFFFFF, 0x00FFFFFF, new Item.Properties().stacksTo(64)));
     public static final RegistryObject<Item> FERTILIZED_ACROCANTHOSAURUS_EGG = ITEMS.register("fertilized_acrocanthosaurus_egg",
-            () -> new FertilizedAcrocanthosaurusEggItem((new Item.Properties()).stacksTo(1)));
+            () -> new DinoEggItem(new Item.Properties().stacksTo(1), "not_tamable"));
     public static final RegistryObject<Item> ACROCANTHOSAURUS_EGG = ITEMS.register("acrocanthosaurus_egg",
             () -> new Item((new Item.Properties()).stacksTo(64)));
     public static final RegistryObject<Item> ANOMALY_ACROCANTHOSAURUS_SPAWN_EGG = ITEMS.register("anomaly_acrocanthosaurus_spawn_egg",
@@ -29,70 +29,70 @@ public class DDDItems {
     public static final RegistryObject<Item> CERATOSAURUS_SPAWN_EGG = ITEMS.register("ceratosaurus_spawn_egg",
             () -> new ForgeSpawnEggItem(EntityTypes.CERATOSAURUS, 0x00FFFFFF, 0x00FFFFFF, new Item.Properties().stacksTo(64)));
     public static final RegistryObject<Item> FERTILIZED_CERATOSAURUS_EGG = ITEMS.register("fertilized_ceratosaurus_egg",
-            () -> new FertilizedCeratosaurusEggItem((new Item.Properties()).stacksTo(1)));
+            () -> new DinoEggItem(new Item.Properties().stacksTo(1), "tamable"));
     public static final RegistryObject<Item> CERATOSAURUS_EGG = ITEMS.register("ceratosaurus_egg",
             () -> new Item((new Item.Properties()).stacksTo(64)));
 
     public static final RegistryObject<Item> EOCARCHARIA_SPAWN_EGG = ITEMS.register("eocarcharia_spawn_egg",
             () -> new ForgeSpawnEggItem(EntityTypes.EOCARCHARIA, 0x00FFFFFF, 0x00FFFFFF, new Item.Properties().stacksTo(64)));
     public static final RegistryObject<Item> FERTILIZED_EOCARCHARIA_EGG = ITEMS.register("fertilized_eocarcharia_egg",
-            () -> new FertilizedEocarchariaEggItem((new Item.Properties()).stacksTo(1)));
+            () -> new DinoEggItem(new Item.Properties().stacksTo(1), "tamable"));
     public static final RegistryObject<Item> EOCARCHARIA_EGG = ITEMS.register("eocarcharia_egg",
             () -> new Item((new Item.Properties()).stacksTo(64)));
 
     public static final RegistryObject<Item> MEGARAPTOR_SPAWN_EGG = ITEMS.register("megaraptor_spawn_egg",
             () -> new ForgeSpawnEggItem(EntityTypes.MEGARAPTOR, 0x00FFFFFF, 0x00FFFFFF, new Item.Properties().stacksTo(64)));
     public static final RegistryObject<Item> FERTILIZED_MEGARAPTOR_EGG = ITEMS.register("fertilized_megaraptor_egg",
-            () -> new FertilizedMegaraptorEggItem((new Item.Properties()).stacksTo(1)));
+            () -> new DinoEggItem(new Item.Properties().stacksTo(1), "not_tamable"));
     public static final RegistryObject<Item> MEGARAPTOR_EGG = ITEMS.register("megaraptor_egg",
             () -> new Item((new Item.Properties()).stacksTo(64)));
 
     public static final RegistryObject<Item> MEI_LONG_SPAWN_EGG = ITEMS.register("mei_long_spawn_egg",
             () -> new ForgeSpawnEggItem(EntityTypes.MEI_LONG, 0x00FFFFFF, 0x00FFFFFF, new Item.Properties().stacksTo(64)));
     public static final RegistryObject<Item> FERTILIZED_MEI_LONG_EGG = ITEMS.register("fertilized_mei_long_egg",
-            () -> new FertilizedMeiLongEggItem((new Item.Properties()).stacksTo(1)));
+            () -> new DinoEggItem(new Item.Properties().stacksTo(1), "tamable"));
     public static final RegistryObject<Item> MEI_LONG_EGG = ITEMS.register("mei_long_egg",
             () -> new Item((new Item.Properties()).stacksTo(64)));
 
     public static final RegistryObject<Item> OVIRAPTOR_SPAWN_EGG = ITEMS.register("oviraptor_spawn_egg",
             () -> new ForgeSpawnEggItem(EntityTypes.OVIRAPTOR, 0x00FFFFFF, 0x00FFFFFF, new Item.Properties().stacksTo(64)));
     public static final RegistryObject<Item> FERTILIZED_OVIRAPTOR_EGG = ITEMS.register("fertilized_oviraptor_egg",
-            () -> new FertilizedOviraptorEggItem((new Item.Properties()).stacksTo(1)));
+            () -> new DinoEggItem(new Item.Properties().stacksTo(1), "tamable"));
     public static final RegistryObject<Item> OVIRAPTOR_EGG = ITEMS.register("oviraptor_egg",
             () -> new Item((new Item.Properties()).stacksTo(64)));
 
     public static final RegistryObject<Item> SPINOSAURUS_SPAWN_EGG = ITEMS.register("spinosaurus_spawn_egg",
             () -> new ForgeSpawnEggItem(EntityTypes.SPINOSAURUS, 0x00FFFFFF, 0x00FFFFFF, new Item.Properties().stacksTo(64)));
     public static final RegistryObject<Item> FERTILIZED_SPINOSAURUS_EGG = ITEMS.register("fertilized_spinosaurus_egg",
-            () -> new FertilizedSpinosaurusEggItem((new Item.Properties()).stacksTo(1)));
+            () -> new DinoEggItem(new Item.Properties().stacksTo(1), "not_tamable"));
     public static final RegistryObject<Item> SPINOSAURUS_EGG = ITEMS.register("spinosaurus_egg",
             () -> new Item((new Item.Properties()).stacksTo(64)));
 
     public static final RegistryObject<Item> TARBOSAURUS_SPAWN_EGG = ITEMS.register("tarbosaurus_spawn_egg",
             () -> new ForgeSpawnEggItem(EntityTypes.TARBOSAURUS, 0x00FFFFFF, 0x00FFFFFF, new Item.Properties().stacksTo(64)));
     public static final RegistryObject<Item> FERTILIZED_TARBOSAURUS_EGG = ITEMS.register("fertilized_tarbosaurus_egg",
-            () -> new FertilizedTarbosaurusEggItem((new Item.Properties()).stacksTo(1)));
+            () -> new DinoEggItem(new Item.Properties().stacksTo(1), "semi_tamable"));
     public static final RegistryObject<Item> TARBOSAURUS_EGG = ITEMS.register("tarbosaurus_egg",
             () -> new Item((new Item.Properties()).stacksTo(64)));
 
     public static final RegistryObject<Item> UTAHRAPTOR_SPAWN_EGG = ITEMS.register("utahraptor_spawn_egg",
             () -> new ForgeSpawnEggItem(EntityTypes.UTAHRAPTOR, 0x00FFFFFF, 0x00FFFFFF, new Item.Properties().stacksTo(64)));
     public static final RegistryObject<Item> FERTILIZED_UTAHRAPTOR_EGG = ITEMS.register("fertilized_utahraptor_egg",
-            () -> new FertilizedUtahraptorEggItem((new Item.Properties()).stacksTo(1)));
+            () -> new DinoEggItem(new Item.Properties().stacksTo(1), "not_tamable"));
     public static final RegistryObject<Item> UTAHRAPTOR_EGG = ITEMS.register("utahraptor_egg",
             () -> new Item((new Item.Properties()).stacksTo(64)));
 
     public static final RegistryObject<Item> VELOCIRAPTOR_SPAWN_EGG = ITEMS.register("velociraptor_spawn_egg",
             () -> new ForgeSpawnEggItem(EntityTypes.VELOCIRAPTOR, 0x00FFFFFF, 0x00FFFFFF, new Item.Properties().stacksTo(64)));
     public static final RegistryObject<Item> FERTILIZED_VELOCIRAPTOR_EGG = ITEMS.register("fertilized_velociraptor_egg",
-            () -> new FertilizedVelociraptorEggItem((new Item.Properties()).stacksTo(1)));
+            () -> new DinoEggItem(new Item.Properties().stacksTo(1), "tamable"));
     public static final RegistryObject<Item> VELOCIRAPTOR_EGG = ITEMS.register("velociraptor_egg",
             () -> new Item((new Item.Properties()).stacksTo(64)));
 
     public static final RegistryObject<Item> YUTYRANNUS_SPAWN_EGG = ITEMS.register("yutyrannus_spawn_egg",
             () -> new ForgeSpawnEggItem(EntityTypes.YUTYRANNUS, 0x00FFFFFF, 0x00FFFFFF, new Item.Properties().stacksTo(64)));
     public static final RegistryObject<Item> FERTILIZED_YUTYRANNUS_EGG = ITEMS.register("fertilized_yutyrannus_egg",
-            () -> new FertilizedYutyrannusEggItem((new Item.Properties()).stacksTo(1)));
+            () -> new DinoEggItem(new Item.Properties().stacksTo(1), "tamable"));
     public static final RegistryObject<Item> YUTYRANNUS_EGG = ITEMS.register("yutyrannus_egg",
             () -> new Item((new Item.Properties()).stacksTo(64)));
 
@@ -100,42 +100,42 @@ public class DDDItems {
     public static final RegistryObject<Item> AMARGASAURUS_SPAWN_EGG = ITEMS.register("amargasaurus_spawn_egg",
             () -> new ForgeSpawnEggItem(EntityTypes.AMARGASAURUS, 0x00FFFFFF, 0x00FFFFFF, new Item.Properties().stacksTo(64)));
     public static final RegistryObject<Item> FERTILIZED_AMARGASAURUS_EGG = ITEMS.register("fertilized_amargasaurus_egg",
-            () -> new FertilizedAmargasaurusEggItem((new Item.Properties()).stacksTo(1)));
+            () -> new DinoEggItem(new Item.Properties().stacksTo(1), "tamable"));
     public static final RegistryObject<Item> AMARGASAURUS_EGG = ITEMS.register("amargasaurus_egg",
             () -> new Item((new Item.Properties()).stacksTo(64)));
 
     public static final RegistryObject<Item> DIPLODOCUS_SPAWN_EGG = ITEMS.register("diplodocus_spawn_egg",
             () -> new ForgeSpawnEggItem(EntityTypes.DIPLODOCUS, 0x00FFFFFF, 0x00FFFFFF, new Item.Properties().stacksTo(64)));
     public static final RegistryObject<Item> FERTILIZED_DIPLODOCUS_EGG = ITEMS.register("fertilized_diplodocus_egg",
-            () -> new FertilizedDiplodocusEggItem((new Item.Properties()).stacksTo(1)));
+            () -> new DinoEggItem(new Item.Properties().stacksTo(1), "tamable"));
     public static final RegistryObject<Item> DIPLODOCUS_EGG = ITEMS.register("diplodocus_egg",
             () -> new Item((new Item.Properties()).stacksTo(64)));
 
     public static final RegistryObject<Item> GRYPOSAURUS_SPAWN_EGG = ITEMS.register("gryposaurus_spawn_egg",
             () -> new ForgeSpawnEggItem(EntityTypes.GRYPOSAURUS, 0x00FFFFFF, 0x00FFFFFF, new Item.Properties().stacksTo(64)));
     public static final RegistryObject<Item> FERTILIZED_GRYPOSAURUS_EGG = ITEMS.register("fertilized_gryposaurus_egg",
-            () -> new FertilizedGryposaurusEggItem((new Item.Properties()).stacksTo(1)));
+            () -> new DinoEggItem(new Item.Properties().stacksTo(1), "tamable"));
     public static final RegistryObject<Item> GRYPOSAURUS_EGG = ITEMS.register("gryposaurus_egg",
             () -> new Item((new Item.Properties()).stacksTo(64)));
 
     public static final RegistryObject<Item> OLOROTITAN_SPAWN_EGG = ITEMS.register("olorotitan_spawn_egg",
             () -> new ForgeSpawnEggItem(EntityTypes.OLOROTITAN, 0x00FFFFFF, 0x00FFFFFF, new Item.Properties().stacksTo(64)));
     public static final RegistryObject<Item> FERTILIZED_OLOROTITAN_EGG = ITEMS.register("fertilized_olorotitan_egg",
-            () -> new FertilizedOlorotitanEggItem((new Item.Properties()).stacksTo(1)));
+            () -> new DinoEggItem(new Item.Properties().stacksTo(1), "tamable"));
     public static final RegistryObject<Item> OLOROTITAN_EGG = ITEMS.register("olorotitan_egg",
             () -> new Item((new Item.Properties()).stacksTo(64)));
 
     public static final RegistryObject<Item> PARASAUROLOPHUS_SPAWN_EGG = ITEMS.register("parasaurolophus_spawn_egg",
             () -> new ForgeSpawnEggItem(EntityTypes.PARASAUROLOPHUS, 0x00FFFFFF, 0x00FFFFFF, new Item.Properties().stacksTo(64)));
     public static final RegistryObject<Item> FERTILIZED_PARASAUROLOPHUS_EGG = ITEMS.register("fertilized_parasaurolophus_egg",
-            () -> new FertilizedParasaurolophusEggItem((new Item.Properties()).stacksTo(1)));
+            () -> new DinoEggItem(new Item.Properties().stacksTo(1), "tamable"));
     public static final RegistryObject<Item> PARASAUROLOPHUS_EGG = ITEMS.register("parasaurolophus_egg",
             () -> new Item((new Item.Properties()).stacksTo(64)));
 
     public static final RegistryObject<Item> TRICERATOPS_SPAWN_EGG = ITEMS.register("triceratops_spawn_egg",
             () -> new ForgeSpawnEggItem(EntityTypes.TRICERATOPS, 0x00FFFFFF, 0x00FFFFFF, new Item.Properties().stacksTo(64)));
     public static final RegistryObject<Item> FERTILIZED_TRICERATOPS_EGG = ITEMS.register("fertilized_triceratops_egg",
-            () -> new FertilizedTriceratopsEggItem((new Item.Properties()).stacksTo(1)));
+            () -> new DinoEggItem(new Item.Properties().stacksTo(1), "tamable"));
     public static final RegistryObject<Item> TRICERATOPS_EGG = ITEMS.register("triceratops_egg",
             () -> new Item((new Item.Properties()).stacksTo(64)));
 
@@ -143,28 +143,28 @@ public class DDDItems {
     public static final RegistryObject<Item> GIANT_CROP_SNAIL_SPAWN_EGG = ITEMS.register("giant_crop_snail_spawn_egg",
             () -> new ForgeSpawnEggItem(EntityTypes.CROP_SNAIL, 0x00FFFFFF, 0x00FFFFFF, new Item.Properties().stacksTo(64)));
     public static final RegistryObject<Item> FERTILIZED_GIANT_CROP_SNAIL_EGG = ITEMS.register("fertilized_giant_crop_snail_egg",
-            () -> new FertilizedCropSnailEggItem((new Item.Properties()).stacksTo(1)));
+            () -> new DinoEggItem(new Item.Properties().stacksTo(1), "not_tamable"));
     public static final RegistryObject<Item> GIANT_CROP_SNAIL_EGG = ITEMS.register("giant_crop_snail_egg",
             () -> new Item((new Item.Properties()).stacksTo(64)));
 
     public static final RegistryObject<Item> EUPHOBERIA_SPAWN_EGG = ITEMS.register("euphoberia_spawn_egg",
             () -> new ForgeSpawnEggItem(EntityTypes.EUPHOBERIA, 0x00FFFFFF, 0x00FFFFFF, new Item.Properties().stacksTo(64)));
     public static final RegistryObject<Item> FERTILIZED_EUPHOBERIA_EGG = ITEMS.register("fertilized_euphoberia_egg",
-            () -> new FertilizedEuphoberiaEggItem((new Item.Properties()).stacksTo(1)));
+            () -> new DinoEggItem(new Item.Properties().stacksTo(1), "not_tamable"));
     public static final RegistryObject<Item> EUPHOBERIA_EGG = ITEMS.register("euphoberia_egg",
             () -> new Item((new Item.Properties()).stacksTo(64)));
 
     public static final RegistryObject<Item> MEGANEURA_SPAWN_EGG = ITEMS.register("meganeura_spawn_egg",
             () -> new ForgeSpawnEggItem(EntityTypes.MEGANEURA, 0x00FFFFFF, 0x00FFFFFF, new Item.Properties().stacksTo(64)));
     public static final RegistryObject<Item> FERTILIZED_MEGANEURA_EGG = ITEMS.register("fertilized_meganeura_egg",
-            () -> new FertilizedMeganeuraEggItem((new Item.Properties()).stacksTo(1)));
+            () -> new DinoEggItem(new Item.Properties().stacksTo(1), "not_tamable"));
     public static final RegistryObject<Item> MEGANEURA_EGG = ITEMS.register("meganeura_egg",
             () -> new Item((new Item.Properties()).stacksTo(64)));
 
     public static final RegistryObject<Item> LIBANOCULEX_SPAWN_EGG = ITEMS.register("libanoculex_spawn_egg",
             () -> new ForgeSpawnEggItem(EntityTypes.LIBANOCULEX, 0x00FFFFFF, 0x00FFFFFF, new Item.Properties().stacksTo(64)));
     public static final RegistryObject<Item> FERTILIZED_LIBANOCULEX_EGG = ITEMS.register("fertilized_libanoculex_egg",
-            () -> new FertilizedCropSnailEggItem((new Item.Properties()).stacksTo(1)));
+            () -> new DinoEggItem(new Item.Properties().stacksTo(1), "not_tamable"));
     public static final RegistryObject<Item> LIBANOCULEX_EGG = ITEMS.register("libanoculex_egg",
             () -> new Item((new Item.Properties()).stacksTo(64)));
 
@@ -172,7 +172,7 @@ public class DDDItems {
     public static final RegistryObject<Item> ANUROGNATHUS_SPAWN_EGG = ITEMS.register("anurognathus_spawn_egg",
             () -> new ForgeSpawnEggItem(EntityTypes.ANUROGNATHUS, 0x00FFFFFF, 0x00FFFFFF, new Item.Properties().stacksTo(64)));
     public static final RegistryObject<Item> FERTILIZED_ANUROGNATHUS_EGG = ITEMS.register("fertilized_anurognathus_egg",
-            () -> new FertilizedAnurognathusEggItem((new Item.Properties()).stacksTo(1)));
+            () -> new DinoEggItem(new Item.Properties().stacksTo(1), "tamable"));
     public static final RegistryObject<Item> ANUROGNATHUS_EGG = ITEMS.register("anurognathus_egg",
             () -> new Item((new Item.Properties()).stacksTo(64)));
 

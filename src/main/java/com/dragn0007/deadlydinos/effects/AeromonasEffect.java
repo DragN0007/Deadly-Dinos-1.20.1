@@ -1,6 +1,7 @@
 package com.dragn0007.deadlydinos.effects;
 
 import com.dragn0007.deadlydinos.util.DeadlyDinosCommonConfig;
+import com.dragn0007.deadlydinos.util.EffectTimers;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectCategory;
 import net.minecraft.world.effect.MobEffectInstance;
@@ -10,11 +11,8 @@ import net.minecraft.world.entity.LivingEntity;
 public class AeromonasEffect extends MobEffect {
     public AeromonasEffect(MobEffectCategory pCategory, int pColor) {super(pCategory, pColor);}
 
-    public int turnIntoSepsisTick = 300;
-
     @Override
     public void applyEffectTick(LivingEntity entity, int amplifier) {
-        if (DeadlyDinosCommonConfig.SEPSIS.get()) turnIntoSepsisTick++;
 
         if (!entity.level().isClientSide) {
             if (entity.hasEffect(DDDEffects.AEROMONAS.get())) {
@@ -29,6 +27,7 @@ public class AeromonasEffect extends MobEffect {
                     entity.addEffect(new MobEffectInstance(MobEffects.BLINDNESS, duration, amp, false, false));
                 }
 
+                int turnIntoSepsisTick = DeadlyDinosCommonConfig.SEPSIS.get() ? EffectTimers.tick(entity, "aeromonas") : 0;
                 if (turnIntoSepsisTick >= DeadlyDinosCommonConfig.SEPSIS_TIME.get() && DeadlyDinosCommonConfig.SEPSIS.get()) { //you are now fucked
                     entity.addEffect(new MobEffectInstance (DDDEffects.SEPSIS.get(), MobEffectInstance.INFINITE_DURATION, 1, true, false));
                     entity.removeEffect(DDDEffects.AEROMONAS.get());

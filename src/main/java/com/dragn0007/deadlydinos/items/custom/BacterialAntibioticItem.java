@@ -17,7 +17,6 @@ import net.minecraft.world.level.Level;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
-import java.util.Random;
 
 public class BacterialAntibioticItem extends Item {
 
@@ -25,12 +24,10 @@ public class BacterialAntibioticItem extends Item {
         super(properties);
     }
 
-    Random random = new Random();
-
     public ItemStack finishUsingItem(ItemStack itemStack, Level level, LivingEntity entity) {
         if (DeadlyDinosCommonConfig.MEDICAL_SUPPLIES.get()) {
             if (!level.isClientSide) {
-                if (random.nextDouble() <= DeadlyDinosCommonConfig.ANTI_BACTERIAL_SUCCESS_CHANCE.get()) {
+                if (entity.getRandom().nextDouble() <= DeadlyDinosCommonConfig.ANTI_BACTERIAL_SUCCESS_CHANCE.get()) {
                     if (entity.hasEffect(DDDEffects.AEROMONAS.get())) {
                         int duration = entity.getEffect(DDDEffects.AEROMONAS.get()).getDuration();
                         entity.removeEffect(DDDEffects.AEROMONAS.get());
@@ -56,7 +53,7 @@ public class BacterialAntibioticItem extends Item {
                         }
                     }
 
-                    if (random.nextDouble() <= 0.25) {
+                    if (entity.getRandom().nextDouble() <= 0.25) {
                         if (entity.hasEffect(DDDEffects.SEPSIS.get())) {
                             int duration = entity.getEffect(DDDEffects.SEPSIS.get()).getDuration();
                             entity.removeEffect(DDDEffects.SEPSIS.get());

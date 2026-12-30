@@ -1,7 +1,7 @@
 package com.dragn0007.deadlydinos.client.gui;
 
 import com.dragn0007.deadlydinos.DeadlyDinos;
-import com.dragn0007.deadlydinos.entities.triceratops.Triceratops;
+import com.dragn0007.deadlydinos.entities.dinos.triceratops.Triceratops;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.resources.ResourceLocation;

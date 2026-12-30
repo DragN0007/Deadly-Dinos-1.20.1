@@ -1,0 +1,234 @@
+package com.dragn0007.deadlydinos.entities.dinos.tarbosaurus;
+
+import com.dragn0007.deadlydinos.entities.AbstractTamableDino;
+import com.dragn0007.deadlydinos.entities.DDDAnimations;
+import com.dragn0007.deadlydinos.entities.DinoCare;
+import com.dragn0007.deadlydinos.entities.EntityTypes;
+import com.dragn0007.deadlydinos.entities.ai.DinoNearestAttackableTargetGoal;
+import com.dragn0007.deadlydinos.items.DDDItems;
+import com.dragn0007.deadlydinos.util.DDDSoundEvents;
+import com.dragn0007.deadlydinos.util.DDDTags;
+import com.dragn0007.deadlydinos.util.DeadlyDinosCommonConfig;
+import net.minecraft.core.BlockPos;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.sounds.SoundEvent;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.world.DifficultyInstance;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.damagesource.DamageTypes;
+import net.minecraft.world.entity.*;
+import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
+import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.ai.goal.*;
+import net.minecraft.world.entity.ai.goal.target.HurtByTargetGoal;
+import net.minecraft.world.entity.ai.goal.target.OwnerHurtByTargetGoal;
+import net.minecraft.world.entity.ai.goal.target.OwnerHurtTargetGoal;
+import net.minecraft.world.entity.monster.Monster;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.crafting.Ingredient;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.ServerLevelAccessor;
+import net.minecraft.world.level.block.state.BlockState;
+import software.bernie.geckolib.animatable.GeoEntity;
+import software.bernie.geckolib.core.animatable.GeoAnimatable;
+import software.bernie.geckolib.core.animatable.instance.AnimatableInstanceCache;
+import software.bernie.geckolib.core.animation.AnimatableManager;
+import software.bernie.geckolib.core.animation.AnimationController;
+import software.bernie.geckolib.core.object.PlayState;
+import software.bernie.geckolib.util.GeckoLibUtil;
+
+import javax.annotation.Nullable;
+
+public class Tarbosaurus extends AbstractTamableDino implements GeoEntity {
+	public Tarbosaurus(EntityType<? extends Tarbosaurus> type, Level level) {
+		super(type, level);
+		noCulling = true;
+	}
+
+	public static AttributeSupplier.Builder createAttributes() {
+		return Mob.createMobAttributes()
+				.add(Attributes.MAX_HEALTH, 200.0D)
+				.add(Attributes.ATTACK_DAMAGE, 10D)
+				.add(Attributes.KNOCKBACK_RESISTANCE, 1F)
+				.add(Attributes.ARMOR_TOUGHNESS, 6D)
+				.add(Attributes.ARMOR, 6D)
+				.add(Attributes.MOVEMENT_SPEED, 0.22F)
+				.add(Attributes.FOLLOW_RANGE, 48D);
+	}
+
+	public static final Ingredient FOOD_ITEMS = Ingredient.of(DDDTags.Items.CARNIVORE_EATS);
+	public boolean isFood(ItemStack itemStack) {return FOOD_ITEMS.test(itemStack);}
+	
+	public void registerGoals() {
+		this.goalSelector.addGoal(0, new FloatGoal(this));
+		this.goalSelector.addGoal(4, new FollowParentGoal(this, 1.1D));
+		this.goalSelector.addGoal(1, new HurtByTargetGoal(this));
+		this.goalSelector.addGoal(4, new BreedGoal(this, 1.0D));
+		this.goalSelector.addGoal(5, new WaterAvoidingRandomStrollGoal(this, 1.0D));
+		this.goalSelector.addGoal(7, new RandomLookAroundGoal(this));
+		this.goalSelector.addGoal(7, new LookAtPlayerGoal(this, Player.class, 8.0F));
+		this.goalSelector.addGoal(1, new MeleeAttackGoal(this, 2.0D, true));
+		this.goalSelector.addGoal(1, new DinoNearestAttackableTargetGoal<>(this, Monster.class, false));
+
+		this.goalSelector.addGoal(1, new OwnerHurtByTargetGoal(this));
+		this.goalSelector.addGoal(2, new OwnerHurtTargetGoal(this));
+		this.goalSelector.addGoal(3, new SearchForCarnivoreFoodGoal());
+
+		this.goalSelector.addGoal(1, new AvoidEntityGoal<>(this, Player.class, 15.0F, 1.3F, 1.3F,
+				entity -> entity instanceof Player && this.isBaby() && !this.isTame()));
+
+		this.goalSelector.addGoal(1, new AvoidEntityGoal<>(this, LivingEntity.class, 15.0F, 1.8F, 1.8F,
+				entity -> entity.getType().is(DDDTags.Entity_Types.SMALL_DINOS_RUN_FROM) && this.isBaby()));
+
+		this.goalSelector.addGoal(1, new AvoidEntityGoal<>(this, LivingEntity.class, 15.0F, 2.0F, 1.8F,
+				entity -> entity.getType().is(DDDTags.Entity_Types.LARGE_DINOS_RUN_FROM) && !this.isTame()));
+
+		this.goalSelector.addGoal(1, new DinoNearestAttackableTargetGoal<>(this, Player.class, 3, true, false,
+				entity -> entity instanceof Player && !this.isBaby() && !this.isTame()));
+
+		this.goalSelector.addGoal(2, new DinoNearestAttackableTargetGoal<>(this, LivingEntity.class, 3, true, false,
+				entity -> entity.getType().is(DDDTags.Entity_Types.LARGE_PREDATOR_PREY) && huntCooldown <= 0 && !this.isBaby() && !this.isTame()));
+
+		this.goalSelector.addGoal(2, new DinoNearestAttackableTargetGoal<>(this, LivingEntity.class, 3, true, false,
+				entity -> entity.getType().is(DDDTags.Entity_Types.PREDATORS) && !entity.getType().is(DDDTags.Entity_Types.LARGE_PREDATORS) && !this.isBaby() && !(entity.getType() == (EntityTypes.TARBOSAURUS.get())) && !this.isTame()));
+
+		this.goalSelector.addGoal(2, new DinoNearestAttackableTargetGoal<>(this, LivingEntity.class, 3, true, false,
+				entity -> entity.getType().is(DDDTags.Entity_Types.HERBIVORES) && huntCooldown <= 0 && !this.isBaby() && !this.isTame()));
+	}
+
+	public boolean doHurtTarget(Entity entity) {
+		if (!super.doHurtTarget(entity)) return false;
+		if (entity instanceof LivingEntity target) {
+			int chance = this.random.nextInt(100);
+			int ticks = DinoCare.biteTicks(this, 60);
+			if (DeadlyDinosCommonConfig.INJURY_EFFECTS.get()) {
+				DinoCare.breakBone(this, target, chance, 30, 15);
+				if (chance <= 15) DinoCare.concussion(this, target);
+				if (chance <= 20) DinoCare.bleed(target, ticks);
+			}
+			if (DeadlyDinosCommonConfig.ILLNESS_EFFECTS.get()) {
+				if (chance <= 2) DinoCare.aeromonas(target);
+			}
+		}
+		return true;
+	}
+
+	@Override
+	public int regenInterval() {return 600;}
+
+	@Override
+	public Item unfertilizedEgg() {return DDDItems.TARBOSAURUS_EGG.get();}
+
+	public void tick() {
+		super.tick();
+	}
+
+	// no arrow or cactus damage
+	@Override
+	public boolean isInvulnerableTo(DamageSource source) {
+		return DinoCare.isArrow(source) || source.is(DamageTypes.CACTUS) || super.isInvulnerableTo(source);
+	}
+
+	@Override
+	public float getStepHeight() {return 1.6F;}
+
+	public final AnimatableInstanceCache geoCache = GeckoLibUtil.createInstanceCache(this);
+
+	public <T extends GeoAnimatable> PlayState predicate(software.bernie.geckolib.core.animation.AnimationState<T> tAnimationState) {
+		double currentSpeed = this.getDeltaMovement().lengthSqr();
+		double speedThreshold = 0.02;
+		double x = this.getX() - this.xo;
+		double z = this.getZ() - this.zo;
+		boolean isMoving = (x * x + z * z) > 0.0001;
+
+		AnimationController<T> controller = tAnimationState.getController();
+
+		if (isMoving) {
+			if ((currentSpeed > speedThreshold)) {
+				controller.setAnimation(DDDAnimations.SPRINT);
+				controller.setAnimationSpeed(1.2);
+			} else {
+				controller.setAnimation(DDDAnimations.WALK);
+				controller.setAnimationSpeed(1.1);
+			}
+		} else {
+			controller.setAnimation(DDDAnimations.IDLE);
+			controller.setAnimationSpeed(0.8);
+		}
+
+		return PlayState.CONTINUE;
+	}
+
+	public <T extends GeoAnimatable> PlayState eatingPredicate(software.bernie.geckolib.core.animation.AnimationState<T> tAnimationState) {
+		AnimationController<T> controller = tAnimationState.getController();
+
+		if (this.isEating()) {
+			controller.setAnimation(DDDAnimations.ATTACK);
+			controller.setAnimationSpeed(0.8);
+		}
+
+		return PlayState.CONTINUE;
+	}
+
+	@Override
+	public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
+		controllers.add(new AnimationController<>(this, "controller", 2, this::predicate));
+		controllers.add(new AnimationController<>(this, "eatingController", 2, this::eatingPredicate));
+		controllers.add(DDDAnimations.genericAttackAnimation(this, DDDAnimations.ATTACK));
+	}
+
+	@Override
+	public AnimatableInstanceCache getAnimatableInstanceCache() {return this.geoCache;}
+
+	public SoundEvent getAmbientSound() {
+		super.getAmbientSound();
+		return DDDSoundEvents.LARGE_CARNIVORE_AMBIENT.get();
+	}
+
+	public SoundEvent getDeathSound() {
+		super.getDeathSound();
+		return SoundEvents.PHANTOM_DEATH;
+	}
+
+	public SoundEvent getHurtSound(DamageSource p_30720_) {
+		super.getHurtSound(p_30720_);
+		return SoundEvents.POLAR_BEAR_WARNING;
+	}
+
+	public void playStepSound(BlockPos p_28254_, BlockState p_28255_) {
+		this.playSound(SoundEvents.POLAR_BEAR_STEP, 0.15F, 1.0F);
+	}
+
+	// Generates the base texture
+	public ResourceLocation getFemaleTextureLocation() {return TarbosaurusModel.FemaleVariant.variantFromOrdinal(getVariant()).resourceLocation;}
+	public ResourceLocation getMaleTextureLocation() {return TarbosaurusModel.MaleVariant.variantFromOrdinal(getVariant()).resourceLocation;}
+
+	@Override
+	@Nullable
+	public SpawnGroupData finalizeSpawn(ServerLevelAccessor serverLevelAccessor, DifficultyInstance instance, MobSpawnType spawnType, @Nullable SpawnGroupData data, @Nullable CompoundTag tag) {
+		if (data == null) data = new AgeableMobGroupData(0.2F);
+		setGender(random.nextInt(Gender.values().length));
+
+		if (this.isFemale()) {
+			setVariant(random.nextInt(TarbosaurusModel.FemaleVariant.values().length));
+		} else if (this.isMale()) {
+			setVariant(random.nextInt(TarbosaurusModel.MaleVariant.values().length));
+		}
+
+		return super.finalizeSpawn(serverLevelAccessor, instance, spawnType, data, tag);
+	}
+
+	public boolean canParent() {return !this.isVehicle() && !this.isBaby() && this.isInLove();}
+
+	@Override
+	public Item fertilizedEgg() {return DDDItems.FERTILIZED_TARBOSAURUS_EGG.get();}
+
+	@Override
+	public DinoCare.BlockBreaking blockBreaking() {return DinoCare.BlockBreaking.MEDIUM;}
+
+	@Override
+	public Item trophy() {return DDDItems.TARBOSAURUS_TROPHY.get();}
+}

@@ -1,0 +1,295 @@
+package com.dragn0007.deadlydinos.entities.dinos.eocarcharia;
+
+import com.dragn0007.deadlydinos.common.gui.SmallInvMenu;
+import com.dragn0007.deadlydinos.entities.*;
+import com.dragn0007.deadlydinos.entities.ai.DinoNearestAttackableTargetGoal;
+import com.dragn0007.deadlydinos.entities.ai.DinoOwnerHurtByTargetGoal;
+import com.dragn0007.deadlydinos.entities.ai.DinoOwnerHurtTargetGoal;
+import com.dragn0007.deadlydinos.items.DDDItems;
+import com.dragn0007.deadlydinos.util.DDDSoundEvents;
+import com.dragn0007.deadlydinos.util.DDDTags;
+import com.dragn0007.deadlydinos.util.DeadlyDinosCommonConfig;
+import net.minecraft.core.BlockPos;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvent;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.tags.BiomeTags;
+import net.minecraft.world.DifficultyInstance;
+import net.minecraft.world.SimpleMenuProvider;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.damagesource.DamageTypes;
+import net.minecraft.world.entity.*;
+import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
+import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.ai.goal.*;
+import net.minecraft.world.entity.ai.goal.target.HurtByTargetGoal;
+import net.minecraft.world.entity.monster.Monster;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.crafting.Ingredient;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.ServerLevelAccessor;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraftforge.common.Tags;
+import net.minecraftforge.network.NetworkHooks;
+import software.bernie.geckolib.animatable.GeoEntity;
+import software.bernie.geckolib.core.animatable.GeoAnimatable;
+import software.bernie.geckolib.core.animatable.instance.AnimatableInstanceCache;
+import software.bernie.geckolib.core.animation.AnimatableManager;
+import software.bernie.geckolib.core.animation.AnimationController;
+import software.bernie.geckolib.core.object.PlayState;
+import software.bernie.geckolib.util.GeckoLibUtil;
+
+import javax.annotation.Nullable;
+
+public class Eocarcharia extends AbstractDinoMount implements GeoEntity {
+
+	public Eocarcharia(EntityType<? extends Eocarcharia> type, Level level) {
+		super(type, level);
+		noCulling = true;
+	}
+
+	public static AttributeSupplier.Builder createAttributes() {
+		return Mob.createMobAttributes()
+				.add(Attributes.MAX_HEALTH, 80.0D)
+				.add(Attributes.ATTACK_DAMAGE, 8D)
+				.add(Attributes.KNOCKBACK_RESISTANCE, 1F)
+				.add(Attributes.ARMOR_TOUGHNESS, 4D)
+				.add(Attributes.ARMOR, 4D)
+				.add(Attributes.MOVEMENT_SPEED, 0.24F)
+				.add(Attributes.FOLLOW_RANGE, 48D);
+	}
+
+	public final TailSwing tailSwing = new TailSwing();
+
+	public float getRiddenSpeed(Player player) {return (float)this.getAttributeValue(Attributes.MOVEMENT_SPEED) / 1.5F;}
+
+	@Override
+	public boolean canJump() {return false;}
+
+	@Override
+	public boolean canWearArmor() {return true;}
+
+	@Override
+	public int getInventorySize() {return 27;}
+
+	public static final Ingredient FOOD_ITEMS = Ingredient.of(DDDTags.Items.CARNIVORE_EATS);
+	public boolean isFood(ItemStack itemStack) {return FOOD_ITEMS.test(itemStack);}
+
+	public void registerGoals() {
+		this.goalSelector.addGoal(0, new FloatGoal(this));
+		this.goalSelector.addGoal(4, new FollowParentGoal(this, 1.1D));
+		this.goalSelector.addGoal(1, new HurtByTargetGoal(this));
+		this.goalSelector.addGoal(4, new BreedGoal(this, 1.0D));
+		this.goalSelector.addGoal(5, new WaterAvoidingRandomStrollGoal(this, 1.0D));
+		this.goalSelector.addGoal(7, new RandomLookAroundGoal(this));
+		this.goalSelector.addGoal(7, new LookAtPlayerGoal(this, Player.class, 8.0F));
+		this.goalSelector.addGoal(1, new MeleeAttackGoal(this, 2.0D, true));
+		this.goalSelector.addGoal(1, new DinoNearestAttackableTargetGoal<>(this, Monster.class, false));
+
+		this.goalSelector.addGoal(1, new DinoOwnerHurtByTargetGoal(this));
+		this.goalSelector.addGoal(2, new DinoOwnerHurtTargetGoal(this));
+		this.goalSelector.addGoal(3, new SearchForCarnivoreFoodGoal());
+
+		this.goalSelector.addGoal(1, new AvoidEntityGoal<>(this, Player.class, 15.0F, 1.3F, 1.3F,
+				entity -> entity instanceof Player && this.isBaby() && !this.isTamed()));
+
+		this.goalSelector.addGoal(1, new AvoidEntityGoal<>(this, LivingEntity.class, 15.0F, 1.8F, 1.8F,
+				entity -> entity.getType().is(DDDTags.Entity_Types.SMALL_DINOS_RUN_FROM) && this.isBaby()));
+
+		this.goalSelector.addGoal(1, new AvoidEntityGoal<>(this, LivingEntity.class, 15.0F, 2.0F, 1.8F,
+				entity -> entity.getType().is(DDDTags.Entity_Types.LARGE_DINOS_RUN_FROM) && !this.isTamed()));
+
+		this.goalSelector.addGoal(2, new DinoNearestAttackableTargetGoal<>(this, Player.class, 3, true, false,
+				entity -> entity instanceof Player && !this.isBaby() && !this.isTamed()));
+
+		this.goalSelector.addGoal(2, new DinoNearestAttackableTargetGoal<>(this, LivingEntity.class, 3, true, false,
+				entity -> entity.getType().is(DDDTags.Entity_Types.LARGE_PREDATOR_PREY) && huntCooldown <= 0 && !this.isBaby() && !this.isTamed()));
+
+		this.goalSelector.addGoal(2, new DinoNearestAttackableTargetGoal<>(this, LivingEntity.class, 3, true, false,
+				entity -> entity.getType().is(DDDTags.Entity_Types.PREDATORS) && !entity.getType().is(DDDTags.Entity_Types.LARGE_PREDATORS) && !this.isBaby() && !(entity.getType() == (EntityTypes.EOCARCHARIA.get())) && !this.isTamed()));
+
+		this.goalSelector.addGoal(2, new DinoNearestAttackableTargetGoal<>(this, LivingEntity.class, 3, true, false,
+				entity -> entity.getType().is(DDDTags.Entity_Types.HERBIVORES) && huntCooldown <= 0 && !this.isBaby() && !this.isTamed()));
+	}
+
+	public boolean doHurtTarget(Entity entity) {
+		if (!super.doHurtTarget(entity)) return false;
+		if (entity instanceof LivingEntity target) {
+			int chance = this.random.nextInt(100);
+			int ticks = DinoCare.biteTicks(this, 60);
+			if (DeadlyDinosCommonConfig.INJURY_EFFECTS.get()) {
+				DinoCare.breakBone(this, target, chance, 10, 5);
+				if (chance <= 5) DinoCare.concussion(this, target);
+				if (chance <= 20) DinoCare.bleed(target, ticks);
+			}
+			if (DeadlyDinosCommonConfig.ILLNESS_EFFECTS.get()) {
+				if (chance <= 2) DinoCare.aeromonas(target);
+			}
+		}
+		return true;
+	}
+
+	@Override
+	public int regenInterval() {return 600;}
+
+	@Override
+	public Item unfertilizedEgg() {return DDDItems.EOCARCHARIA_EGG.get();}
+
+	public void tick() {
+		super.tick();
+	}
+
+	// no arrow or cactus damage
+	@Override
+	public boolean isInvulnerableTo(DamageSource source) {
+		return DinoCare.isArrow(source) || source.is(DamageTypes.CACTUS) || super.isInvulnerableTo(source);
+	}
+
+
+	@Override
+	public float getStepHeight() {return 1.6F;}
+
+	public final AnimatableInstanceCache geoCache = GeckoLibUtil.createInstanceCache(this);
+
+	public <T extends GeoAnimatable> PlayState predicate(software.bernie.geckolib.core.animation.AnimationState<T> tAnimationState) {
+		double currentSpeed = this.getDeltaMovement().lengthSqr();
+		double speedThreshold = 0.02;
+		double x = this.getX() - this.xo;
+		double z = this.getZ() - this.zo;
+		boolean isMoving = (x * x + z * z) > 0.0001;
+
+		AnimationController<T> controller = tAnimationState.getController();
+
+		if (isMoving) {
+			if ((currentSpeed > speedThreshold) || (this.isVehicle() && this.getAttribute(Attributes.MOVEMENT_SPEED).hasModifier(SPRINT_SPEED_MOD))) {
+				controller.setAnimation(DDDAnimations.SPRINT);
+				controller.setAnimationSpeed(1.8);
+			} else if (this.isVehicle() && this.getAttribute(Attributes.MOVEMENT_SPEED).hasModifier(WALK_SPEED_MOD)) {
+				controller.setAnimation(DDDAnimations.WALK);
+				controller.setAnimationSpeed(1.7);
+			} else {
+				controller.setAnimation(DDDAnimations.WALK);
+				controller.setAnimationSpeed(1.5);
+			}
+		} else {
+			controller.setAnimation(DDDAnimations.IDLE);
+			controller.setAnimationSpeed(0.8);
+		}
+
+		return PlayState.CONTINUE;
+	}
+
+	public <T extends GeoAnimatable> PlayState eatingPredicate(software.bernie.geckolib.core.animation.AnimationState<T> tAnimationState) {
+		AnimationController<T> controller = tAnimationState.getController();
+		if (this.isEating()) {
+			controller.setAnimation(DDDAnimations.ATTACK);
+			controller.setAnimationSpeed(0.8);
+		}
+		return PlayState.CONTINUE;
+	}
+
+	@Override
+	public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
+		controllers.add(new AnimationController<>(this, "controller", 2, this::predicate));
+		controllers.add(new AnimationController<>(this, "eatingController", 2, this::eatingPredicate));
+		controllers.add(DDDAnimations.genericAttackAnimation(this, DDDAnimations.ATTACK));
+	}
+
+	@Override
+	public AnimatableInstanceCache getAnimatableInstanceCache() {return this.geoCache;}
+
+	public SoundEvent getAmbientSound() {
+		super.getAmbientSound();
+		return DDDSoundEvents.MEDIUM_CARNIVORE_AMBIENT.get();
+	}
+
+	public SoundEvent getDeathSound() {
+		super.getDeathSound();
+		return SoundEvents.PHANTOM_DEATH;
+	}
+
+	public SoundEvent getHurtSound(DamageSource p_30720_) {
+		super.getHurtSound(p_30720_);
+		return SoundEvents.POLAR_BEAR_WARNING;
+	}
+
+	public void playStepSound(BlockPos p_28254_, BlockState p_28255_) {
+		this.playSound(SoundEvents.POLAR_BEAR_STEP, 0.15F, 1.0F);
+	}
+
+	@Override
+	public void positionRider(Entity entity, MoveFunction moveFunction) {
+		if (this.hasPassenger(entity)) {
+			double offsetX = 0.0;
+			double offsetY = 2.45;
+			double offsetZ = 0.5;
+
+			double radYaw = Math.toRadians(this.getYRot());
+
+			double offsetXRotated = offsetX * Math.cos(radYaw) - offsetZ * Math.sin(radYaw);
+			double offsetYRotated = offsetY;
+			double offsetZRotated = offsetX * Math.sin(radYaw) + offsetZ * Math.cos(radYaw);
+
+			double x = this.getX() + offsetXRotated;
+			double y = this.getY() + offsetYRotated;
+			double z = this.getZ() + offsetZRotated;
+
+			entity.setPos(x, y, z);
+		}
+	}
+
+	@Override
+	public boolean isArmor(ItemStack itemStack) {return itemStack.is(DDDItems.EOCARCHARIA_ARMOR.get());}
+
+	public void openInventory(Player player) {
+		if(player instanceof ServerPlayer serverPlayer && this.isTamed()) {
+			NetworkHooks.openScreen(serverPlayer, new SimpleMenuProvider((containerId, inventory, p)
+					-> new SmallInvMenu(containerId, inventory, this.inventory, this), this.getDisplayName()), (data) -> {
+				data.writeInt(this.getInventorySize());
+				data.writeInt(this.getId());
+			});
+		}
+	}
+
+	@Override
+	@Nullable
+	public SpawnGroupData finalizeSpawn(ServerLevelAccessor serverLevelAccessor, DifficultyInstance instance, MobSpawnType spawnType, @Nullable SpawnGroupData data, @Nullable CompoundTag tag) {
+		if (data == null) data = new AgeableMobGroupData(0.2F);
+		setGender(random.nextInt(Gender.values().length));
+		setColor();
+		return super.finalizeSpawn(serverLevelAccessor, instance, spawnType, data, tag);
+	}
+
+	public boolean canParent() {return !this.isVehicle() && !this.isBaby() && this.isInLove();}
+
+	@Override
+	public Item fertilizedEgg() {return DDDItems.FERTILIZED_EOCARCHARIA_EGG.get();}
+
+	@Override
+	public DinoCare.BlockBreaking blockBreaking() {return DinoCare.BlockBreaking.MEDIUM;}
+
+	public void setColor() {
+		if (random.nextDouble() <= 0.02) {
+			int[] variants = {6,7}; //pick between rare melanistic & albino 2% of the time
+			int randomIndex = this.random.nextInt(variants.length);
+			this.setVariant(variants[randomIndex]);
+		} else { //pick a biome-specific common skin 88% of the time
+			if (random.nextDouble() > 0.02 && random.nextDouble() <= 0.90) {
+				if (this.getBiomeIn(Tags.Biomes.IS_WET)) this.setVariant(0);
+				if (this.getBiomeIn(BiomeTags.IS_HILL)) this.setVariant(1);
+				if (this.getBiomeIn(Tags.Biomes.IS_DENSE)) this.setVariant(2);
+				if (this.getBiomeIn(BiomeTags.IS_SAVANNA)) this.setVariant(3);
+			} else {
+				int[] variants = {0,1,2,3,4,5}; //pick a random un/common skin 10% of the time
+				int randomIndex = this.random.nextInt(variants.length);
+				this.setVariant(variants[randomIndex]);
+			}
+		}
+	}
+
+	@Override
+	public Item trophy() {return DDDItems.EOCARCHARIA_TROPHY.get();}
+}

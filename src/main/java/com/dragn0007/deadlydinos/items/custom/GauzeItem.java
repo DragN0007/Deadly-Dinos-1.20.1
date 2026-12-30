@@ -17,7 +17,6 @@ import net.minecraft.world.level.Level;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
-import java.util.Random;
 
 public class GauzeItem extends Item {
 
@@ -25,11 +24,9 @@ public class GauzeItem extends Item {
         super(properties);
     }
 
-    Random random = new Random();
-
     public ItemStack finishUsingItem(ItemStack itemStack, Level level, LivingEntity entity) {
         if (DeadlyDinosCommonConfig.MEDICAL_SUPPLIES.get()) {
-            if (!level.isClientSide && random.nextDouble() <= DeadlyDinosCommonConfig.GAUZE_SUCCESS_CHANCE.get()) {
+            if (!level.isClientSide && entity.getRandom().nextDouble() <= DeadlyDinosCommonConfig.GAUZE_SUCCESS_CHANCE.get()) {
                 if (entity.hasEffect(DDDEffects.BLEEDING.get())) {
                     int amp = entity.getEffect(DDDEffects.BLEEDING.get()).getAmplifier();
                     int duration = entity.getEffect(DDDEffects.BLEEDING.get()).getDuration();

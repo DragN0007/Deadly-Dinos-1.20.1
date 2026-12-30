@@ -9,17 +9,20 @@ import com.dragn0007.deadlydinos.items.DDDItems;
 import com.dragn0007.deadlydinos.util.DDDSoundEvents;
 import com.dragn0007.deadlydinos.util.DeadlyDinosClientConfig;
 import com.dragn0007.deadlydinos.util.DeadlyDinosCommonConfig;
+import com.mojang.logging.LogUtils;
 import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.eventbus.api.IEventBus;
 import net.minecraftforge.fml.ModLoadingContext;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.config.ModConfig;
 import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
+import org.slf4j.Logger;
 import software.bernie.geckolib.GeckoLib;
 
 @Mod(DeadlyDinos.MODID)
 public class DeadlyDinos {
     public static final String MODID = "deadlydinos";
+    public static final Logger LOGGER = LogUtils.getLogger();
 
     public DeadlyDinos() {
         IEventBus eventBus = FMLJavaModLoadingContext.get().getModEventBus();
@@ -38,6 +41,6 @@ public class DeadlyDinos {
 
         MinecraftForge.EVENT_BUS.register(this);
 
-        System.out.println("[DragN's Deadly Dinos] Registered DragN's Deadly Dinos!");
+        LOGGER.info("[DragN's Deadly Dinos] Registered DragN's Deadly Dinos!");
     }
 }

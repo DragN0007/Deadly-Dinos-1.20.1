@@ -1,6 +1,7 @@
 package com.dragn0007.deadlydinos.entities;
 
 import com.dragn0007.deadlydinos.common.gui.MountMenu;
+import com.dragn0007.deadlydinos.entities.ai.SeekItemGoal;
 import com.dragn0007.deadlydinos.entities.reins.ReinsRenderHelper;
 import com.dragn0007.deadlydinos.entities.reins.ReinsTieEntity;
 import com.dragn0007.deadlydinos.items.custom.DinosaurArmorItem;
@@ -23,23 +24,27 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.TagKey;
 import net.minecraft.util.Mth;
 import net.minecraft.world.*;
+import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.*;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.entity.ai.goal.MoveToBlockGoal;
+import net.minecraft.world.entity.animal.Animal;
 import net.minecraft.world.entity.animal.horse.AbstractHorse;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.monster.Creeper;
 import net.minecraft.world.entity.monster.Ghast;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.SaddleItem;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelReader;
+import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.CropBlock;
@@ -48,10 +53,8 @@ import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.phys.Vec2;
 import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.network.NetworkHooks;
-import org.spongepowered.asm.mixin.Unique;
 
 import javax.annotation.Nullable;
-import java.util.EnumSet;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -64,7 +67,7 @@ public abstract class AbstractDinoMount extends AbstractChestedAnimal {
 
     public static final float MAX_HEALTH = generateMaxHealth((p_272504_) -> p_272504_ - 1);
 
-    public boolean getBiomeIn(TagKey tags) {return this.level().getBiome(this.getOnPos()).is(tags);}
+    public boolean getBiomeIn(TagKey<Biome> tags) {return this.level().getBiome(this.getOnPos()).is(tags);}
 
     public float getRiddenSpeed(Player player) {
         return (float)this.getAttributeValue(Attributes.MOVEMENT_SPEED);
@@ -170,6 +173,52 @@ public abstract class AbstractDinoMount extends AbstractChestedAnimal {
         this.entityData.set(MODE, (this.entityData.get(MODE) +1) % 3);
     }
 
+    // shared upkeep
+    public int regenHealthCounter = 0;
+    public int huntCooldown;
+    public int eggTime = DinoCare.newEggTime(this);
+
+    // tick between natural heals (0 means it doesn't heal on its own)
+    public int regenInterval() {return 0;}
+
+    // how much it heals each time
+    public float regenAmount() {return 2;}
+
+    // unfertilized egg laid now and then; null = none
+    @org.jetbrains.annotations.Nullable
+    public Item unfertilizedEgg() {return null;}
+
+    @Nullable
+    public Item fertilizedEgg() {return null;}
+
+    @Nullable
+    public DinoCare.BlockBreaking blockBreaking() {return null;}
+
+    // the trophy it sometimes drops on death; null means none
+    @Nullable
+    public Item trophy() {return null;}
+
+    @Override
+    protected void dropCustomDeathLoot(DamageSource source, int looting, boolean recentlyHit) {
+        super.dropCustomDeathLoot(source, looting, recentlyHit);
+        DinoCare.dropDeathLoot(this, this.isFemale(), this.fertilizedEgg(), this.trophy());
+    }
+
+    @Override
+    public boolean canMate(Animal animal) {
+        if (animal == this || animal.getClass() != this.getClass() || this.fertilizedEgg() == null) return false;
+        AbstractDinoMount partner = (AbstractDinoMount) animal;
+        if (!this.canParent() || !partner.canParent()) return false;
+        return !DeadlyDinosCommonConfig.GENDERS_AFFECT_BREEDING.get() || (this.getGender() != partner.getGender() && this.isFemale());
+    }
+
+    @Override
+    @Nullable
+    public AgeableMob getBreedOffspring(ServerLevel level, AgeableMob partner) {
+        DinoCare.layFertilizedEgg(this, partner, this.fertilizedEgg(), this.isFemale());
+        return null;
+    }
+
     @Override
     public void tick() {
         super.tick();
@@ -187,6 +236,12 @@ public abstract class AbstractDinoMount extends AbstractChestedAnimal {
                 this.dropLeash(true, false);
             }
         }
+        this.regenHealthCounter = DinoCare.regen(this, this.regenHealthCounter, this.regenInterval(), this.regenAmount());
+        this.eggTime = DinoCare.layEgg(this, this.isFemale(), this.eggTime, this.unfertilizedEgg());
+        DinoCare.breakBlocks(this, this.blockBreaking());
+
+        if (huntCooldown > 0) huntCooldown--;
+        if (this.getTarget() != null && !this.getTarget().isAlive() && huntCooldown == 0) huntCooldown = DeadlyDinosCommonConfig.HUNT_COOLDOWN.get();
     }
 
     protected void tickRidden(Player player, Vec3 vec3) {
@@ -278,16 +333,6 @@ public abstract class AbstractDinoMount extends AbstractChestedAnimal {
     }
 
     @Override
-    public boolean hasChest() {
-        return this.entityData.get(DATA_ID_CHEST);
-    }
-
-    @Override
-    public void setChest(boolean p_30505_) {
-        this.entityData.set(DATA_ID_CHEST, p_30505_);
-    }
-
-    @Override
     public boolean isSaddled() {
         return this.getFlag(4);
     }
@@ -324,6 +369,10 @@ public abstract class AbstractDinoMount extends AbstractChestedAnimal {
     public void setGender(int gender) {
         this.entityData.set(GENDER, gender);
     }
+
+    public static final EntityDataAccessor<Integer> VARIANT = SynchedEntityData.defineId(AbstractDinoMount.class, EntityDataSerializers.INT);
+    public int getVariant() {return this.entityData.get(VARIANT);}
+    public void setVariant(int variant) {this.entityData.set(VARIANT, variant);}
 
     @Nullable
     public LivingEntity getControllingPassenger() {
@@ -458,7 +507,6 @@ public abstract class AbstractDinoMount extends AbstractChestedAnimal {
 //        return false;
 //    }
 
-    public static final EntityDataAccessor<Boolean> DATA_ID_CHEST = SynchedEntityData.defineId(AbstractDinoMount.class, EntityDataSerializers.BOOLEAN);
     public ItemStack getDecorItem() {
         return this.entityData.get(DECOR_ITEM);
     }
@@ -471,93 +519,84 @@ public abstract class AbstractDinoMount extends AbstractChestedAnimal {
     public void defineSynchedData() {
         super.defineSynchedData();
         this.entityData.define(MODE, 0);
+        this.entityData.define(GENDER, 0);
+        this.entityData.define(VARIANT, 0);
         this.entityData.define(DECOR_ITEM, ItemStack.EMPTY);
-        this.entityData.define(DATA_ID_CHEST, false);
         this.entityData.define(DATA_OWNERUUID_ID, Optional.empty());
+
     }
 
     @Override
-    public void addAdditionalSaveData(CompoundTag compoundTag) {
-        super.addAdditionalSaveData(compoundTag);
-        compoundTag.putInt("Mode", this.entityData.get(MODE));
-
+    public void addAdditionalSaveData(CompoundTag tag) {
+        super.addAdditionalSaveData(tag);
+        tag.putInt("Mode", this.entityData.get(MODE));
         if (!this.inventory.getItem(1).isEmpty()) {
-            compoundTag.put("ArmorItem", this.inventory.getItem(1).save(new CompoundTag()));
+            tag.put("ArmorItem", this.inventory.getItem(1).save(new CompoundTag()));
         }
-
         if (!this.inventory.getItem(1).isEmpty()) {
-            compoundTag.put("DecorItem", this.inventory.getItem(1).save(new CompoundTag()));
+            tag.put("DecorItem", this.inventory.getItem(1).save(new CompoundTag()));
         }
-
         if (!this.inventory.getItem(0).isEmpty()) {
-            compoundTag.put("SaddleItem", this.inventory.getItem(0).save(new CompoundTag()));
+            tag.put("SaddleItem", this.inventory.getItem(0).save(new CompoundTag()));
         }
-
-        compoundTag.putBoolean("Chested", this.hasChest());
+        tag.putBoolean("Chested", this.hasChest());
         if (this.hasChest()) {
             ListTag listtag = new ListTag();
         }
-
         if (this.getOwnerUUID() != null) {
-            compoundTag.putUUID("Owner", this.getOwnerUUID());
+            tag.putUUID("Owner", this.getOwnerUUID());
         }
-
-        compoundTag.putBoolean("HeldByReins", heldByReins);
+        tag.putBoolean("HeldByReins", heldByReins);
         if (!heldByReins) return;
-
         Entity holder = this.getLeashHolder();
         if (holder instanceof Player || holder instanceof ReinsTieEntity) {
-            compoundTag.remove("Leash");
-            compoundTag.putUUID("ReinsHolder", holder.getUUID());
+            tag.remove("Leash");
+            tag.putUUID("ReinsHolder", holder.getUUID());
         } else if (holder == null && pendingHolder != null) {
-            compoundTag.putUUID("ReinsHolder", pendingHolder);
+            tag.putUUID("ReinsHolder", pendingHolder);
         }
+        tag.putInt("EggLayTime", this.eggTime);
+        tag.putInt("Variant", this.getVariant());
+        tag.putInt("Gender", this.getGender());
     }
 
     @Override
-    public void readAdditionalSaveData(CompoundTag compoundTag) {
-        super.readAdditionalSaveData(compoundTag);
-        this.entityData.set(MODE, compoundTag.getInt("Mode"));
+    public void readAdditionalSaveData(CompoundTag tag) {
+        super.readAdditionalSaveData(tag);
+        this.entityData.set(MODE, tag.getInt("Mode"));
 
-        if(compoundTag.contains("ArmorItem", 10)) {
-            ItemStack itemStack = ItemStack.of(compoundTag.getCompound("ArmorItem"));
+        if(tag.contains("ArmorItem", 10)) {
+            ItemStack itemStack = ItemStack.of(tag.getCompound("ArmorItem"));
             if(!itemStack.isEmpty() && this.isArmor(itemStack)) {
                 this.inventory.setItem(1, itemStack);
             }
         }
-
-        if(compoundTag.contains("DecorItem")) {
-            ItemStack decorItem = ItemStack.of(compoundTag.getCompound("DecorItem"));
+        if(tag.contains("DecorItem")) {
+            ItemStack decorItem = ItemStack.of(tag.getCompound("DecorItem"));
             this.setDecorItem(decorItem);
             this.inventory.setItem(this.decorSlot(), decorItem);
         }
-
-        if (compoundTag.contains("SaddleItem", 10)) {
-            ItemStack itemStack = ItemStack.of(compoundTag.getCompound("SaddleItem"));
+        if (tag.contains("SaddleItem", 10)) {
+            ItemStack itemStack = ItemStack.of(tag.getCompound("SaddleItem"));
             if(!itemStack.isEmpty() && this.isSaddle(itemStack)) {
                 this.inventory.setItem(0, itemStack);
             }
         }
-
-        if(compoundTag.contains("BedrollItem", 10)) {
-            ItemStack itemStack = ItemStack.of(compoundTag.getCompound("BedrollItem"));
+        if(tag.contains("BedrollItem", 10)) {
+            ItemStack itemStack = ItemStack.of(tag.getCompound("BedrollItem"));
             if(!itemStack.isEmpty() && this.isBedroll(itemStack)) {
                 this.inventory.setItem(1, itemStack);
             }
         }
-
-        this.setChest(compoundTag.getBoolean("Chested"));
-
+        this.setChest(tag.getBoolean("Chested"));
         this.updateContainerEquipment();
-
         UUID uuid;
-        if (compoundTag.hasUUID("Owner")) {
-            uuid = compoundTag.getUUID("Owner");
+        if (tag.hasUUID("Owner")) {
+            uuid = tag.getUUID("Owner");
         } else {
-            String s = compoundTag.getString("Owner");
+            String s = tag.getString("Owner");
             uuid = OldUsersConverter.convertMobOwnerIfNecessary(this.getServer(), s);
         }
-
         if (uuid != null) {
             try {
                 this.setOwnerUUID(uuid);
@@ -566,9 +605,11 @@ public abstract class AbstractDinoMount extends AbstractChestedAnimal {
                 this.setTamed(false);
             }
         }
-
-        heldByReins = compoundTag.getBoolean("HeldByReins");
-        pendingHolder = compoundTag.hasUUID("ReinsHolder") ? compoundTag.getUUID("ReinsHolder") : null;
+        if (tag.contains("EggLayTime")) this.eggTime = tag.getInt("EggLayTime");
+        heldByReins = tag.getBoolean("HeldByReins");
+        pendingHolder = tag.hasUUID("ReinsHolder") ? tag.getUUID("ReinsHolder") : null;
+        if (tag.contains("Variant")) this.setVariant(tag.getInt("Variant"));
+        if (tag.contains("Gender")) this.setGender(tag.getInt("Gender"));
     }
 
     @Nullable
@@ -736,132 +777,40 @@ public abstract class AbstractDinoMount extends AbstractChestedAnimal {
         }
     }
 
-    static final Predicate<ItemEntity> DESIRABLE_CARNIVORE_LOOT = (itemEntity) -> {
-        return !itemEntity.hasPickUpDelay() && itemEntity.isAlive() && itemEntity.getItem().is(DDDTags.Items.CARNIVORE_DESIRES);
-    };
-
-    public class SearchForCarnivoreFoodGoal extends Goal {
-
-        public SearchForCarnivoreFoodGoal() {
-            this.setFlags(EnumSet.of(Flag.MOVE));
-        }
-
-        public boolean canUse() {
-            if (isTamed()) {
-                return false;
-            } else if (isInPowderSnow) {
-                return false;
-            } else if (AbstractDinoMount.this.getTarget() == null && AbstractDinoMount.this.getLastHurtByMob() == null) {
-                if (AbstractDinoMount.this.getRandom().nextInt(reducedTickDelay(10)) != 0) {
-                    return false;
-                } else {
-                    List<ItemEntity> list = AbstractDinoMount.this.level().getEntitiesOfClass(ItemEntity.class, AbstractDinoMount.this.getBoundingBox().inflate(8.0D, 8.0D, 8.0D), AbstractDinoMount.DESIRABLE_CARNIVORE_LOOT);
-                    return !list.isEmpty();
-                }
-            } else {
-                return false;
-            }
-        }
+    // carnivore
+    static final Predicate<ItemEntity> DESIRABLE_CARNIVORE_LOOT = (itemEntity) ->
+            !itemEntity.hasPickUpDelay() && itemEntity.isAlive() && itemEntity.getItem().is(DDDTags.Items.CARNIVORE_DESIRES);
+    public class SearchForCarnivoreFoodGoal extends SeekItemGoal {
+        public SearchForCarnivoreFoodGoal() {super(AbstractDinoMount.this, DESIRABLE_CARNIVORE_LOOT, 1.0D, 10.0D);}
 
         @Override
-        public void tick() {
-            List<ItemEntity> itemEntities = level().getEntitiesOfClass(ItemEntity.class, getBoundingBox().inflate(8.0D, 8.0D, 8.0D), AbstractDinoMount.DESIRABLE_CARNIVORE_LOOT);
-
-            if (!itemEntities.isEmpty()) {
-                ItemEntity itemEntity = itemEntities.get(0);
-                getNavigation().moveTo(itemEntity, 1.0D);
-
-                if (distanceToSqr(itemEntity) < 10.0D && itemEntity.getItem().is(DDDTags.Items.CARNIVORE_DESIRES)) {
-                    pickUpItem(itemEntity);
-                }
-            }
-        }
-
-        @Override
-        public void start() {
-            List<ItemEntity> itemEntities = level().getEntitiesOfClass(ItemEntity.class, getBoundingBox().inflate(8.0D, 8.0D, 8.0D), AbstractDinoMount.DESIRABLE_CARNIVORE_LOOT);
-            if (!itemEntities.isEmpty()) {
-                getNavigation().moveTo(itemEntities.get(0), 1.0D);
-            }
-        }
-
-        public void pickUpItem(ItemEntity itemEntity) {
-            if (itemEntity.getItem().is(DDDTags.Items.CARNIVORE_DESIRES) && this.canUse() && !isTamed()) {
-                ItemStack itemStack = itemEntity.getItem();
-                itemStack.shrink(1);
-
-                if (itemStack.isEmpty()) {
-                    itemEntity.discard();
-                }
-            }
+        protected boolean canSeek() {
+            return !isTamed() && !isInPowderSnow && getTarget() == null && getLastHurtByMob() == null;
         }
     }
 
-    static final Predicate<ItemEntity> DESIRABLE_HERBIVORE_LOOT = (itemEntity) -> {
-        return !itemEntity.hasPickUpDelay() && itemEntity.isAlive() && itemEntity.getItem().is(DDDTags.Items.HERBIVORE_EATS);
-    };
-
-    public class SearchForHerbivoreFoodGoal extends Goal {
-
-        public SearchForHerbivoreFoodGoal() {
-            this.setFlags(EnumSet.of(Flag.MOVE));
-        }
-
-        public boolean canUse() {
-            if (isTamed()) {
-                return false;
-            }
-            List<ItemEntity> list = AbstractDinoMount.this.level().getEntitiesOfClass(ItemEntity.class, AbstractDinoMount.this.getBoundingBox().inflate(8.0D, 8.0D, 8.0D), AbstractDino.DESIRABLE_HERBIVORE_LOOT);
-            return !list.isEmpty();
-        }
+    // herbivore
+    public class SearchForHerbivoreFoodGoal extends SeekItemGoal {
+        public SearchForHerbivoreFoodGoal() {super(AbstractDinoMount.this, AbstractDino.DESIRABLE_HERBIVORE_LOOT, 1.0D, 20.0D);}
 
         @Override
-        public void tick() {
-            List<ItemEntity> itemEntities = level().getEntitiesOfClass(ItemEntity.class, getBoundingBox().inflate(8.0D, 8.0D, 8.0D), AbstractDino.DESIRABLE_HERBIVORE_LOOT);
-
-            if (!itemEntities.isEmpty()) {
-                ItemEntity itemEntity = itemEntities.get(0);
-                getNavigation().moveTo(itemEntity, 1.0D);
-
-                if (distanceToSqr(itemEntity) < 20.0D && itemEntity.getItem().is(DDDTags.Items.HERBIVORE_EATS)) {
-                    pickUpItem(itemEntity);
-                }
-            }
-        }
-
-        @Override
-        public void start() {
-            List<ItemEntity> itemEntities = level().getEntitiesOfClass(ItemEntity.class, getBoundingBox().inflate(8.0D, 8.0D, 8.0D), AbstractDino.DESIRABLE_HERBIVORE_LOOT);
-            if (!itemEntities.isEmpty()) {
-                getNavigation().moveTo(itemEntities.get(0), 1.0D);
-            }
-        }
-
-        public void pickUpItem(ItemEntity itemEntity) {
-            if (itemEntity.getItem().is(DDDTags.Items.HERBIVORE_EATS) && this.canUse() && !isTamed()) {
-                ItemStack itemStack = itemEntity.getItem();
-                itemStack.shrink(1);
-
-                if (itemStack.isEmpty()) {
-                    itemEntity.discard();
-                }
-            }
+        protected boolean canSeek() {
+            return !isTamed();
         }
     }
-
 
     //------------------- reins & leading code, authored by Mothfet -------------------//
-    @Unique private boolean heldByReins = false;
-    @Unique @org.jetbrains.annotations.Nullable
+    private boolean heldByReins = false;
+    @Nullable
     private UUID pendingHolder = null;
-    @Unique private double lastHolderX = Double.NaN;
-    @Unique private double lastHolderZ = Double.NaN;
-    @Unique private double leadVelX = 0;
-    @Unique private double leadVelZ = 0;
-    @Unique private float leadHeading = Float.NaN;
-    @Unique private boolean leadResting = false;
-    @Unique private double leadSpeed = 0;
-    @Unique private boolean leadGoingAround = false;
+    private double lastHolderX = Double.NaN;
+    private double lastHolderZ = Double.NaN;
+    private double leadVelX = 0;
+    private double leadVelZ = 0;
+    private float leadHeading = Float.NaN;
+    private boolean leadResting = false;
+    private double leadSpeed = 0;
+    private boolean leadGoingAround = false;
 
     @Override
     public void dropLeash(boolean broadcast, boolean dropItem) {
@@ -1051,7 +1000,6 @@ public abstract class AbstractDinoMount extends AbstractChestedAnimal {
         }
     }
 
-    @Unique
     private void restoreReins() {
         if (!(this.level() instanceof ServerLevel server)) return;
         Entity holder = server.getEntity(pendingHolder);
@@ -1064,7 +1012,6 @@ public abstract class AbstractDinoMount extends AbstractChestedAnimal {
         }
     }
 
-    @Unique
     private double speedModifier(double blocksPerTick) {
         double attribute = Math.max(0.05, this.getAttributeValue(Attributes.MOVEMENT_SPEED));
         return Math.sqrt(Math.max(0.0, blocksPerTick) / 1.6) / attribute;

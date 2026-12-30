@@ -17,7 +17,6 @@ import net.minecraft.world.level.Level;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
-import java.util.Random;
 
 public class ParasiticAntibioticItem extends Item {
 
@@ -25,12 +24,10 @@ public class ParasiticAntibioticItem extends Item {
         super(properties);
     }
 
-    Random random = new Random();
-
     public ItemStack finishUsingItem(ItemStack itemStack, Level level, LivingEntity entity) {
         if (DeadlyDinosCommonConfig.MEDICAL_SUPPLIES.get()) {
             if (!level.isClientSide) {
-                if (random.nextDouble() <= DeadlyDinosCommonConfig.ANTI_PARASITIC_SUCCESS_CHANCE.get()) {
+                if (entity.getRandom().nextDouble() <= DeadlyDinosCommonConfig.ANTI_PARASITIC_SUCCESS_CHANCE.get()) {
                     if (entity.hasEffect(DDDEffects.TAENIASIS.get())) {
                         int duration = entity.getEffect(DDDEffects.TAENIASIS.get()).getDuration();
                         entity.removeEffect(DDDEffects.TAENIASIS.get());
