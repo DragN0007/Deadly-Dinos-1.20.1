@@ -27,7 +27,6 @@ import javax.annotation.Nullable;
 // A dino whose eyes.png hasn't been drawn yet is skipped, so the layer can be added before the texture exists.
 @OnlyIn(Dist.CLIENT)
 public class DinoEyesLayer<T extends Entity & GeoAnimatable> extends GeoRenderLayer<T> {
-
     private final ResourceLocation texture;
     private final ForgeConfigSpec.BooleanValue enabled;
     @Nullable
@@ -56,7 +55,6 @@ public class DinoEyesLayer<T extends Entity & GeoAnimatable> extends GeoRenderLa
     @Override
     public void render(PoseStack poseStack, T animatable, BakedGeoModel bakeModel, RenderType renderType, MultiBufferSource bufferSource, VertexConsumer buffer, float partialTick, int packedLight, int packedOverlay) {
         if (!this.enabled.get() || !isNight(animatable.level()) || !this.hasTexture()) return;
-
         RenderType eyes = RenderType.eyes(this.texture);
         getRenderer().reRender(getDefaultBakedModel(animatable),
                 poseStack, bufferSource, animatable, eyes, bufferSource.getBuffer(eyes),

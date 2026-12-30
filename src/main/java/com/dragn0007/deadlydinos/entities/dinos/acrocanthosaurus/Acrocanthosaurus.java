@@ -124,7 +124,6 @@ public class Acrocanthosaurus extends AbstractDino implements GeoEntity {
 
 	public void tick() {
 		super.tick();
-
 		if (this.getHealth() < this.getMaxHealth() / 3) {
 			if (!this.hasStrengthEffect()) this.applyStrengthEffect();
 			if (!this.hasSpeedEffect()) this.applySpeedEffect();

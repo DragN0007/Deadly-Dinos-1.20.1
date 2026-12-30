@@ -14,11 +14,7 @@ import net.minecraft.util.RandomSource;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectInstance;
-import net.minecraft.world.entity.AgeableMob;
-import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.entity.Mob;
-import net.minecraft.world.entity.MobSpawnType;
+import net.minecraft.world.entity.*;
 import net.minecraft.world.entity.animal.Animal;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.projectile.AbstractArrow;
@@ -31,7 +27,6 @@ import net.minecraftforge.event.ForgeEventFactory;
 import org.jetbrains.annotations.Nullable;
 
 public final class DinoCare {
-
     // which blocks a dino breaks through while chasing something, by size
     public enum BlockBreaking {
         SMALL(DDDTags.Blocks.SMALL_DINO_DESTROYS, DeadlyDinosCommonConfig.SMALL_DINOS_DESTROY_BLOCKS),
@@ -47,8 +42,7 @@ public final class DinoCare {
         }
     }
 
-    private DinoCare() {
-    }
+    private DinoCare() {}
 
     // heals a little every <insert interval here> ticks, returns updated counter
     public static int regen(Mob dino, int counter, int interval, float amount) {
@@ -109,9 +103,7 @@ public final class DinoCare {
     }
 
     // arrows / "shot" entities; used by dinos that are immune
-    public static boolean isArrow(DamageSource source) {
-        return source.getDirectEntity() instanceof AbstractArrow;
-    }
+    public static boolean isArrow(DamageSource source) {return source.getDirectEntity() instanceof AbstractArrow;}
 
     // remove a boost a dino gave itself (without impacting potions and beacons)
     public static void removeOwnEffect(LivingEntity dino, MobEffect effect) {
@@ -179,7 +171,7 @@ public final class DinoCare {
         target.addEffect(new MobEffectInstance(DDDEffects.AEROMONAS.get(), MobEffectInstance.INFINITE_DURATION, 0, true, false, true));
     }
 
-    // spawns a wild baby; gneder and variant follow the species' own finalizeSpawn
+    // spawns a wild baby; gender and variant follow the species' own finalizeSpawn
     // meant for DinoEggBlock.tick() use
     public static void hatchBaby(ServerLevel level, EntityType<?> dino, double x, double y, double z, float yRot) {
         if (!(dino.create(level) instanceof AgeableMob baby)) return;
@@ -188,6 +180,4 @@ public final class DinoCare {
         baby.setAge(-24000);
         level.addFreshEntity(baby);
     }
-
-
 }

@@ -15,13 +15,11 @@ import software.bernie.geckolib.renderer.layer.GeoRenderLayer;
 
 @OnlyIn(Dist.CLIENT)
 public class AmargasaurusTackLayer extends GeoRenderLayer<Amargasaurus> {
-    public AmargasaurusTackLayer(GeoRenderer<Amargasaurus> entityRendererIn) {
-        super(entityRendererIn);
-    }
+    public AmargasaurusTackLayer(GeoRenderer<Amargasaurus> entityRendererIn) {super(entityRendererIn);}
 
     @Override
     public void render(PoseStack poseStack, Amargasaurus animatable, BakedGeoModel bakedModel, RenderType renderType, MultiBufferSource bufferSource, VertexConsumer buffer, float partialTick, int packedLight, int packedOverlay) {
-        ResourceLocation resourceLocation = null;
+        ResourceLocation resourceLocation;
 
         if (animatable.isSaddled() || animatable.hasChest()) {
             resourceLocation = new ResourceLocation(DeadlyDinos.MODID, "textures/entity/amargasaurus/tack/saddle.png");

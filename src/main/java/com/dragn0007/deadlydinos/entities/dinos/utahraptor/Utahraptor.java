@@ -229,13 +229,13 @@ public class Utahraptor extends AbstractDino implements GeoEntity, PackDino<Utah
                 controller.setAnimationSpeed(2.2);
             } else if (currentSpeed < stalkSpeedThreshold) {
                 controller.setAnimation(DDDAnimations.STALK);
-                controller.setAnimationSpeed(1.0);
+                controller.setAnimationSpeed(1.1);
             } else if (isClimbing() && !this.onGround()) {
                 controller.setAnimation(DDDAnimations.CLIMB);
                 controller.setAnimationSpeed(1.0);
             } else {
                 controller.setAnimation(DDDAnimations.WALK);
-                controller.setAnimationSpeed(2.1);
+                controller.setAnimationSpeed(2.2);
             }
         } else {
             controller.setAnimation(DDDAnimations.IDLE);

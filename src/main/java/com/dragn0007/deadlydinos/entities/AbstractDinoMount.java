@@ -62,21 +62,16 @@ import java.util.function.Predicate;
 import java.util.stream.Stream;
 
 public abstract class AbstractDinoMount extends AbstractChestedAnimal {
-
     public net.minecraftforge.common.util.LazyOptional<?> itemHandler = null;
 
     public static final float MAX_HEALTH = generateMaxHealth((p_272504_) -> p_272504_ - 1);
 
     public boolean getBiomeIn(TagKey<Biome> tags) {return this.level().getBiome(this.getOnPos()).is(tags);}
 
-    public float getRiddenSpeed(Player player) {
-        return (float)this.getAttributeValue(Attributes.MOVEMENT_SPEED);
-    }
+    public float getRiddenSpeed(Player player) {return (float)this.getAttributeValue(Attributes.MOVEMENT_SPEED);}
 
     public static Ingredient FOOD_ITEMS = Ingredient.of(Items.WHEAT);
-    public boolean isFood(ItemStack stack) {
-        return FOOD_ITEMS.test(stack);
-    }
+    public boolean isFood(ItemStack stack) {return FOOD_ITEMS.test(stack);}
 
     public static final UUID ARMOR_MODIFIER_UUID = UUID.fromString("3c50e848-b2e3-404a-9879-7550b12dd09b");
     public static final UUID SPRINT_SPEED_MOD_UUID = UUID.fromString("c9379664-01b5-4e19-a7e9-11264453bdce");
@@ -104,36 +99,17 @@ public abstract class AbstractDinoMount extends AbstractChestedAnimal {
 
     public AbstractDinoMount leader;
     public int packSize = 1;
-
-    public int getMaxHerdSize() {
-        return DeadlyDinosCommonConfig.TRICERATOPS_MAX_HERD_COUNT.get();
-    }
-
-    public boolean hasFollowers() {
-        return this.packSize > 1;
-    }
-
-    public boolean inRangeOfLeader() {
-        return this.distanceToSqr(this.leader) <= 121.0D;
-    }
-
-    public void pathToLeader() {
-        if (this.isFollower()) {
-            this.getNavigation().moveTo(this.leader, 1.0D);
-        }
-
-    }
-
+    public int getMaxHerdSize() {return DeadlyDinosCommonConfig.TRICERATOPS_MAX_HERD_COUNT.get();}
+    public boolean hasFollowers() {return this.packSize > 1;}
+    public boolean isFollower() {return this.leader != null && this.leader.isAlive();}
+    public boolean inRangeOfLeader() {return this.distanceToSqr(this.leader) <= 121.0D;}
+    public void pathToLeader() {if (this.isFollower()) this.getNavigation().moveTo(this.leader, 1.0D);}
     public void addFollowers(Stream<? extends AbstractDinoMount> p_27534_) {
         p_27534_.limit((long)(this.getMaxHerdSize() - this.packSize)).filter((mob) -> {
             return mob != this;
         }).forEach((mob) -> {
             mob.startFollowing(this);
         });
-    }
-
-    public boolean isFollower() {
-        return this.leader != null && this.leader.isAlive();
     }
 
     public AbstractDinoMount startFollowing(AbstractDinoMount mob) {
@@ -147,31 +123,14 @@ public abstract class AbstractDinoMount extends AbstractChestedAnimal {
         this.leader = null;
     }
 
-    public void addFollower() {
-        ++this.packSize;
-    }
-
-    public void removeFollower() {
-        --this.packSize;
-    }
-
-    public boolean canBeFollowed() {
-        return this.hasFollowers() && this.packSize < this.getMaxHerdSize();
-    }
+    public void addFollower() {++this.packSize;}
+    public void removeFollower() {--this.packSize;}
+    public boolean canBeFollowed() {return this.hasFollowers() && this.packSize < this.getMaxHerdSize();}
 
     public static final EntityDataAccessor<Integer> MODE = SynchedEntityData.defineId(AbstractDinoMount.class, EntityDataSerializers.INT);
-
-    public int mode() {
-        return this.entityData.get(MODE);
-    }
-
-    public void cycleMode() {
-        this.entityData.set(MODE, (this.entityData.get(MODE) +1) % 2);
-    }
-
-    public void cycleBattleMode() {
-        this.entityData.set(MODE, (this.entityData.get(MODE) +1) % 3);
-    }
+    public int mode() {return this.entityData.get(MODE);}
+    public void cycleMode() {this.entityData.set(MODE, (this.entityData.get(MODE) +1) % 2);}
+    public void cycleBattleMode() {this.entityData.set(MODE, (this.entityData.get(MODE) +1) % 3);}
 
     // shared upkeep
     public int regenHealthCounter = 0;
@@ -270,18 +229,13 @@ public abstract class AbstractDinoMount extends AbstractChestedAnimal {
     }
 
     public boolean doneStalking = false;
-    public boolean isDoneStalking() {
-        return this.doneStalking;
-    }
-    public void setDoneStalking(boolean doneStalking) {
-        this.doneStalking = doneStalking;
-    }
+    public boolean isDoneStalking() {return this.doneStalking;}
+    public void setDoneStalking(boolean doneStalking) {this.doneStalking = doneStalking;}
 
     public void openInventory(Player player) {
         if(player instanceof ServerPlayer serverPlayer && this.isTamed()) {
-            NetworkHooks.openScreen(serverPlayer, new SimpleMenuProvider((containerId, inventory, p) -> {
-                return new MountMenu(containerId, inventory, this.inventory, this);
-            }, this.getDisplayName()), (data) -> {
+            NetworkHooks.openScreen(serverPlayer, new SimpleMenuProvider((containerId, inventory, p) ->
+                    new MountMenu(containerId, inventory, this.inventory, this), this.getDisplayName()), (data) -> {
                 data.writeInt(this.getInventorySize());
                 data.writeInt(this.getId());
             });
@@ -309,9 +263,7 @@ public abstract class AbstractDinoMount extends AbstractChestedAnimal {
     }
 
     @Override
-    public void openCustomInventoryScreen(Player player) {
-        this.openInventory(player);
-    }
+    public void openCustomInventoryScreen(Player player) {this.openInventory(player);}
 
     @Override
     public boolean canParent() {
@@ -319,13 +271,8 @@ public abstract class AbstractDinoMount extends AbstractChestedAnimal {
     }
 
     @Override
-    public boolean isSaddleable() {
-        return this.isAlive() && !this.isBaby() && this.isTamed();
-    }
-
-    public boolean isSaddle(ItemStack itemStack) {
-        return itemStack.getItem() instanceof SaddleItem;
-    }
+    public boolean isSaddleable() {return this.isAlive() && !this.isBaby() && this.isTamed();}
+    public boolean isSaddle(ItemStack itemStack) {return itemStack.getItem() instanceof SaddleItem;}
 
     @Override
     public void equipSaddle(@Nullable SoundSource p_30546_) {
@@ -333,42 +280,22 @@ public abstract class AbstractDinoMount extends AbstractChestedAnimal {
     }
 
     @Override
-    public boolean isSaddled() {
-        return this.getFlag(4);
-    }
+    public boolean isSaddled() {return this.getFlag(4);}
 
     @Override
-    public boolean isArmor(ItemStack itemStack) {
-        return itemStack.getItem() instanceof DinosaurArmorItem;
-    }
+    public boolean isArmor(ItemStack itemStack) {return itemStack.getItem() instanceof DinosaurArmorItem;}
 
-    public boolean isBedroll(ItemStack itemStack) {
-        return itemStack.is(DDDTags.Items.BEDROLL_BEDS);
-    }
+    public boolean isBedroll(ItemStack itemStack) {return itemStack.is(DDDTags.Items.BEDROLL_BEDS);}
 
     @Override
-    public double getPassengersRidingOffset() {
-        return super.getPassengersRidingOffset() - 0.25D;
-    }
+    public double getPassengersRidingOffset() {return super.getPassengersRidingOffset() - 0.25D;}
 
-    public enum Gender {
-        FEMALE,
-        MALE
-    }
-
-    public boolean isFemale() {
-        return this.getGender() == 0;
-    }
-    public boolean isMale() {
-        return this.getGender() == 1;
-    }
+    public enum Gender {FEMALE, MALE}
+    public boolean isFemale() {return this.getGender() == 0;}
+    public boolean isMale() {return this.getGender() == 1;}
     public static final EntityDataAccessor<Integer> GENDER = SynchedEntityData.defineId(AbstractDinoMount.class, EntityDataSerializers.INT);
-    public int getGender() {
-        return this.entityData.get(GENDER);
-    }
-    public void setGender(int gender) {
-        this.entityData.set(GENDER, gender);
-    }
+    public int getGender() {return this.entityData.get(GENDER);}
+    public void setGender(int gender) {this.entityData.set(GENDER, gender);}
 
     public static final EntityDataAccessor<Integer> VARIANT = SynchedEntityData.defineId(AbstractDinoMount.class, EntityDataSerializers.INT);
     public int getVariant() {return this.entityData.get(VARIANT);}
@@ -388,7 +315,6 @@ public abstract class AbstractDinoMount extends AbstractChestedAnimal {
         if (player instanceof ServerPlayer) {
             CriteriaTriggers.TAME_ANIMAL.trigger((ServerPlayer)player, this);
         }
-
     }
 
     public InteractionResult mobInteract(Player player, InteractionHand hand) {
@@ -490,29 +416,15 @@ public abstract class AbstractDinoMount extends AbstractChestedAnimal {
     }
 
     @Override
-    public boolean canWearArmor() {
-        return false;
-    }
-
-    public boolean canHoldBedroll() {
-        return false;
-    }
-
-    public boolean canWearCarpet() {
-        return false;
-    }
+    public boolean canWearArmor() {return false;}
+    public boolean canHoldBedroll() {return false;}
+    public boolean canWearCarpet() {return false;}
 
 //    @Override
-//    public boolean canPerformRearing() {
-//        return false;
-//    }
+//    public boolean canPerformRearing() {return false;}
 
-    public ItemStack getDecorItem() {
-        return this.entityData.get(DECOR_ITEM);
-    }
-    public void setDecorItem(ItemStack decorItem) {
-        this.entityData.set(DECOR_ITEM, decorItem);
-    }
+    public ItemStack getDecorItem() {return this.entityData.get(DECOR_ITEM);}
+    public void setDecorItem(ItemStack decorItem) {this.entityData.set(DECOR_ITEM, decorItem);}
     public static final EntityDataAccessor<ItemStack> DECOR_ITEM = SynchedEntityData.defineId(AbstractDinoMount.class, EntityDataSerializers.ITEM_STACK);
 
     @Override
@@ -523,7 +435,6 @@ public abstract class AbstractDinoMount extends AbstractChestedAnimal {
         this.entityData.define(VARIANT, 0);
         this.entityData.define(DECOR_ITEM, ItemStack.EMPTY);
         this.entityData.define(DATA_OWNERUUID_ID, Optional.empty());
-
     }
 
     @Override
@@ -621,13 +532,9 @@ public abstract class AbstractDinoMount extends AbstractChestedAnimal {
         this.entityData.set(DATA_OWNERUUID_ID, Optional.ofNullable(p_21817_));
     }
 
-    public boolean isOwnedBy(LivingEntity entity) {
-        return entity == this.getOwner();
-    }
+    public boolean isOwnedBy(LivingEntity entity) {return entity == this.getOwner();}
 
-    public ItemStack getArmor() {
-        return this.getItemBySlot(EquipmentSlot.CHEST);
-    }
+    public ItemStack getArmor() {return this.getItemBySlot(EquipmentSlot.CHEST);}
 
     public void setArmor(ItemStack itemStack) {
         this.setItemSlot(EquipmentSlot.CHEST, itemStack);
@@ -650,10 +557,7 @@ public abstract class AbstractDinoMount extends AbstractChestedAnimal {
         }
     }
 
-    public ItemStack getBedroll() {
-        return this.getItemBySlot(EquipmentSlot.CHEST);
-    }
-
+    public ItemStack getBedroll() {return this.getItemBySlot(EquipmentSlot.CHEST);}
     public void setBedroll(ItemStack itemStack) {
         this.setItemSlot(EquipmentSlot.CHEST, itemStack);
         this.setDropChance(EquipmentSlot.CHEST, 0f);
@@ -670,17 +574,9 @@ public abstract class AbstractDinoMount extends AbstractChestedAnimal {
         }
     }
 
-    public int saddleSlot() {
-        return 0;
-    }
-
-    public int armorSlot() {
-        return 1;
-    }
-
-    public int decorSlot() {
-        return 1;
-    }
+    public int saddleSlot() {return 0;}
+    public int armorSlot() {return 1;}
+    public int decorSlot() {return 1;}
 
     @Override
     public void containerChanged(Container container) {
@@ -738,13 +634,8 @@ public abstract class AbstractDinoMount extends AbstractChestedAnimal {
         }
 
         public boolean canUse() {
-            if (!net.minecraftforge.event.ForgeEventFactory.getMobGriefingEvent(this.entity.level(), this.entity)) {
-                return false;
-            }
-            if (entity.isTamed()) {
-                return false;
-            }
-
+            if (!net.minecraftforge.event.ForgeEventFactory.getMobGriefingEvent(this.entity.level(), this.entity)) return false;
+            if (entity.isTamed()) return false;
             return super.canUse();
         }
 

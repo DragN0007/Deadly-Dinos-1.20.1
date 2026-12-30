@@ -2,6 +2,7 @@ package com.dragn0007.deadlydinos.entities.dinos.amargasaurus;
 
 import com.dragn0007.deadlydinos.DeadlyDinos;
 import com.dragn0007.deadlydinos.client.DinoLook;
+import com.dragn0007.deadlydinos.entities.dinos.acrocanthosaurus.AcrocanthosaurusModel;
 import net.minecraft.resources.ResourceLocation;
 import software.bernie.geckolib.core.animatable.model.CoreGeoBone;
 import software.bernie.geckolib.core.animation.AnimationState;
@@ -45,25 +46,22 @@ public class AmargasaurusModel extends DefaultedEntityGeoModel<Amargasaurus> {
         }
     }
 
+    public enum Variant {
+        BLACK("black.png"),
+        BROWN("brown.png"),
+        BLUE("blue.png"),
+        STONE("stone.png"),
+        MELANISTIC("melanistic.png"),
+        ALBINO("albino.png");
 
-    public enum FemaleVariant {
-        BLUE(new ResourceLocation(DeadlyDinos.MODID, "textures/entity/amargasaurus/female_blue.png")),
-        IVORY(new ResourceLocation(DeadlyDinos.MODID, "textures/entity/amargasaurus/female_ivory.png")),
-        PURPLE(new ResourceLocation(DeadlyDinos.MODID, "textures/entity/amargasaurus/female_purple.png")),
-        SILVER(new ResourceLocation(DeadlyDinos.MODID, "textures/entity/amargasaurus/female_silver.png"));
-        public final ResourceLocation resourceLocation;
-        FemaleVariant(ResourceLocation resourceLocation) {this.resourceLocation = resourceLocation;}
-        public static FemaleVariant variantFromOrdinal(int variant) { return FemaleVariant.values()[variant % FemaleVariant.values().length];}
-    }
-
-    public enum MaleVariant {
-        BLUE(new ResourceLocation(DeadlyDinos.MODID, "textures/entity/amargasaurus/male_blue.png")),
-        IVORY(new ResourceLocation(DeadlyDinos.MODID, "textures/entity/amargasaurus/male_ivory.png")),
-        PURPLE(new ResourceLocation(DeadlyDinos.MODID, "textures/entity/amargasaurus/male_purple.png")),
-        SILVER(new ResourceLocation(DeadlyDinos.MODID, "textures/entity/amargasaurus/male_silver.png"));
-        public final ResourceLocation resourceLocation;
-        MaleVariant(ResourceLocation resourceLocation) {this.resourceLocation = resourceLocation;}
-        public static MaleVariant variantFromOrdinal(int variant) { return MaleVariant.values()[variant % MaleVariant.values().length];}
+        private final ResourceLocation male;
+        private final ResourceLocation female;
+        Variant(String name) {
+            this.male = new ResourceLocation(DeadlyDinos.MODID, "textures/entity/acrocanthosaurus/male/" + name);
+            this.female = new ResourceLocation(DeadlyDinos.MODID, "textures/entity/acrocanthosaurus/female/" + name);
+        }
+        public ResourceLocation getGenderLoc(boolean isMale) {return isMale ? male : female;}
+        public static AcrocanthosaurusModel.Variant variantFromOrdinal(int variant) {return AcrocanthosaurusModel.Variant.values()[variant % AcrocanthosaurusModel.Variant.values().length];}
     }
 
     public static final ResourceLocation MODEL = new ResourceLocation(DeadlyDinos.MODID, "geo/amargasaurus.geo.json");

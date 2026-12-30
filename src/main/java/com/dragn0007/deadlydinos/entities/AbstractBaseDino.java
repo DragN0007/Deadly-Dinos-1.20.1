@@ -140,7 +140,7 @@ public abstract class AbstractBaseDino extends Animal implements ContainerListen
       if (!this.isSilent()) {
          SoundEvent soundevent = this.getEatingSound();
          if (soundevent != null) {
-            this.level().playSound((Player)null, this.getX(), this.getY(), this.getZ(), soundevent, this.getSoundSource(), 1.0F, 1.0F + (this.random.nextFloat() - this.random.nextFloat()) * 0.2F);
+            this.level().playSound(null, this.getX(), this.getY(), this.getZ(), soundevent, this.getSoundSource(), 1.0F, 1.0F + (this.random.nextFloat() - this.random.nextFloat()) * 0.2F);
          }
       }
 
@@ -217,9 +217,7 @@ public abstract class AbstractBaseDino extends Animal implements ContainerListen
       if (!p_30585_.liquid()) {
          BlockState blockstate = this.level().getBlockState(p_30584_.above());
          SoundType soundtype = p_30585_.getSoundType(level(), p_30584_, this);
-         if (blockstate.is(Blocks.SNOW)) {
-            soundtype = blockstate.getSoundType(level(), p_30584_, this);
-         }
+         if (blockstate.is(Blocks.SNOW)) soundtype = blockstate.getSoundType(level(), p_30584_, this);
 
          if (this.isVehicle() && this.canGallop) {
             ++this.gallopSoundCounter;
@@ -233,7 +231,6 @@ public abstract class AbstractBaseDino extends Animal implements ContainerListen
          } else {
             this.playSound(SoundEvents.HORSE_STEP, soundtype.getVolume() * 0.15F, soundtype.getPitch());
          }
-
       }
    }
 

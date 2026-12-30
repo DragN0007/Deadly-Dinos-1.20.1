@@ -292,8 +292,6 @@ public abstract class AbstractTamableDino extends TamableAnimal {
         public SearchForHerbivoreFoodGoal() {super(AbstractTamableDino.this, AbstractDino.DESIRABLE_HERBIVORE_LOOT, 1.0D, 20.0D);}
 
         @Override
-        protected boolean canSeek() {
-            return !isTame();
-        }
+        protected boolean canSeek() {return !isTame();}
     }
 }
