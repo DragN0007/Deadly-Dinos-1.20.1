@@ -15,24 +15,22 @@ public class AnurognathusModel extends DefaultedEntityGeoModel<Anurognathus> {
         DinoLook.head(this, animationState, "neck", "head");
     }
 
-    public enum FemaleVariant {
-        RED(new ResourceLocation(DeadlyDinos.MODID, "textures/entity/anurognathus/female_red.png")),
-        BROWN(new ResourceLocation(DeadlyDinos.MODID, "textures/entity/anurognathus/female_brown.png")),
-        SILVER(new ResourceLocation(DeadlyDinos.MODID, "textures/entity/anurognathus/female_silver.png")),
-        TAN(new ResourceLocation(DeadlyDinos.MODID, "textures/entity/anurognathus/female_tan.png"));
-        public final ResourceLocation resourceLocation;
-        FemaleVariant(ResourceLocation resourceLocation) {this.resourceLocation = resourceLocation;}
-        public static FemaleVariant variantFromOrdinal(int variant) { return FemaleVariant.values()[variant % FemaleVariant.values().length];}
-    }
+    public enum Variant {
+        SILVER("silver.png"),
+        BROWN("brown.png"),
+        RED("red.png"),
+        TAN("tan.png"),
+        MELANISTIC("melanistic.png"),
+        ALBINO("albino.png");
 
-    public enum MaleVariant {
-        RED(new ResourceLocation(DeadlyDinos.MODID, "textures/entity/anurognathus/male_red.png")),
-        BROWN(new ResourceLocation(DeadlyDinos.MODID, "textures/entity/anurognathus/male_brown.png")),
-        SILVER(new ResourceLocation(DeadlyDinos.MODID, "textures/entity/anurognathus/male_silver.png")),
-        TAN(new ResourceLocation(DeadlyDinos.MODID, "textures/entity/anurognathus/male_tan.png"));
-        public final ResourceLocation resourceLocation;
-        MaleVariant(ResourceLocation resourceLocation) {this.resourceLocation = resourceLocation;}
-        public static MaleVariant variantFromOrdinal(int variant) { return MaleVariant.values()[variant % MaleVariant.values().length];}
+        private final ResourceLocation male;
+        private final ResourceLocation female;
+        Variant(String name) {
+            this.male = new ResourceLocation(DeadlyDinos.MODID, "textures/entity/anurognathus/male/" + name);
+            this.female = new ResourceLocation(DeadlyDinos.MODID, "textures/entity/anurognathus/female/" + name);
+        }
+        public ResourceLocation getGenderLoc(boolean isMale) {return isMale ? male : female;}
+        public static Variant variantFromOrdinal(int variant) {return Variant.values()[variant % Variant.values().length];}
     }
 
     public static final ResourceLocation MODEL = new ResourceLocation(DeadlyDinos.MODID, "geo/anurognathus.geo.json");
@@ -43,9 +41,7 @@ public class AnurognathusModel extends DefaultedEntityGeoModel<Anurognathus> {
 
     @Override
     public ResourceLocation getTextureResource(Anurognathus object) {
-        if (object.isFemale()) return object.getFemaleTextureLocation();
-        else if (object.isMale()) return object.getMaleTextureLocation();
-        else return object.getFemaleTextureLocation();
+        return Variant.variantFromOrdinal(object.getVariant()).getGenderLoc(object.isMale());
     }
 
     @Override

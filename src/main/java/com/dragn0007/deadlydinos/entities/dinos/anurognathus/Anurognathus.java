@@ -16,9 +16,9 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
+import net.minecraft.tags.BiomeTags;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.DifficultyInstance;
 import net.minecraft.world.InteractionHand;
@@ -43,6 +43,7 @@ import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.phys.Vec3;
+import net.minecraftforge.common.Tags;
 import net.minecraftforge.event.ForgeEventFactory;
 import software.bernie.geckolib.animatable.GeoEntity;
 import software.bernie.geckolib.core.animatable.GeoAnimatable;
@@ -254,22 +255,12 @@ public class Anurognathus extends AbstractTamableDino implements GeoEntity, Flyi
 		return this.geoCache;
 	}
 
-	public float getVoicePitch() {
-		return getPitch(this.random);
-	}
-
-	public static float getPitch(RandomSource source) {
-		return (source.nextFloat() - source.nextFloat()) * 0.2F + 2.5F;
-	}
+	public float getVoicePitch() {return getPitch(this.random);}
+	public static float getPitch(RandomSource source) {return (source.nextFloat() - source.nextFloat()) * 0.2F + 2.5F;}
 
 	@Nullable
-	public SoundEvent getAmbientSound() {
-		return getAmbient(this.level(), this.level().random);
-	}
-
-	public static SoundEvent getAmbient(Level level, RandomSource source) {
-		return DDDSoundEvents.RAPTOR_AMBIENT.get();
-	}
+	public SoundEvent getAmbientSound() {return getAmbient(this.level(), this.level().random);}
+	public static SoundEvent getAmbient(Level level, RandomSource source) {return DDDSoundEvents.RAPTOR_AMBIENT.get();}
 
 	public SoundEvent getDeathSound() {
 		super.getDeathSound();
@@ -285,39 +276,38 @@ public class Anurognathus extends AbstractTamableDino implements GeoEntity, Flyi
 		this.playSound(SoundEvents.WOLF_STEP, 0.15F, 1.0F);
 	}
 
-	// Generates the base texture
-	public ResourceLocation getFemaleTextureLocation() {
-		return AnurognathusModel.FemaleVariant.variantFromOrdinal(getVariant()).resourceLocation;
-	}
-
-	public ResourceLocation getMaleTextureLocation() {
-		return AnurognathusModel.MaleVariant.variantFromOrdinal(getVariant()).resourceLocation;
-	}
-
 	@Override
 	@Nullable
 	public SpawnGroupData finalizeSpawn(ServerLevelAccessor serverLevelAccessor, DifficultyInstance instance, MobSpawnType spawnType, @Nullable SpawnGroupData data, @Nullable CompoundTag tag) {
 		if (data == null) data = new AgeableMobGroupData(0.2F);
-
 		setGender(random.nextInt(Gender.values().length));
-
-		if (this.isFemale()) {
-			setVariant(random.nextInt(AnurognathusModel.FemaleVariant.values().length));
-		} else if (this.isMale()) {
-			setVariant(random.nextInt(AnurognathusModel.MaleVariant.values().length));
-		}
-
+		this.setColor();
 		return super.finalizeSpawn(serverLevelAccessor, instance, spawnType, data, tag);
 	}
 
-	public boolean canParent() {
-		return !this.isBaby() && this.isInLove();
+	public void setColor() {
+		if (random.nextDouble() <= 0.02) {
+			int[] variants = {4,5}; //pick between rare melanistic & albino 2% of the time
+			int randomIndex = this.random.nextInt(variants.length);
+			this.setVariant(variants[randomIndex]);
+		} else { //pick a biome-specific common skin 88% of the time
+			if (random.nextDouble() > 0.02 && random.nextDouble() <= 0.90) {
+				if (this.getBiomeIn(BiomeTags.IS_HILL)) this.setVariant(0);
+				if (this.getBiomeIn(BiomeTags.IS_FOREST)) this.setVariant(1);
+				if (this.getBiomeIn(Tags.Biomes.IS_HOT_OVERWORLD)) this.setVariant(2);
+				if (this.getBiomeIn(Tags.Biomes.IS_DRY_OVERWORLD)) this.setVariant(3);
+			} else {
+				int[] variants = {0,1,2,3}; //pick a random un/common skin 10% of the time
+				int randomIndex = this.random.nextInt(variants.length);
+				this.setVariant(variants[randomIndex]);
+			}
+		}
 	}
 
+	public boolean canParent() {return !this.isBaby() && this.isInLove();}
+
 	@Override
-	public Item fertilizedEgg() {
-		return DDDItems.FERTILIZED_ANUROGNATHUS_EGG.get();
-	}
+	public Item fertilizedEgg() {return DDDItems.FERTILIZED_ANUROGNATHUS_EGG.get();}
 
 	protected static final EntityDataAccessor<Byte> DATA_FLAGS_ID = SynchedEntityData.defineId(Anurognathus.class, EntityDataSerializers.BYTE);
 
