@@ -1,6 +1,5 @@
 package com.dragn0007.deadlydinos.entities;
 
-import com.dragn0007.deadlydinos.effects.DDDEffects;
 import com.dragn0007.deadlydinos.util.DDDTags;
 import com.dragn0007.deadlydinos.util.DeadlyDinosCommonConfig;
 import net.minecraft.core.BlockPos;
@@ -16,7 +15,9 @@ import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.AgeableMob;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.world.entity.animal.Animal;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.projectile.AbstractArrow;
@@ -176,4 +177,16 @@ public final class DinoCare {
     public static void aeromonas(LivingEntity target) {
         target.addEffect(new MobEffectInstance(DDDEffects.AEROMONAS.get(), MobEffectInstance.INFINITE_DURATION, 0, true, false, true));
     }
+
+    // spawns a wild baby; gneder and variant follow the species' own finalizeSpawn
+    // meant for DinoEggBlock.tick() use
+    public static void hatchBaby(ServerLevel level, EntityType<?> dino, double x, double y, double z, float yRot) {
+        if (!(dino.create(level) instanceof AgeableMob baby)) return;
+        baby.moveTo(x, y, z, yRot, 0.0F);
+        baby.finalizeSpawn(level, level.getCurrentDifficultyAt(baby.blockPosition()), MobSpawnType.BREEDING, null, null);
+        baby.setAge(-24000);
+        level.addFreshEntity(baby);
+    }
+
+
 }

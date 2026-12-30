@@ -3,6 +3,7 @@ package com.dragn0007.deadlydinos.blocks;
 import com.dragn0007.deadlydinos.DeadlyDinos;
 import com.dragn0007.deadlydinos.blocks.custom.ElectricIronBarsBlock;
 import com.dragn0007.deadlydinos.blocks.custom.SupplyBox;
+import com.dragn0007.deadlydinos.entities.EntityTypes;
 import com.dragn0007.deadlydinos.items.DDDItems;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
@@ -18,6 +19,7 @@ import net.minecraftforge.registries.RegistryObject;
 
 import java.util.function.Supplier;
 
+import static com.dragn0007.dragncrops.blocks.COBlocks.registerBlockWithoutItem;
 import static net.minecraft.world.level.block.Blocks.*;
 
 public class DDDBlocks {
