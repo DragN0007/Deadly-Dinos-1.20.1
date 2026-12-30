@@ -3,7 +3,7 @@
 	"minecraft:geometry": [
 		{
 			"description": {
-				"identifier": "geometry.amargasaurus.copyright.dragn0007",
+				"identifier": "geometry.unknown",
 				"texture_width": 128,
 				"texture_height": 128,
 				"visible_bounds_width": 29,
@@ -522,8 +522,8 @@
 					"rotation": [-22.54624, 0, -1.08482],
 					"cubes": [
 						{
-							"origin": [-10.01703, 91.16463, -95.54608],
-							"size": [20.03406, 11.07267, 7.11813],
+							"origin": [-10.01703, 93.16463, -95.54608],
+							"size": [20.03406, 9.07267, 5.91813],
 							"pivot": [0, 96.70098, -91.59154],
 							"rotation": [60, 0, 0],
 							"uv": {

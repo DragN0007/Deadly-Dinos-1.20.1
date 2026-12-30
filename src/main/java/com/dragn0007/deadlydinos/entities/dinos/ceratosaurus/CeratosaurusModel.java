@@ -12,27 +12,26 @@ public class CeratosaurusModel extends DefaultedEntityGeoModel<Ceratosaurus> {
     @Override
     public void setCustomAnimations(Ceratosaurus animatable, long instanceId, AnimationState<Ceratosaurus> animationState) {
         DinoLook.head(this, animationState, "neck");
-        DinoLook.tail(this, animationState, animatable);
+        DinoLook.tailSwing(this, animatable, animatable.tailSwing);
     }
 
-    public enum FemaleVariant {
-        BROWN(new ResourceLocation(DeadlyDinos.MODID, "textures/entity/ceratosaurus/male_brown.png")),
-        LILAC(new ResourceLocation(DeadlyDinos.MODID, "textures/entity/ceratosaurus/male_lilac.png")),
-        MAHOGANY(new ResourceLocation(DeadlyDinos.MODID, "textures/entity/ceratosaurus/male_mahogany.png")),
-        TAN(new ResourceLocation(DeadlyDinos.MODID, "textures/entity/ceratosaurus/male_tan.png"));
-        public final ResourceLocation resourceLocation;
-        FemaleVariant(ResourceLocation resourceLocation) {this.resourceLocation = resourceLocation;}
-        public static FemaleVariant variantFromOrdinal(int variant) { return FemaleVariant.values()[variant % FemaleVariant.values().length];}
-    }
+    public enum Variant {
+        BROWN("brown.png"),
+        LILAC("lilac.png"),
+        MAHOGANY("mahogany.png"),
+        SILVER("silver.png"),
+        TAN("tan.png"),
+        MELANISTIC("melanistic.png"),
+        ALBINO("albino.png");
 
-    public enum MaleVariant {
-        BROWN(new ResourceLocation(DeadlyDinos.MODID, "textures/entity/ceratosaurus/male_brown.png")),
-        LILAC(new ResourceLocation(DeadlyDinos.MODID, "textures/entity/ceratosaurus/male_lilac.png")),
-        MAHOGANY(new ResourceLocation(DeadlyDinos.MODID, "textures/entity/ceratosaurus/male_mahogany.png")),
-        TAN(new ResourceLocation(DeadlyDinos.MODID, "textures/entity/ceratosaurus/male_tan.png"));
-        public final ResourceLocation resourceLocation;
-        MaleVariant(ResourceLocation resourceLocation) {this.resourceLocation = resourceLocation;}
-        public static MaleVariant variantFromOrdinal(int variant) { return MaleVariant.values()[variant % MaleVariant.values().length];}
+        private final ResourceLocation male;
+        private final ResourceLocation female;
+        Variant(String name) {
+            this.male = new ResourceLocation(DeadlyDinos.MODID, "textures/entity/ceratosaurus/male/" + name);
+            this.female = new ResourceLocation(DeadlyDinos.MODID, "textures/entity/ceratosaurus/female/" + name);
+        }
+        public ResourceLocation getGenderLoc(boolean isMale) {return isMale ? male : female;}
+        public static Variant variantFromOrdinal(int variant) {return Variant.values()[variant % Variant.values().length];}
     }
 
     public static final ResourceLocation MODEL = new ResourceLocation(DeadlyDinos.MODID, "geo/ceratosaurus.geo.json");
@@ -43,9 +42,7 @@ public class CeratosaurusModel extends DefaultedEntityGeoModel<Ceratosaurus> {
 
     @Override
     public ResourceLocation getTextureResource(Ceratosaurus object) {
-        if (object.isFemale()) return object.getFemaleTextureLocation();
-        else if (object.isMale()) return object.getMaleTextureLocation();
-        else return object.getFemaleTextureLocation();
+        return Variant.variantFromOrdinal(object.getVariant()).getGenderLoc(object.isMale());
     }
 
     @Override
