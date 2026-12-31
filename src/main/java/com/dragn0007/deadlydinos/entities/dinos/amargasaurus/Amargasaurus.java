@@ -20,7 +20,6 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
-import net.minecraft.tags.BiomeTags;
 import net.minecraft.world.DifficultyInstance;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.effect.MobEffect;
@@ -40,7 +39,6 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
-import net.minecraftforge.common.Tags;
 import software.bernie.geckolib.animatable.GeoEntity;
 import software.bernie.geckolib.core.animatable.GeoAnimatable;
 import software.bernie.geckolib.core.animatable.instance.AnimatableInstanceCache;
@@ -50,6 +48,8 @@ import software.bernie.geckolib.core.object.PlayState;
 import software.bernie.geckolib.util.GeckoLibUtil;
 
 import javax.annotation.Nullable;
+import java.util.ArrayList;
+import java.util.List;
 
 public class Amargasaurus extends AbstractDinoMount implements GeoEntity {
 
@@ -313,23 +313,27 @@ public class Amargasaurus extends AbstractDinoMount implements GeoEntity {
 	}
 
 	public void setColor() {
-		if (random.nextDouble() <= 0.02) {
-			int[] variants = {5,6}; //pick between rare melanistic & albino 2% of the time
-			int randomIndex = this.random.nextInt(variants.length);
-			this.setVariant(variants[randomIndex]);
-		} else { //pick a biome-specific common skin 88% of the time
-			if (random.nextDouble() > 0.02 && random.nextDouble() <= 0.90) {
-				if (this.getBiomeIn(BiomeTags.IS_HILL)) this.setVariant(0);
-				if (this.getBiomeIn(Tags.Biomes.IS_WET)) this.setVariant(1);
-				if (this.getBiomeIn(Tags.Biomes.IS_COLD)) this.setVariant(2);
-				if (this.getBiomeIn(Tags.Biomes.IS_SANDY)) this.setVariant(3);
-				if (this.getBiomeIn(BiomeTags.IS_FOREST)) this.setVariant(4);
-			} else {
-				int[] variants = {0,1,2,3,4}; //pick a random un/common skin 10% of the time
-				int randomIndex = this.random.nextInt(variants.length);
-				this.setVariant(variants[randomIndex]);
+		double roll = random.nextDouble(); //our rarity dice roll, from 1-100
+		List<AmargasaurusModel.Variant> biomeBasedCommon = new ArrayList<>(); //commons based on the biome
+		List<AmargasaurusModel.Variant> allCommons = new ArrayList<>(); //any common
+		for (AmargasaurusModel.Variant variant : AmargasaurusModel.Variant.values()) {
+			boolean matchesBiome = this.getBiomeIn(variant.getBiome());
+			if (variant.getRarity() == 0.90) {
+				allCommons.add(variant);
+				if (matchesBiome) biomeBasedCommon.add(variant);
+			} else if (matchesBiome) {
+				if (roll < variant.getRarity()) {
+					this.setVariant(variant.ordinal());
+					return;
+				} roll -= variant.getRarity();
 			}
 		}
+
+		List<AmargasaurusModel.Variant> variantList = !biomeBasedCommon.isEmpty() ? biomeBasedCommon : allCommons;
+		if (!variantList.isEmpty()) {
+			AmargasaurusModel.Variant variant = variantList.get(random.nextInt(variantList.size()));
+			this.setVariant(variant.ordinal());
+		} else this.setVariant(0);
 	}
 
 	public boolean canParent() {return !this.isVehicle() && !this.isBaby() && this.isInLove();}

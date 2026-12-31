@@ -4,6 +4,7 @@ import com.dragn0007.deadlydinos.DeadlyDinos;
 import com.dragn0007.deadlydinos.entities.AbstractDinoMount;
 import com.dragn0007.deadlydinos.entities.DDDAnimations;
 import com.dragn0007.deadlydinos.entities.DinoCare;
+import com.dragn0007.deadlydinos.entities.TailSwing;
 import com.dragn0007.deadlydinos.entities.ai.DinoOwnerHurtByTargetGoal;
 import com.dragn0007.deadlydinos.entities.ai.DinoOwnerHurtTargetGoal;
 import com.dragn0007.deadlydinos.entities.ai.herd.AbstractMountFollowHerdLeaderGoal;
@@ -49,6 +50,7 @@ import software.bernie.geckolib.core.object.PlayState;
 import software.bernie.geckolib.util.GeckoLibUtil;
 
 import javax.annotation.Nullable;
+import java.util.ArrayList;
 import java.util.List;
 
 public class Diplodocus extends AbstractDinoMount implements GeoEntity {
@@ -69,6 +71,8 @@ public class Diplodocus extends AbstractDinoMount implements GeoEntity {
 				.add(Attributes.MOVEMENT_SPEED, 0.24F)
 				.add(Attributes.FOLLOW_RANGE, 48D);
 	}
+
+	public final TailSwing tailSwing = new TailSwing();
 
 	public float getRiddenSpeed(Player player) {return (float)this.getAttributeValue(Attributes.MOVEMENT_SPEED) / 1.8F;}
 
@@ -378,23 +382,12 @@ public class Diplodocus extends AbstractDinoMount implements GeoEntity {
 		}
 	}
 
-	// Generates the base texture
-	public ResourceLocation getFemaleTextureLocation() {return DiplodocusModel.FemaleVariant.variantFromOrdinal(getVariant()).resourceLocation;}
-	public ResourceLocation getMaleTextureLocation() {return DiplodocusModel.MaleVariant.variantFromOrdinal(getVariant()).resourceLocation;}
-
 	@Override
 	@Nullable
 	public SpawnGroupData finalizeSpawn(ServerLevelAccessor serverLevelAccessor, DifficultyInstance instance, MobSpawnType spawnType, @Nullable SpawnGroupData data, @Nullable CompoundTag tag) {
 		if (data == null) data = new AgeableMobGroupData(0.2F);
-
 		setGender(random.nextInt(Gender.values().length));
-
-		if (this.isFemale()) {
-			setVariant(random.nextInt(DiplodocusModel.FemaleVariant.values().length));
-		} else if (this.isMale()) {
-			setVariant(random.nextInt(DiplodocusModel.MaleVariant.values().length));
-		}
-
+		this.setColor();
 		return super.finalizeSpawn(serverLevelAccessor, instance, spawnType, data, tag);
 	}
 
@@ -411,4 +404,28 @@ public class Diplodocus extends AbstractDinoMount implements GeoEntity {
 
 	@Override
 	public Item trophy() {return DDDItems.DIPLODOCUS_TROPHY.get();}
+
+	public void setColor() {
+		double roll = random.nextDouble(); //our rarity dice roll, from 1-100
+		List<DiplodocusModel.Variant> biomeBasedCommon = new ArrayList<>(); //commons based on the biome
+		List<DiplodocusModel.Variant> allCommons = new ArrayList<>(); //any common
+		for (DiplodocusModel.Variant variant : DiplodocusModel.Variant.values()) {
+			boolean matchesBiome = this.getBiomeIn(variant.getBiome());
+			if (variant.getRarity() == 0.90) {
+				allCommons.add(variant);
+				if (matchesBiome) biomeBasedCommon.add(variant);
+			} else if (matchesBiome) {
+				if (roll < variant.getRarity()) {
+					this.setVariant(variant.ordinal());
+					return;
+				} roll -= variant.getRarity();
+			}
+		}
+
+		List<DiplodocusModel.Variant> variantList = !biomeBasedCommon.isEmpty() ? biomeBasedCommon : allCommons;
+		if (!variantList.isEmpty()) {
+			DiplodocusModel.Variant variant = variantList.get(random.nextInt(variantList.size()));
+			this.setVariant(variant.ordinal());
+		} else this.setVariant(0);
+	}
 }

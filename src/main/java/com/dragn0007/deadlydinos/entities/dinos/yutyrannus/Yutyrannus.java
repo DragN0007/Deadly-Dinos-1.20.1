@@ -42,6 +42,8 @@ import software.bernie.geckolib.core.object.PlayState;
 import software.bernie.geckolib.util.GeckoLibUtil;
 
 import javax.annotation.Nullable;
+import java.util.ArrayList;
+import java.util.List;
 
 public class Yutyrannus extends AbstractDinoMount implements GeoEntity {
 
@@ -281,15 +283,27 @@ public class Yutyrannus extends AbstractDinoMount implements GeoEntity {
 	public DinoCare.BlockBreaking blockBreaking() {return DinoCare.BlockBreaking.MEDIUM;}
 
 	public void setColor() {
-		if (random.nextDouble() <= 0.02) {
-			int[] variants = {4,5}; //pick between rare melanistic & albino 2% of the time
-			int randomIndex = this.random.nextInt(variants.length);
-			this.setVariant(variants[randomIndex]);
-		} else {
-			int[] variants = {0,1,2,3};
-			int randomIndex = this.random.nextInt(variants.length);
-			this.setVariant(variants[randomIndex]);
+		double roll = random.nextDouble(); //our rarity dice roll, from 1-100
+		List<YutyrannusModel.Variant> biomeBasedCommon = new ArrayList<>(); //commons based on the biome
+		List<YutyrannusModel.Variant> allCommons = new ArrayList<>(); //any common
+		for (YutyrannusModel.Variant variant : YutyrannusModel.Variant.values()) {
+			boolean matchesBiome = this.getBiomeIn(variant.getBiome());
+			if (variant.getRarity() == 0.90) {
+				allCommons.add(variant);
+				if (matchesBiome) biomeBasedCommon.add(variant);
+			} else if (matchesBiome) {
+				if (roll < variant.getRarity()) {
+					this.setVariant(variant.ordinal());
+					return;
+				} roll -= variant.getRarity();
+			}
 		}
+
+		List<YutyrannusModel.Variant> variantList = !biomeBasedCommon.isEmpty() ? biomeBasedCommon : allCommons;
+		if (!variantList.isEmpty()) {
+			YutyrannusModel.Variant variant = variantList.get(random.nextInt(variantList.size()));
+			this.setVariant(variant.ordinal());
+		} else this.setVariant(0);
 	}
 
 	@Override

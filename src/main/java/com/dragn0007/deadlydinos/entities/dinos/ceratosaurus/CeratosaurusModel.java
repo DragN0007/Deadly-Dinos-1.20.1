@@ -3,6 +3,10 @@ package com.dragn0007.deadlydinos.entities.dinos.ceratosaurus;
 import com.dragn0007.deadlydinos.DeadlyDinos;
 import com.dragn0007.deadlydinos.client.DinoLook;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.tags.BiomeTags;
+import net.minecraft.tags.TagKey;
+import net.minecraft.world.level.biome.Biome;
+import net.minecraftforge.common.Tags;
 import software.bernie.geckolib.core.animation.AnimationState;
 import software.bernie.geckolib.model.DefaultedEntityGeoModel;
 
@@ -16,21 +20,27 @@ public class CeratosaurusModel extends DefaultedEntityGeoModel<Ceratosaurus> {
     }
 
     public enum Variant {
-        BROWN("brown.png"),
-        LILAC("lilac.png"),
-        MAHOGANY("mahogany.png"),
-        SILVER("silver.png"),
-        TAN("tan.png"),
-        MELANISTIC("melanistic.png"),
-        ALBINO("albino.png");
+        BROWN("brown.png", 0.90, Tags.Biomes.IS_DENSE),
+        LILAC("lilac.png", 0.90, BiomeTags.IS_HILL),
+        MAHOGANY("mahogany.png", 0.90, BiomeTags.IS_BADLANDS),
+        SILVER("silver.png", 0.90, BiomeTags.IS_MOUNTAIN),
+        TAN("tan.png", 0.90, Tags.Biomes.IS_HOT_OVERWORLD),
+        MELANISTIC("melanistic.png", 0.02, BiomeTags.IS_OVERWORLD),
+        ALBINO("albino.png", 0.02, BiomeTags.IS_OVERWORLD);
 
         private final ResourceLocation male;
         private final ResourceLocation female;
-        Variant(String name) {
+        private final double rarity;
+        private final TagKey<Biome> biome;
+        Variant(String name, double rarity, TagKey<Biome> biome) {
             this.male = new ResourceLocation(DeadlyDinos.MODID, "textures/entity/ceratosaurus/male/" + name);
             this.female = new ResourceLocation(DeadlyDinos.MODID, "textures/entity/ceratosaurus/female/" + name);
+            this.rarity = rarity;
+            this.biome = biome;
         }
         public ResourceLocation getGenderLoc(boolean isMale) {return isMale ? male : female;}
+        public double getRarity() {return rarity;}
+        public TagKey<Biome> getBiome() {return biome;}
         public static Variant variantFromOrdinal(int variant) {return Variant.values()[variant % Variant.values().length];}
     }
 

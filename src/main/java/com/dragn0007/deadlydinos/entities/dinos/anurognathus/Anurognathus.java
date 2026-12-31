@@ -18,7 +18,6 @@ import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
-import net.minecraft.tags.BiomeTags;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.DifficultyInstance;
 import net.minecraft.world.InteractionHand;
@@ -43,7 +42,6 @@ import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.phys.Vec3;
-import net.minecraftforge.common.Tags;
 import net.minecraftforge.event.ForgeEventFactory;
 import software.bernie.geckolib.animatable.GeoEntity;
 import software.bernie.geckolib.core.animatable.GeoAnimatable;
@@ -54,6 +52,8 @@ import software.bernie.geckolib.core.object.PlayState;
 import software.bernie.geckolib.util.GeckoLibUtil;
 
 import javax.annotation.Nullable;
+import java.util.ArrayList;
+import java.util.List;
 
 public class Anurognathus extends AbstractTamableDino implements GeoEntity, FlyingAnimal {
 
@@ -286,22 +286,27 @@ public class Anurognathus extends AbstractTamableDino implements GeoEntity, Flyi
 	}
 
 	public void setColor() {
-		if (random.nextDouble() <= 0.02) {
-			int[] variants = {4,5}; //pick between rare melanistic & albino 2% of the time
-			int randomIndex = this.random.nextInt(variants.length);
-			this.setVariant(variants[randomIndex]);
-		} else { //pick a biome-specific common skin 88% of the time
-			if (random.nextDouble() > 0.02 && random.nextDouble() <= 0.90) {
-				if (this.getBiomeIn(BiomeTags.IS_HILL)) this.setVariant(0);
-				if (this.getBiomeIn(BiomeTags.IS_FOREST)) this.setVariant(1);
-				if (this.getBiomeIn(Tags.Biomes.IS_HOT_OVERWORLD)) this.setVariant(2);
-				if (this.getBiomeIn(Tags.Biomes.IS_DRY_OVERWORLD)) this.setVariant(3);
-			} else {
-				int[] variants = {0,1,2,3}; //pick a random un/common skin 10% of the time
-				int randomIndex = this.random.nextInt(variants.length);
-				this.setVariant(variants[randomIndex]);
+		double roll = random.nextDouble(); //our rarity dice roll, from 1-100
+		List<AnurognathusModel.Variant> biomeBasedCommon = new ArrayList<>(); //commons based on the biome
+		List<AnurognathusModel.Variant> allCommons = new ArrayList<>(); //any common
+		for (AnurognathusModel.Variant variant : AnurognathusModel.Variant.values()) {
+			boolean matchesBiome = this.getBiomeIn(variant.getBiome());
+			if (variant.getRarity() == 0.90) {
+				allCommons.add(variant);
+				if (matchesBiome) biomeBasedCommon.add(variant);
+			} else if (matchesBiome) {
+				if (roll < variant.getRarity()) {
+					this.setVariant(variant.ordinal());
+					return;
+				} roll -= variant.getRarity();
 			}
 		}
+
+		List<AnurognathusModel.Variant> variantList = !biomeBasedCommon.isEmpty() ? biomeBasedCommon : allCommons;
+		if (!variantList.isEmpty()) {
+			AnurognathusModel.Variant variant = variantList.get(random.nextInt(variantList.size()));
+			this.setVariant(variant.ordinal());
+		} else this.setVariant(0);
 	}
 
 	public boolean canParent() {return !this.isBaby() && this.isInLove();}

@@ -10,7 +10,6 @@ import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
-import net.minecraft.tags.BiomeTags;
 import net.minecraft.world.DifficultyInstance;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.damagesource.DamageTypes;
@@ -30,7 +29,6 @@ import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraftforge.common.Tags;
 import software.bernie.geckolib.animatable.GeoEntity;
 import software.bernie.geckolib.core.animatable.GeoAnimatable;
 import software.bernie.geckolib.core.animatable.instance.AnimatableInstanceCache;
@@ -40,6 +38,8 @@ import software.bernie.geckolib.core.object.PlayState;
 import software.bernie.geckolib.util.GeckoLibUtil;
 
 import javax.annotation.Nullable;
+import java.util.ArrayList;
+import java.util.List;
 
 public class Acrocanthosaurus extends AbstractDino implements GeoEntity {
 
@@ -252,22 +252,27 @@ public class Acrocanthosaurus extends AbstractDino implements GeoEntity {
 	public DinoCare.BlockBreaking blockBreaking() {return DinoCare.BlockBreaking.LARGE;}
 
 	public void setColor() {
-		if (random.nextDouble() <= 0.02) {
-			int[] variants = {4,5}; //pick between rare melanistic & albino 2% of the time
-			int randomIndex = this.random.nextInt(variants.length);
-			this.setVariant(variants[randomIndex]);
-		} else { //pick a biome-specific common skin 88% of the time
-			if (random.nextDouble() > 0.02 && random.nextDouble() <= 0.90) {
-				if (this.getBiomeIn(BiomeTags.IS_SAVANNA)) this.setVariant(1); //savannah is technically plains, check for it first
-				if (this.getBiomeIn(Tags.Biomes.IS_PLAINS)) this.setVariant(0);
-				if (this.getBiomeIn(Tags.Biomes.IS_WET)) this.setVariant(2);
-				if (this.getBiomeIn(BiomeTags.IS_HILL)) this.setVariant(3);
-			} else {
-				int[] variants = {0,1,2,3}; //pick a random un/common skin 10% of the time
-				int randomIndex = this.random.nextInt(variants.length);
-				this.setVariant(variants[randomIndex]);
+		double roll = random.nextDouble(); //our rarity dice roll, from 1-100
+		List<AcrocanthosaurusModel.Variant> biomeBasedCommon = new ArrayList<>(); //commons based on the biome
+		List<AcrocanthosaurusModel.Variant> allCommons = new ArrayList<>(); //any common
+		for (AcrocanthosaurusModel.Variant variant : AcrocanthosaurusModel.Variant.values()) {
+			boolean matchesBiome = this.getBiomeIn(variant.getBiome());
+			if (variant.getRarity() == 0.90) {
+				allCommons.add(variant);
+				if (matchesBiome) biomeBasedCommon.add(variant);
+			} else if (matchesBiome) {
+				if (roll < variant.getRarity()) {
+					this.setVariant(variant.ordinal());
+					return;
+				} roll -= variant.getRarity();
 			}
 		}
+
+		List<AcrocanthosaurusModel.Variant> variantList = !biomeBasedCommon.isEmpty() ? biomeBasedCommon : allCommons;
+		if (!variantList.isEmpty()) {
+			AcrocanthosaurusModel.Variant variant = variantList.get(random.nextInt(variantList.size()));
+			this.setVariant(variant.ordinal());
+		} else this.setVariant(0);
 	}
 
 	@Override
