@@ -139,6 +139,10 @@ public class Parasaurolophus extends AbstractDinoMount implements GeoEntity {
 	@Override
 	public float getStepHeight() {return 1.6F;}
 
+	public double getMaxBackwards() {return 0.25;}
+	public double getAcceleration() {return 0.05;}
+	public float getTurnRate() {return 0.5F;}
+
 	public final AnimatableInstanceCache geoCache = GeckoLibUtil.createInstanceCache(this);
 
 	public <T extends GeoAnimatable> PlayState predicate(software.bernie.geckolib.core.animation.AnimationState<T> tAnimationState) {

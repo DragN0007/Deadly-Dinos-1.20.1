@@ -3,7 +3,7 @@
 	"minecraft:geometry": [
 		{
 			"description": {
-				"identifier": "geometry.eocarcharia.copyright.dragn0007",
+				"identifier": "geometry.unknown",
 				"texture_width": 128,
 				"texture_height": 128,
 				"visible_bounds_width": 19,
@@ -13,22 +13,7 @@
 			"bones": [
 				{
 					"name": "body",
-					"pivot": [0, 19.23714, -9.15048],
-					"cubes": [
-						{
-							"origin": [-0.00001, 47.50877, 7.68104],
-							"size": [0.00002, 8.3454, 15.63583],
-							"inflate": 0.01,
-							"uv": {
-								"north": {"uv": [64, 27], "uv_size": [1, 4]},
-								"east": {"uv": [83, 62], "uv_size": [8, 4]},
-								"south": {"uv": [5, 77], "uv_size": [1, 4]},
-								"west": {"uv": [85, 6], "uv_size": [8, 4]},
-								"up": {"uv": [11, 46], "uv_size": [1, 8]},
-								"down": {"uv": [41, 62], "uv_size": [1, -8]}
-							}
-						}
-					]
+					"pivot": [0, 19.23714, -9.15048]
 				},
 				{
 					"name": "body_piv",
@@ -75,6 +60,19 @@
 								"west": {"uv": [56, 32], "uv_size": [9, 12]},
 								"up": {"uv": [46, 77], "uv_size": [4, 9]},
 								"down": {"uv": [81, 15], "uv_size": [4, -9]}
+							}
+						},
+						{
+							"origin": [-0.00001, 47.50877, 7.68104],
+							"size": [0.00002, 8.3454, 15.63583],
+							"inflate": 0.01,
+							"uv": {
+								"north": {"uv": [64, 27], "uv_size": [1, 4]},
+								"east": {"uv": [83, 62], "uv_size": [8, 4]},
+								"south": {"uv": [5, 77], "uv_size": [1, 4]},
+								"west": {"uv": [85, 6], "uv_size": [8, 4]},
+								"up": {"uv": [11, 46], "uv_size": [1, 8]},
+								"down": {"uv": [41, 62], "uv_size": [1, -8]}
 							}
 						}
 					]
@@ -329,7 +327,7 @@
 					"cubes": [
 						{
 							"origin": [-7.21209, 32.92689, -57.34772],
-							"size": [14.42419, 7.86159, 5.05387],
+							"size": [14.42418, 7.86159, 5.05388],
 							"pivot": [0, 36.8577, -54.54],
 							"rotation": [37.5, 0, 0],
 							"uv": {

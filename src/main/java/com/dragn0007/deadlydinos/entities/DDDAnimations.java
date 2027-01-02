@@ -17,6 +17,7 @@ public class DDDAnimations {
         });
     }
 
+    public static final RawAnimation WALK_BACKWARDS = RawAnimation.begin().then("walk_backwards", Animation.LoopType.LOOP);
     public static final RawAnimation IDLE = RawAnimation.begin().then("idle", Animation.LoopType.LOOP);
     public static final RawAnimation WALK = RawAnimation.begin().then("walk", Animation.LoopType.LOOP);
     public static final RawAnimation RUN = RawAnimation.begin().then("run", Animation.LoopType.LOOP);

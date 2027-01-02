@@ -55,9 +55,7 @@ public class ForgeEvent {
         if (stack.is(DDDItems.GAUZE_WRAP.get())) {
             if (entity.hasEffect(DDDEffects.BLEEDING.get())) {
                 entity.removeEffect(DDDEffects.BLEEDING.get());
-                if (!player.getAbilities().instabuild) {
-                    stack.shrink(1);
-                }
+                if (!player.getAbilities().instabuild) stack.shrink(1);
             }
         }
 
@@ -82,9 +80,7 @@ public class ForgeEvent {
                     entity.removeEffect(MobEffects.MOVEMENT_SLOWDOWN);
                 }
 
-                if (!player.getAbilities().instabuild) {
-                    stack.shrink(1);
-                }
+                if (!player.getAbilities().instabuild) stack.shrink(1);
             }
 
             if (entity.hasEffect(DDDEffects.SEPSIS.get())) {
@@ -107,9 +103,7 @@ public class ForgeEvent {
                     entity.removeEffect(MobEffects.MOVEMENT_SLOWDOWN);
                 }
 
-                if (!player.getAbilities().instabuild) {
-                    stack.shrink(1);
-                }
+                if (!player.getAbilities().instabuild) stack.shrink(1);
             }
         }
 
@@ -131,9 +125,7 @@ public class ForgeEvent {
                     entity.removeEffect(MobEffects.CONFUSION);
                 }
 
-                if (!player.getAbilities().instabuild) {
-                    stack.shrink(1);
-                }
+                if (!player.getAbilities().instabuild) stack.shrink(1);
             }
         }
 
@@ -146,9 +138,7 @@ public class ForgeEvent {
                     entity.removeEffect(MobEffects.UNLUCK);
                 }
 
-                if (!player.getAbilities().instabuild) {
-                    stack.shrink(1);
-                }
+                if (!player.getAbilities().instabuild) stack.shrink(1);
             }
         }
 
@@ -167,10 +157,8 @@ public class ForgeEvent {
                     entity.removeEffect(MobEffects.HUNGER);
                 }
 
-                if (!player.getAbilities().instabuild) {
-                    stack.shrink(1);
+                if (!player.getAbilities().instabuild) stack.shrink(1);
                 }
-            }
             }
         }
     }

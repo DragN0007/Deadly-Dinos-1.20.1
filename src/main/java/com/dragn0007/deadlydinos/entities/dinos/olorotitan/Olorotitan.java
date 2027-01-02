@@ -303,6 +303,10 @@ public class Olorotitan extends AbstractDinoMount implements GeoEntity {
 	@Override
 	public float getStepHeight() {return 1.0F;}
 
+	public double getMaxBackwards() {return 0.25;}
+	public double getAcceleration() {return 0.06;}
+	public float getTurnRate() {return 0.6F;}
+
 	public final AnimatableInstanceCache geoCache = GeckoLibUtil.createInstanceCache(this);
 
 	public <T extends GeoAnimatable> PlayState predicate(software.bernie.geckolib.core.animation.AnimationState<T> tAnimationState) {

@@ -12,7 +12,6 @@ import com.dragn0007.deadlydinos.util.DeadlyDinosCommonConfig;
 import net.minecraft.advancements.CriteriaTriggers;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.nbt.ListTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
@@ -106,9 +105,7 @@ public abstract class AbstractDinoMount extends AbstractChestedAnimal {
     public boolean inRangeOfLeader() {return this.distanceToSqr(this.leader) <= 121.0D;}
     public void pathToLeader() {if (this.isFollower()) this.getNavigation().moveTo(this.leader, 1.0D);}
     public void addFollowers(Stream<? extends AbstractDinoMount> p_27534_) {
-        p_27534_.limit((long)(this.getMaxHerdSize() - this.packSize)).filter((mob) -> {
-            return mob != this;
-        }).forEach((mob) -> {
+        p_27534_.limit(this.getMaxHerdSize() - this.packSize).filter((mob) -> mob != this).forEach((mob) -> {
             mob.startFollowing(this);
         });
     }
@@ -122,6 +119,17 @@ public abstract class AbstractDinoMount extends AbstractChestedAnimal {
     public void stopFollowing() {
         this.leader.removeFollower();
         this.leader = null;
+    }
+
+    private int tameMeter = 0;
+    public int getTameMeter() {return tameMeter;}
+    public void setTameMeter(int meter) {tameMeter = meter;}
+    public void incrementTaming(int increment, Player player) {
+        this.setTameMeter(this.getTameMeter() + increment);
+        if (this.getTameMeter() >= 100) {
+            this.setTameMeter(100);
+            this.tame(player);
+        }
     }
 
     public boolean haltered = false;
@@ -208,30 +216,62 @@ public abstract class AbstractDinoMount extends AbstractChestedAnimal {
         if (this.getTarget() != null && !this.getTarget().isAlive() && huntCooldown == 0) huntCooldown = DeadlyDinosCommonConfig.HUNT_COOLDOWN.get();
     }
 
-    protected void tickRidden(Player player, Vec3 vec3) {
-        Vec2 vec2 = this.getRiddenRotation(player);
+    /*
+    getRiddenRotation and getRiddenInput reference & use code from the mod Horse Combat Controls,
+    which is found under the MIT License. You can find their repository and mod downloads here:
+    https://github.com/pitbox46/HorseCombatControls/tree/1.20.1
+    https://www.curseforge.com/minecraft/mc-mods/horse-combat-controls
 
-        float degrees = Mth.wrapDegrees(vec2.y - this.getYRot());
-        float playerXRot = vec2.x;
-        this.setXRot(vec2.x);
-        this.xRotO = this.getXRot();
-        float yRot = this.getYRot();
-        float maxHeadYRot = 25.0f;
-        this.yHeadRot = yRot + Mth.clamp(degrees, -maxHeadYRot, maxHeadYRot);
-        this.setXRot(playerXRot);
-        this.xRotO = this.getXRot();
+    The MIT License (MIT)
 
+    Permission is hereby granted, free of charge, to any person obtaining a copy
+    of this software and associated documentation files (the "Software"), to deal
+    in the Software without restriction, including without limitation the rights
+    to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+    copies of the Software, and to permit persons to whom the Software is
+    furnished to do so, subject to the following conditions:
 
-        if (Math.abs(degrees) > maxHeadYRot) {
-            float turnSpeed = 8.0f;
-            float yaw = yRot + Mth.clamp(degrees, -turnSpeed, turnSpeed);
-            this.setYRot(yaw);
-            this.yRotO = yaw;
-            this.yBodyRot = yaw;
-        } else {
-            this.yBodyRot = yRot;
-        }
+    The above copyright notice and this permission notice shall be included in
+    all copies or substantial portions of the Software.
+
+    THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+    IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+    FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+    AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+    LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+    OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
+    THE SOFTWARE.
+    */
+    private double speed = 0F;
+
+    public double getMaxSpeedScale() {return 1;}
+    public double getMaxBackwards() {return 0.25;}
+    public double getAcceleration() {return 0.05;}
+    public float getTurnRate() {return 0.5F;}
+
+    @Override
+    protected Vec2 getRiddenRotation(LivingEntity entity) {
+        float strafingMovement = entity.xxa * getTurnRate();
+        double deltaRotRaw = Math.atan(0.05 / Math.abs(speed)) * 180 / Math.PI;
+        double deltaRot = Math.min(deltaRotRaw, 10);
+        if (Math.abs(strafingMovement) == 0) deltaRot = 0;
+        return new Vec2(entity.getXRot() * 0.5F, (float) (getYRot() + (deltaRot * (strafingMovement < 0 ? 1:-1))));
     }
+
+    @Override
+    protected Vec3 getRiddenInput(Player player, Vec3 p_275506_) {
+        float forwardMovement = player.zza;
+
+        if (forwardMovement > 0 && speed < this.getMaxSpeedScale()) {
+            speed = Math.min(this.getMaxSpeedScale(), speed + this.getAcceleration());
+        } else if (forwardMovement < 0 && speed > -this.getMaxBackwards()) {
+            speed = Math.max(-this.getMaxBackwards(), speed - this.getAcceleration());
+        }
+
+        if (Math.abs(speed) < 0.05) speed *= 0.95;
+        return new Vec3(0, 0, speed);
+    }
+    // end of MIT code
 
     public boolean doneStalking = false;
     public boolean isDoneStalking() {return this.doneStalking;}
@@ -350,11 +390,6 @@ public abstract class AbstractDinoMount extends AbstractChestedAnimal {
             }
         }
 
-        if (DeadlyDinosCommonConfig.ALLOW_TAMING.get() && this.isBaby() && !this.isTamed() && this.isFood(itemStack) && this.random.nextInt(5) == 0 && !net.minecraftforge.event.ForgeEventFactory.onAnimalTame(this, player)) {
-            this.tame(player);
-            return InteractionResult.SUCCESS;
-        }
-
         if (this.isTamed() && this.isBaby() && this.isFood(itemStack)) {
             int i = this.getAge();
             this.usePlayerItem(player, hand, itemStack);
@@ -368,18 +403,12 @@ public abstract class AbstractDinoMount extends AbstractChestedAnimal {
                 return InteractionResult.sidedSuccess(this.level().isClientSide);
             }
 
-            if(this.isVehicle()) {
-                return super.mobInteract(player, hand);
-            }
+            if(this.isVehicle()) return super.mobInteract(player, hand);
 
             if(!this.hasChest() && itemStack.is(Blocks.CHEST.asItem()) && isOwnedBy(player)) {
                 this.setChest(true);
                 this.playChestEquipsSound();
-
-                if(!player.getAbilities().instabuild) {
-                    itemStack.shrink(1);
-                }
-
+                if(!player.getAbilities().instabuild) itemStack.shrink(1);
                 this.createInventory();
                 return InteractionResult.sidedSuccess(this.level().isClientSide);
             }
@@ -391,11 +420,7 @@ public abstract class AbstractDinoMount extends AbstractChestedAnimal {
         } else if (this.isTamed()) {
             if (this.isFood(itemStack) && this.getHealth() < this.getMaxHealth()) {
                 this.heal(2.0F);
-
-                if (!player.getAbilities().instabuild) {
-                    itemStack.shrink(1);
-                }
-
+                if (!player.getAbilities().instabuild) itemStack.shrink(1);
                 this.gameEvent(GameEvent.EAT, this);
                 return InteractionResult.SUCCESS;
             } else {
@@ -429,9 +454,6 @@ public abstract class AbstractDinoMount extends AbstractChestedAnimal {
     public boolean canHoldBedroll() {return false;}
     public boolean canWearCarpet() {return false;}
 
-//    @Override
-//    public boolean canPerformRearing() {return false;}
-
     public ItemStack getDecorItem() {return this.entityData.get(DECOR_ITEM);}
     public void setDecorItem(ItemStack decorItem) {this.entityData.set(DECOR_ITEM, decorItem);}
     public static final EntityDataAccessor<ItemStack> DECOR_ITEM = SynchedEntityData.defineId(AbstractDinoMount.class, EntityDataSerializers.ITEM_STACK);
@@ -450,22 +472,14 @@ public abstract class AbstractDinoMount extends AbstractChestedAnimal {
     public void addAdditionalSaveData(CompoundTag tag) {
         super.addAdditionalSaveData(tag);
         tag.putInt("Mode", this.entityData.get(MODE));
-        if (!this.inventory.getItem(1).isEmpty()) {
+        if (!this.inventory.getItem(1).isEmpty())
             tag.put("ArmorItem", this.inventory.getItem(1).save(new CompoundTag()));
-        }
-        if (!this.inventory.getItem(1).isEmpty()) {
+        if (!this.inventory.getItem(1).isEmpty())
             tag.put("DecorItem", this.inventory.getItem(1).save(new CompoundTag()));
-        }
-        if (!this.inventory.getItem(0).isEmpty()) {
+        if (!this.inventory.getItem(0).isEmpty())
             tag.put("SaddleItem", this.inventory.getItem(0).save(new CompoundTag()));
-        }
         tag.putBoolean("Chested", this.hasChest());
-        if (this.hasChest()) {
-            ListTag listtag = new ListTag();
-        }
-        if (this.getOwnerUUID() != null) {
-            tag.putUUID("Owner", this.getOwnerUUID());
-        }
+        if (this.getOwnerUUID() != null) tag.putUUID("Owner", this.getOwnerUUID());
         tag.putBoolean("HeldByReins", heldByReins);
         if (!heldByReins) return;
         Entity holder = this.getLeashHolder();
@@ -479,6 +493,7 @@ public abstract class AbstractDinoMount extends AbstractChestedAnimal {
         tag.putInt("Variant", this.getVariant());
         tag.putInt("Gender", this.getGender());
         tag.putBoolean("Haltered", this.isHaltered());
+        tag.putInt("TameMeter", this.tameMeter);
     }
 
     @Override
@@ -511,6 +526,7 @@ public abstract class AbstractDinoMount extends AbstractChestedAnimal {
         }
         this.setChest(tag.getBoolean("Chested"));
         this.updateContainerEquipment();
+
         UUID uuid;
         if (tag.hasUUID("Owner")) {
             uuid = tag.getUUID("Owner");
@@ -518,25 +534,26 @@ public abstract class AbstractDinoMount extends AbstractChestedAnimal {
             String s = tag.getString("Owner");
             uuid = OldUsersConverter.convertMobOwnerIfNecessary(this.getServer(), s);
         }
+
         if (uuid != null) {
             try {
                 this.setOwnerUUID(uuid);
                 this.setTamed(true);
-            } catch (Throwable throwable) {
-                this.setTamed(false);
-            }
+            } catch (Throwable throwable) {this.setTamed(false);}
         }
+
         if (tag.contains("EggLayTime")) this.eggTime = tag.getInt("EggLayTime");
         heldByReins = tag.getBoolean("HeldByReins");
         pendingHolder = tag.hasUUID("ReinsHolder") ? tag.getUUID("ReinsHolder") : null;
         if (tag.contains("Variant")) this.setVariant(tag.getInt("Variant"));
         if (tag.contains("Gender")) this.setGender(tag.getInt("Gender"));
-        if (tag.contains("Haltered")) this.setHaltered(tag.getBoolean("Haltered"));
+        this.setHaltered(tag.getBoolean("Haltered"));
+        this.tameMeter = tag.getInt("TameMeter");
     }
 
     @Nullable
     public UUID getOwnerUUID() {
-        return this.entityData.get(DATA_OWNERUUID_ID).orElse((UUID)null);
+        return this.entityData.get(DATA_OWNERUUID_ID).orElse(null);
     }
 
     public void setOwnerUUID(@Nullable UUID p_21817_) {
@@ -660,9 +677,7 @@ public abstract class AbstractDinoMount extends AbstractChestedAnimal {
                 BlockState blockstate = level.getBlockState(cropPos);
                 Block block = blockstate.getBlock();
 
-                if (block instanceof CropBlock) {
-                    level.removeBlock(cropPos, false);
-                }
+                if (block instanceof CropBlock) level.removeBlock(cropPos, false);
             }
         }
 
@@ -670,11 +685,8 @@ public abstract class AbstractDinoMount extends AbstractChestedAnimal {
             BlockState blockstate = levelReader.getBlockState(blockPos);
             if (blockstate.is(Blocks.FARMLAND)) {
                 blockstate = levelReader.getBlockState(blockPos.above());
-                if (blockstate.getBlock() instanceof CropBlock) {
-                    return true;
-                }
+                if (blockstate.getBlock() instanceof CropBlock) return true;
             }
-
             return false;
         }
     }

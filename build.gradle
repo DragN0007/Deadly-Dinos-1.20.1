@@ -77,7 +77,6 @@ minecraft {
 sourceSets.main.resources { srcDir 'src/generated/resources' }
 
 repositories {
-
     mavenLocal()
 
     maven {
@@ -88,13 +87,8 @@ repositories {
             includeGroup("com.eliotlash.mclib")
         }
 
-        maven {
-            url 'https://www.cursemaven.com'
-        }
-
-        maven {
-            url 'https://maven.blamejared.com'
-        }
+        maven {url 'https://www.cursemaven.com'}
+        maven {url 'https://maven.blamejared.com'}
     }
 }
 

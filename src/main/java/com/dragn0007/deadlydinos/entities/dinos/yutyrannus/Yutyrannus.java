@@ -151,7 +151,6 @@ public class Yutyrannus extends AbstractDinoMount implements GeoEntity {
 	}
 
 	public boolean hasSpeedEffect() {return this.hasEffect(MobEffects.MOVEMENT_SPEED);}
-
 	public void removeSpeedEffect() {DinoCare.removeOwnEffect(this, MobEffects.MOVEMENT_SPEED);}
 
 	// no arrow damage
@@ -162,6 +161,10 @@ public class Yutyrannus extends AbstractDinoMount implements GeoEntity {
 
 	@Override
 	public float getStepHeight() {return 1.6F;}
+
+	public double getMaxBackwards() {return 0.25;}
+	public double getAcceleration() {return 0.06;}
+	public float getTurnRate() {return 0.8F;}
 
 	public final AnimatableInstanceCache geoCache = GeckoLibUtil.createInstanceCache(this);
 

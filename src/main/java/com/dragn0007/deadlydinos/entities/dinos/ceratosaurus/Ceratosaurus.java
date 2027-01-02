@@ -90,9 +90,9 @@ public class Ceratosaurus extends AbstractDinoMount implements GeoEntity {
 
 		this.goalSelector.addGoal(0, new DinoOwnerHurtByTargetGoal(this));
 		this.goalSelector.addGoal(1, new DinoOwnerHurtTargetGoal(this));
-		this.goalSelector.addGoal(3, new SearchForCarnivoreFoodGoal());
+		this.goalSelector.addGoal(2, new SearchForCarnivoreFoodGoal());
 
-		this.goalSelector.addGoal(1, new AvoidEntityGoal<>(this, Player.class, 15.0F, 1.3F, 1.3F,
+		this.goalSelector.addGoal(3, new AvoidEntityGoal<>(this, Player.class, 15.0F, 1.3F, 1.3F,
 				entity -> entity instanceof Player && this.isBaby() && !this.isTamed()));
 
 		this.goalSelector.addGoal(1, new AvoidEntityGoal<>(this, LivingEntity.class, 15.0F, 1.8F, 1.8F,
@@ -150,6 +150,10 @@ public class Ceratosaurus extends AbstractDinoMount implements GeoEntity {
 
 	@Override
 	public float getStepHeight() {return 1F;}
+
+	public double getMaxBackwards() {return 0.25;}
+	public double getAcceleration() {return 0.06;}
+	public float getTurnRate() {return 0.7F;}
 
 	public final AnimatableInstanceCache geoCache = GeckoLibUtil.createInstanceCache(this);
 

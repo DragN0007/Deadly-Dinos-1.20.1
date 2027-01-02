@@ -261,6 +261,10 @@ public class Triceratops extends AbstractDinoMount implements GeoEntity {
 	@Override
 	public float getStepHeight() {return 1.0F;}
 
+	public double getMaxBackwards() {return 0.20;}
+	public double getAcceleration() {return 0.03;}
+	public float getTurnRate() {return 0.4F;}
+
 	public final AnimatableInstanceCache geoCache = GeckoLibUtil.createInstanceCache(this);
 
 	public <T extends GeoAnimatable> PlayState predicate(software.bernie.geckolib.core.animation.AnimationState<T> tAnimationState) {

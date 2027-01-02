@@ -4,11 +4,6 @@
   "itemGroup.ddd_food": "Deadly Dinos: Food & Medical",
   "itemGroup.ddd_blocks": "Deadly Dinos: Blocks",
 
-  "tooltip.deadlydinos.tamable.tooltip": "This baby is tamable!",
-  "tooltip.deadlydinos.not_tamable.tooltip": "This baby is not tamable.",
-  "tooltip.deadlydinos.wandering.tooltip": "Your Companion is Wandering",
-  "tooltip.deadlydinos.following.tooltip": "Your Companion is Following",
-
   "item.deadlydinos.acrocanthosaurus_trophy": "Acrocanthosaurus Trophy",
   "item.deadlydinos.acrocanthosaurus_spawn_egg": "Acrocanthosaurus Spawn Egg",
   "item.deadlydinos.acrocanthosaurus_egg": "Acrocanthosaurus Egg",
@@ -335,5 +330,10 @@
   "tooltip.deadlydinos.medicals_disabled.tooltip": "Medical supplies are disabled on this world/ server.",
   "tooltip.deadlydinos.semi_tamable.tooltip": "This baby is semi-tamable!",
   "tooltip.deadlydinos.unfertilized_egg.tooltip": "An unfertilized egg laid occasionally by female dinosaurs. While it cannot be hatched, it can be used in recipes similarly to chicken eggs.",
-  "tooltip.deadlydinos.halter.tooltip": "Used on a rideable dinosaur to allow for easier leading when not saddled. Use CTRL + Right-Click around your dino's head to remove."
+  "tooltip.deadlydinos.halter.tooltip": "Used on a rideable dinosaur to allow for easier leading when not saddled. Use CTRL + Right-Click around your dino's head to remove.",
+  "tooltip.deadlydinos.tamable.tooltip": "This baby is tamable!",
+  "tooltip.deadlydinos.not_tamable.tooltip": "This baby is not tamable.",
+  "tooltip.deadlydinos.wandering.tooltip": "Your Companion is Wandering",
+  "tooltip.deadlydinos.following.tooltip": "Your Companion is Following",
+  "tooltip.deadlydinos.jade.taming.tooltip": "Tamed: "
 }

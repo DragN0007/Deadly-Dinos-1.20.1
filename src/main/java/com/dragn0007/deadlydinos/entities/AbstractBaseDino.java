@@ -2,6 +2,7 @@ package com.dragn0007.deadlydinos.entities;
 
 import com.dragn0007.deadlydinos.entities.ai.SeekItemGoal;
 import com.dragn0007.deadlydinos.util.DDDTags;
+import com.dragn0007.deadlydinos.util.DeadlyDinosCommonConfig;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ParticleOptions;
@@ -719,6 +720,14 @@ public abstract class AbstractBaseDino extends Animal implements ContainerListen
       public SearchForCarnivoreFoodGoal() {super(AbstractBaseDino.this, DESIRABLE_CARNIVORE_LOOT, 1.0D, 20.0D);}
 
       @Override
+      public void tick() {
+         super.tick();
+         if (DeadlyDinosCommonConfig.ALLOW_TAMING.get() && item != null && item.getOwner() instanceof Player player && this.mob.isBaby()) {
+            if (this.mob instanceof AbstractDinoMount mount) mount.incrementTaming(random.nextInt(5, 10), player);
+         }
+      }
+
+      @Override
       public void stop() {
          this.item = null;
          if (this.mob instanceof AbstractBaseDino dino) dino.setDinoEating(true);
@@ -729,6 +738,14 @@ public abstract class AbstractBaseDino extends Animal implements ContainerListen
    static final Predicate<ItemEntity> DESIRABLE_HERBIVORE_LOOT = (itemEntity) -> !itemEntity.hasPickUpDelay() && itemEntity.isAlive() && itemEntity.getItem().is(DDDTags.Items.HERBIVORE_EATS);
    public class SearchForHerbivoreFoodGoal extends SeekItemGoal {
       public SearchForHerbivoreFoodGoal() {super(AbstractBaseDino.this, DESIRABLE_HERBIVORE_LOOT, 1.0D, 20.0D);}
+
+      @Override
+      public void tick() {
+         super.tick();
+         if (DeadlyDinosCommonConfig.ALLOW_TAMING.get() && item != null && item.getOwner() instanceof Player player && this.mob.isBaby()) {
+            if (this.mob instanceof AbstractDinoMount mount) mount.incrementTaming(random.nextInt(5, 10), player);
+         }
+      }
 
       @Override
       public void stop() {
